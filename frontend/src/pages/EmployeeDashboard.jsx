@@ -16,6 +16,7 @@ import {
   MapPin,
   FileText,
   Lock,
+  RefreshCw,
 } from 'lucide-react';
 
 export default function EmployeeDashboard() {
