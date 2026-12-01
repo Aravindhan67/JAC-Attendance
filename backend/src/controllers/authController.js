@@ -228,7 +228,7 @@ exports.updateProfile = async (req, res) => {
     }
 
     if (profileImage && profileImage.startsWith('data:image')) {
-      const savedPath = saveBase64Image(profileImage, 'profile');
+      const savedPath = await saveBase64Image(profileImage, `profile-${user.employeeId || user._id}`);
       if (savedPath) user.profileImage = savedPath;
     } else if (profileImage !== undefined) {
       user.profileImage = profileImage;

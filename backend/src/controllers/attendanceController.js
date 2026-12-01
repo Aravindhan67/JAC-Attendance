@@ -139,8 +139,8 @@ exports.clockIn = async (req, res) => {
       });
     }
 
-    // Save photo
-    const photoPath = saveBase64Image(photo, `clockin-${req.user.employeeId}`);
+    // Save photo to Cloudinary (with local disk fallback)
+    const photoPath = await saveBase64Image(photo, `clockin-${req.user.employeeId}`);
     const now = new Date();
 
     // Check if this requires Admin Approval (Late Check-In or Forgot Check-In)
@@ -292,7 +292,7 @@ exports.clockOut = async (req, res) => {
       return res.status(400).json({ success: false, message: 'You already have a punch request pending Admin approval.' });
     }
 
-    const photoPath = saveBase64Image(photo, `clockout-${req.user.employeeId}`);
+    const photoPath = await saveBase64Image(photo, `clockout-${req.user.employeeId}`);
     const now = new Date();
 
     // If Forgot Check-Out (past 07:00 PM) -> Send to Admin for Approval!
