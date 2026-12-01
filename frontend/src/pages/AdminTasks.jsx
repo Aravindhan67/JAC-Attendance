@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../api/client';
+import api, { getPhotoUrl } from '../api/client';
 import {
   CheckSquare,
   Plus,
@@ -14,6 +14,10 @@ import {
   Trash2,
   MessageSquare,
   Send,
+  Paperclip,
+  FileText,
+  Image as ImageIcon,
+  Upload,
 } from 'lucide-react';
 
 export default function AdminTasks() {
@@ -44,6 +48,7 @@ export default function AdminTasks() {
     priority: 'medium',
     category: 'Video Editing',
     dueDate: '',
+    attachments: [],
   });
 
   const fetchEmployees = async () => {
@@ -97,6 +102,7 @@ export default function AdminTasks() {
       priority: 'medium',
       category: 'General',
       dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+      attachments: [],
     });
     setFormError('');
     setIsModalOpen(true);
@@ -112,9 +118,79 @@ export default function AdminTasks() {
       priority: task.priority || 'medium',
       category: task.category || 'Video Editing',
       dueDate: new Date(task.dueDate).toISOString().split('T')[0],
+      attachments: task.attachments || [],
     });
     setFormError('');
     setIsModalOpen(true);
+  };
+
+  const detectAttachmentCategory = (file) => {
+    const type = (file.type || '').toLowerCase();
+    const name = (file.name || '').toLowerCase();
+    if (type.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp)$/.test(name)) return 'image';
+    if (type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+    if (
+      type === 'application/msword' ||
+      type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+      /\.(doc|docx)$/.test(name)
+    ) {
+      return 'word';
+    }
+    return null;
+  };
+
+  const handleAttachmentSelect = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    const currentCount = formData.attachments?.length || 0;
+    if (currentCount + files.length > 5) {
+      setFormError('Maximum 5 attachments allowed per task.');
+      return;
+    }
+
+    const readPromises = files.map(
+      (file) =>
+        new Promise((resolve, reject) => {
+          const fileType = detectAttachmentCategory(file);
+          if (!fileType) {
+            return reject(new Error(`"${file.name}" is not supported. Allowed: Images, PDF, Word (.doc/.docx).`));
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            return reject(new Error(`"${file.name}" exceeds the 10 MB file size limit.`));
+          }
+          const reader = new FileReader();
+          reader.onload = () =>
+            resolve({
+              name: file.name,
+              dataUrl: reader.result,
+              mimeType: file.type,
+              size: file.size,
+              fileType,
+            });
+          reader.onerror = () => reject(new Error(`Failed to read "${file.name}"`));
+          reader.readAsDataURL(file);
+        })
+    );
+
+    try {
+      setFormError('');
+      const newFiles = await Promise.all(readPromises);
+      setFormData((prev) => ({
+        ...prev,
+        attachments: [...(prev.attachments || []), ...newFiles],
+      }));
+    } catch (err) {
+      setFormError(err.message);
+    }
+  };
+
+  const handleRemoveAttachment = (index) => {
+    setFormData((prev) => ({
+      ...prev,
+      attachments: (prev.attachments || []).filter((_, idx) => idx !== index),
+    }));
   };
 
   const handleSubmitForm = async (e) => {
@@ -356,6 +432,27 @@ export default function AdminTasks() {
                             {task.description}
                           </div>
                         )}
+                        {task.attachments && task.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-1.5">
+                            {task.attachments.map((att, idx) => (
+                              <a
+                                key={idx}
+                                href={getPhotoUrl(att.url)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EAE4D6] hover:bg-[#DCD4C4] text-[#1B3B34] text-[10px] font-semibold border border-[#DCD4C4] transition-colors max-w-[160px]"
+                                title={att.name}
+                              >
+                                {att.fileType === 'image' ? (
+                                  <ImageIcon className="w-3 h-3 shrink-0 text-[#C25E37]" />
+                                ) : (
+                                  <FileText className="w-3 h-3 shrink-0 text-[#1B3B34]" />
+                                )}
+                                <span className="truncate">{att.name}</span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="py-4 px-4">
                         <div className="font-bold text-slate-800">{task.assignedTo?.name}</div>
@@ -579,6 +676,71 @@ export default function AdminTasks() {
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
                 />
+              </div>
+
+              {/* Task Attachments (Image, PDF, Word) */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-[#5A5347] flex items-center gap-1.5">
+                    <Paperclip className="w-3.5 h-3.5 text-[#C25E37]" />
+                    Attachments (Image, PDF, Word)
+                  </label>
+                  <span className="text-[10px] text-[#8A8274] font-medium">
+                    Max 5 files • 10 MB each
+                  </span>
+                </div>
+
+                <label className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 bg-[#EAE4D6]/70 hover:bg-[#EAE4D6] border border-dashed border-[#C8BEAD] hover:border-[#C25E37] rounded-xl text-xs font-semibold text-[#1B3B34] cursor-pointer transition-colors">
+                  <Upload className="w-4 h-4 text-[#C25E37]" />
+                  <span>Click to attach Image, PDF, or Word file</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                    onChange={handleAttachmentSelect}
+                    className="hidden"
+                  />
+                </label>
+
+                {formData.attachments && formData.attachments.length > 0 && (
+                  <div className="mt-2.5 space-y-1.5">
+                    {formData.attachments.map((att, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between gap-2 px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-xs"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          {att.fileType === 'image' ? (
+                            <ImageIcon className="w-4 h-4 shrink-0 text-[#C25E37]" />
+                          ) : (
+                            <FileText className="w-4 h-4 shrink-0 text-[#1B3B34]" />
+                          )}
+                          <span className="font-semibold text-[#23201B] truncate">
+                            {att.name}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#DCD4C4] text-[10px] font-bold uppercase text-[#5A5347] shrink-0">
+                            {att.fileType || 'file'}
+                          </span>
+                          {att.size > 0 && (
+                            <span className="text-[10px] text-[#8A8274] shrink-0">
+                              {(att.size / 1024 / 1024 >= 1
+                                ? `${(att.size / 1024 / 1024).toFixed(1)} MB`
+                                : `${Math.max(1, Math.round(att.size / 1024))} KB`)}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveAttachment(idx)}
+                          className="p-1 text-[#8A8274] hover:text-[#8A2418] rounded-lg hover:bg-[#FAF6EE] transition-colors shrink-0"
+                          title="Remove attachment"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-3">

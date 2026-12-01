@@ -1,11 +1,49 @@
 const Task = require('../models/Task');
 const User = require('../models/User');
+const { saveAttachmentFile } = require('../utils/photoStorage');
+
+// Helper to process task attachments (upload new base64 files, keep existing URLs)
+const processTaskAttachments = async (attachments = []) => {
+  if (!Array.isArray(attachments)) return [];
+  const processed = [];
+
+  for (const item of attachments) {
+    if (!item) continue;
+    if (item.url && !item.dataUrl) {
+      processed.push({
+        name: item.name || 'Attachment',
+        url: item.url,
+        fileType: item.fileType || 'file',
+        mimeType: item.mimeType || '',
+        size: item.size || 0,
+      });
+    } else if (item.dataUrl) {
+      const uploaded = await saveAttachmentFile(
+        item.dataUrl,
+        item.name || 'attachment',
+        item.mimeType || '',
+        'task'
+      );
+      if (uploaded?.url) {
+        processed.push({
+          name: item.name || 'Attachment',
+          url: uploaded.url,
+          fileType: uploaded.fileType || 'file',
+          mimeType: item.mimeType || '',
+          size: item.size || 0,
+        });
+      }
+    }
+  }
+
+  return processed;
+};
 
 // @desc Create a new task (Admin / Manager)
 // @route POST /api/tasks
 exports.createTask = async (req, res) => {
   try {
-    const { title, description, assignedTo, priority, category, dueDate, department } = req.body;
+    const { title, description, assignedTo, priority, category, dueDate, department, attachments } = req.body;
 
     if (!title || !title.trim()) {
       return res.status(400).json({ success: false, message: 'Task Title is required' });
@@ -36,6 +74,9 @@ exports.createTask = async (req, res) => {
     // Determine assigner
     const assignerId = req.user ? req.user._id : assignedTo;
 
+    // Process any attached files (Image, PDF, Word)
+    const processedAttachments = await processTaskAttachments(attachments);
+
     const task = new Task({
       title: title.trim(),
       description: (description || '').trim(),
@@ -46,6 +87,7 @@ exports.createTask = async (req, res) => {
       category: (category || 'General').trim(),
       dueDate: parsedDueDate,
       status: 'pending',
+      attachments: processedAttachments,
     });
 
     await task.save();
@@ -206,7 +248,7 @@ exports.addProgressNote = async (req, res) => {
 // @route PUT /api/tasks/:id
 exports.updateTask = async (req, res) => {
   try {
-    const { title, description, assignedTo, priority, category, dueDate, department } = req.body;
+    const { title, description, assignedTo, priority, category, dueDate, department, attachments } = req.body;
 
     const task = await Task.findById(req.params.id);
     if (!task) {
@@ -220,6 +262,9 @@ exports.updateTask = async (req, res) => {
     if (category) task.category = category.trim();
     if (dueDate) task.dueDate = new Date(dueDate);
     if (department) task.department = department;
+    if (attachments !== undefined) {
+      task.attachments = await processTaskAttachments(attachments);
+    }
 
     await task.save();
 

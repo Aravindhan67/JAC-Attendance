@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import api from '../api/client';
+import api, { getPhotoUrl } from '../api/client';
 import {
   CheckSquare,
   Clock,
@@ -12,6 +12,10 @@ import {
   ChevronRight,
   User,
   Filter,
+  Paperclip,
+  FileText,
+  Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react';
 
 export default function MyTasks() {
@@ -258,6 +262,38 @@ export default function MyTasks() {
                       <p className="text-xs text-[#5A5347] leading-relaxed whitespace-pre-line">
                         {task.description}
                       </p>
+                    )}
+
+                    {task.attachments && task.attachments.length > 0 && (
+                      <div className="pt-1.5 space-y-1.5">
+                        <div className="text-[11px] font-bold text-[#1B3B34] flex items-center gap-1">
+                          <Paperclip className="w-3 h-3 text-[#C25E37]" />
+                          Attachments ({task.attachments.length})
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {task.attachments.map((att, idx) => (
+                            <a
+                              key={idx}
+                              href={getPhotoUrl(att.url)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#EAE4D6] hover:bg-[#DCD4C4] border border-[#DCD4C4] text-xs font-semibold text-[#23201B] transition-colors max-w-xs group"
+                              title={`Open ${att.name}`}
+                            >
+                              {att.fileType === 'image' ? (
+                                <ImageIcon className="w-3.5 h-3.5 shrink-0 text-[#C25E37]" />
+                              ) : (
+                                <FileText className="w-3.5 h-3.5 shrink-0 text-[#1B3B34]" />
+                              )}
+                              <span className="truncate">{att.name}</span>
+                              <span className="px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#DCD4C4] text-[9px] font-bold uppercase text-[#5A5347] shrink-0">
+                                {att.fileType || 'file'}
+                              </span>
+                              <ExternalLink className="w-3 h-3 text-[#8A8274] group-hover:text-[#1B3B34] shrink-0" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
                     )}
 
                     <div className="flex flex-wrap items-center gap-4 text-xs text-[#5A5347] pt-1">
