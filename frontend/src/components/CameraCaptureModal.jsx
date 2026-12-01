@@ -20,16 +20,36 @@ export default function CameraCaptureModal({
   const [note, setNote] = useState('');
   const [punchType, setPunchType] = useState('Late Check-In');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  // Start webcam stream when modal opens
+  const isCheckOutFlow = Boolean(actionType?.includes('Out'));
+  const isCheckInException = !isCheckOutFlow && Boolean(isException || actionType?.includes('Late') || actionType?.includes('Forgot'));
+  const isCheckOutException = isCheckOutFlow && Boolean(isException || actionType?.includes('Forgot'));
+  const isAnyException = isCheckInException || isCheckOutException;
+
+  // Reset modal state and start webcam stream when modal opens
   useEffect(() => {
-    if (isOpen && !capturedPhoto) {
+    if (isOpen) {
+      setCapturedPhoto(null);
+      setCameraError(null);
+      setNote('');
+      setSubmitError('');
+      setWorkMode('Office');
+      if (actionType?.includes('Out')) {
+        setPunchType(isException || actionType?.includes('Forgot') ? 'Forgot Check-Out' : 'Regular');
+      } else if (actionType?.includes('Forgot') && !actionType?.includes('Late')) {
+        setPunchType('Forgot Check-In');
+      } else {
+        setPunchType('Late Check-In');
+      }
       startCamera();
+    } else {
+      stopCamera();
     }
     return () => {
       stopCamera();
     };
-  }, [isOpen]);
+  }, [isOpen, actionType, isException]);
 
   const startCamera = async () => {
     setCameraError(null);
@@ -111,20 +131,31 @@ export default function CameraCaptureModal({
   const handleConfirmSubmit = async () => {
     if (!capturedPhoto) return;
     setIsSubmitting(true);
+    setSubmitError('');
     try {
+      const resolvedPunchType = isCheckOutFlow
+        ? isCheckOutException
+          ? 'Forgot Check-Out'
+          : 'Regular'
+        : isCheckInException
+        ? punchType
+        : 'Regular';
+
       await onConfirm({
         photo: capturedPhoto,
         location: workMode,
         note,
-        punchType: isException
-          ? punchType
-          : actionType.includes('Forgot')
-          ? 'Forgot Check-Out'
-          : 'Regular',
+        punchType: resolvedPunchType,
       });
       onClose();
     } catch (err) {
       console.error(err);
+      setSubmitError(
+        err.response?.data?.message ||
+          err.response?.data?.error ||
+          err.message ||
+          'Failed to submit request. Please try again.'
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -132,7 +163,7 @@ export default function CameraCaptureModal({
 
   if (!isOpen) return null;
 
-  const showExceptionSelector = isException || actionType.includes('Late') || actionType.includes('Forgot');
+  const showExceptionSelector = isCheckInException;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#23201B]/60 backdrop-blur-sm p-2 sm:p-4">
@@ -160,8 +191,32 @@ export default function CameraCaptureModal({
 
         {/* Viewfinder / Preview Area */}
         <div className="p-4 sm:p-6 flex flex-col items-center overflow-y-auto space-y-4">
-          
-          {/* Exception Selector if filing late or forgot punch */}
+          {submitError && (
+            <div className="w-full p-3 bg-[#FBEBE8] border border-[#F2C0B7] text-[#C25E37] rounded-xl text-xs font-semibold flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{submitError}</span>
+            </div>
+          )}
+
+          {/* Forgot Check-Out notice banner */}
+          {isCheckOutException && (
+            <div className="w-full p-3.5 bg-[#F6EFE2] border border-[#DFCBB5] rounded-2xl space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#8F5413] flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-[#C25E37]" />
+                  Forgot Check-Out Request
+                </span>
+                <span className="text-[10px] font-bold bg-[#EAE4D6] text-[#8F5413] px-2.5 py-0.5 rounded-full border border-[#DFCBB5]">
+                  {remainingExceptions} of 3 allowances left
+                </span>
+              </div>
+              <p className="text-[10px] text-[#8F5413]/90">
+                It is past the 07:00 PM check-out cutoff. This sends a Forgot Check-Out request to Admin for approval.
+              </p>
+            </div>
+          )}
+
+          {/* Exception Selector if filing late or forgot check-in */}
           {showExceptionSelector && (
             <div className="w-full p-3.5 bg-[#F6EFE2] border border-[#DFCBB5] rounded-2xl space-y-2.5">
               <div className="flex items-center justify-between">
@@ -298,13 +353,19 @@ export default function CameraCaptureModal({
 
             <div>
               <label className="block text-xs font-semibold text-[#5A5347] mb-1">
-                {showExceptionSelector ? 'Reason / Explanation (Required for Exception)' : 'Remarks / Note (Optional)'}
+                {isAnyException ? 'Reason / Explanation' : 'Remarks / Note (Optional)'}
               </label>
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder={showExceptionSelector ? 'e.g. Traffic jam on highway, forgot to punch at 9:30 AM...' : 'Add a remark...'}
+                placeholder={
+                  isCheckOutException
+                    ? 'e.g. Forgot to clock out before 7:00 PM...'
+                    : isCheckInException
+                    ? 'e.g. Traffic jam on highway, forgot to punch at 9:30 AM...'
+                    : 'Add a remark...'
+                }
                 className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37] font-medium"
               />
             </div>
@@ -334,7 +395,7 @@ export default function CameraCaptureModal({
             ) : (
               <CheckCircle2 className="w-4 h-4 text-[#FAF6EE] stroke-[2]" />
             )}
-            Confirm & {showExceptionSelector ? `${punchType}` : actionType}
+            Confirm & {isCheckOutException ? 'Forgot Check-Out' : showExceptionSelector ? `${punchType}` : actionType}
           </button>
         </div>
 
