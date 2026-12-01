@@ -123,9 +123,97 @@ export default function MyAttendance() {
         </div>
       )}
 
-      {/* Attendance Log Table */}
+      {/* Attendance Log: Mobile Card View + Desktop Table */}
       <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+          {loading ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              Loading attendance history...
+            </div>
+          ) : records.length === 0 ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              No attendance records found for this period.
+            </div>
+          ) : (
+            records.map((r) => (
+              <div key={r._id} className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-black text-[#23201B]">
+                      {formatDateSafe(r.date, r.date || '—', 'en-US', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <StatusBadge status={r.status} />
+                      {r.clockIn?.location && (
+                        <span className="text-[10px] font-semibold text-[#5A5347] bg-[#EAE4D6] px-2 py-0.5 rounded border border-[#DCD4C4]">
+                          {r.clockIn.location}
+                        </span>
+                      )}
+                      {((r.exceptionType && r.exceptionType !== 'none') ||
+                        (r.clockIn?.punchType && r.clockIn.punchType !== 'Regular')) && (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F6EFE2] text-[#8F5413] border border-[#DFCBB5]">
+                          {r.exceptionType && r.exceptionType !== 'none' ? r.exceptionType : r.clockIn?.punchType}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-xs font-black text-[#1B3B34]">
+                      {r.totalHours > 0 ? `${r.totalHours} hrs` : '—'}
+                    </div>
+                    <div className="text-[10px] text-[#8A8274]">Total</div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 bg-[#EAE4D6]/60 rounded-xl p-2.5 border border-[#DCD4C4]/70 text-xs">
+                  <div>
+                    <div className="text-[10px] uppercase font-bold text-[#8A8274]">Clock In</div>
+                    <div className="font-mono font-bold text-[#23201B] mt-0.5">
+                      {formatTimeSafe(r.clockIn?.timestamp)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase font-bold text-[#8A8274]">Clock Out</div>
+                    <div className="font-mono font-bold text-[#23201B] mt-0.5">
+                      {formatTimeSafe(r.clockOut?.timestamp)}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <p className="text-[11px] text-[#5A5347] truncate flex-1">
+                    {r.clockIn?.note || r.adminRemark || 'No remarks'}
+                  </p>
+                  {r.clockIn?.photo && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedPhoto({
+                          url: r.clockIn.photo,
+                          title: `Clock-In Selfie (${r.date})`,
+                          time: r.clockIn.timestamp,
+                          date: r.date,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAE4D6] text-[#1B3B34] hover:bg-[#DCD4C4] font-bold text-[11px] transition-colors border border-[#DCD4C4] shrink-0"
+                    >
+                      <Camera className="w-3.5 h-3.5 text-[#C25E37]" />
+                      Selfie
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
               <tr>

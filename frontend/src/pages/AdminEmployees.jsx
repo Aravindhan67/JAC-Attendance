@@ -267,9 +267,88 @@ export default function AdminEmployees() {
         </div>
       </div>
 
-      {/* Employees Directory Table */}
+      {/* Employees Directory: Mobile Card View + Desktop Table */}
       <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+          {loading ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              Loading staff directory...
+            </div>
+          ) : employees.length === 0 ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              No employees found. Click "Add Employee" to register staff.
+            </div>
+          ) : (
+            employees.map((emp) => (
+              <div key={emp._id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-mono text-xs font-extrabold text-[#1B3B34] bg-[#E2ECE6] px-2 py-0.5 rounded-md border border-[#BCD3C5]">
+                        {emp.employeeId}
+                      </span>
+                      <span className="text-sm font-black text-[#23201B]">{emp.name}</span>
+                      {emp.role === 'admin' && (
+                        <span className="text-[10px] px-2 py-0.5 bg-[#1B3B34] text-[#FAF6EE] rounded-full font-bold">
+                          Admin
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#5A5347] mt-1">{emp.email}</div>
+                  </div>
+                  <StatusBadge status={emp.status} />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#5A5347]">
+                  <span className="font-semibold text-[#23201B]">{emp.department}</span>
+                  <span>•</span>
+                  <span>{emp.designation}</span>
+                  <span>•</span>
+                  <span className="font-mono">{emp.shiftStartTime} – {emp.shiftEndTime}</span>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#DCD4C4]/60">
+                  <button
+                    type="button"
+                    onClick={() => setManualModal({ isOpen: true, employee: emp })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-[#1B3B34] bg-[#EAE4D6] hover:bg-[#DCD4C4] rounded-lg transition-colors"
+                  >
+                    <UserCheck className="w-3.5 h-3.5" />
+                    Check-In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReportModalData({ isOpen: true, employee: emp })}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-[#1B3B34] bg-[#EAE4D6] hover:bg-[#DCD4C4] rounded-lg transition-colors"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5" />
+                    Excel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(emp)}
+                    className="p-1.5 text-[#5A5347] hover:text-[#1B3B34] bg-[#EAE4D6]/60 hover:bg-[#EAE4D6] rounded-lg transition-colors"
+                    title="Edit Employee"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(emp._id, emp.name)}
+                    className="p-1.5 text-[#8A8274] hover:text-[#B84030] bg-[#F8ECE9]/70 hover:bg-[#F8ECE9] rounded-lg transition-colors"
+                    title="Delete Employee"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
               <tr>
@@ -396,7 +475,7 @@ export default function AdminEmployees() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Employee ID
@@ -424,7 +503,7 @@ export default function AdminEmployees() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Work Email
@@ -451,7 +530,7 @@ export default function AdminEmployees() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Department
@@ -524,7 +603,7 @@ export default function AdminEmployees() {
               </div>
 
               {/* Role Selection (Administrator vs Employee) */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Account Role / Access
@@ -552,7 +631,7 @@ export default function AdminEmployees() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Shift Start (24hr HH:MM)

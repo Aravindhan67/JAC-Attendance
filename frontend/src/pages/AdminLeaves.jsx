@@ -105,13 +105,13 @@ export default function AdminLeaves() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 bg-[#FAF6EE] p-1.5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
+        <div className="flex items-center gap-1 bg-[#FAF6EE] p-1.5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm w-full sm:w-auto overflow-x-auto">
           {['pending', 'approved', 'rejected', 'all'].map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setStatusFilter(tab)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
+              className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition-all whitespace-nowrap ${
                 statusFilter === tab
                   ? 'bg-[#1B3B34] text-[#FAF6EE] shadow-warm-sm'
                   : 'text-[#5A5347] hover:text-[#23201B] hover:bg-[#EAE4D6]'
@@ -132,9 +132,74 @@ export default function AdminLeaves() {
         <span className="text-[#8A8274] text-[10px] ml-auto">All quotas automatically refresh on the 1st of every month</span>
       </div>
 
-      {/* Leave Requests Table */}
+      {/* Leave Requests: Mobile Card View + Desktop Table */}
       <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+          {loading ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              Loading leave requests...
+            </div>
+          ) : leaves.length === 0 ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              No {statusFilter !== 'all' ? statusFilter : ''} leave requests found.
+            </div>
+          ) : (
+            leaves.map((l) => (
+              <div key={l._id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-black text-[#23201B]">{l.user?.name || 'Unknown'}</div>
+                    <div className="text-[11px] text-[#5A5347]">
+                      {l.user?.employeeId} • {l.user?.department}
+                    </div>
+                  </div>
+                  <StatusBadge status={l.status} />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-bold text-[#1B3B34] bg-[#E2ECE6] px-2.5 py-0.5 rounded-lg border border-[#BCD3C5]">
+                    {l.leaveType}
+                  </span>
+                  <span className="text-[11px] font-mono text-[#5A5347]">
+                    {new Date(l.startDate).toLocaleDateString()} — {new Date(l.endDate).toLocaleDateString()} ({l.totalDays}{' '}
+                    {l.totalDays === 1 ? 'day' : 'days'})
+                  </span>
+                </div>
+
+                <p className="text-xs text-[#5A5347] leading-relaxed">{l.reason}</p>
+
+                {l.status === 'pending' ? (
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenReview(l, 'approved')}
+                      className="flex-1 bg-[#1B3B34] hover:bg-[#254F46] text-[#FAF6EE] font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-warm-sm border border-[#142C26] active:scale-95"
+                    >
+                      <Check className="w-3.5 h-3.5 text-[#A9C7B5]" />
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenReview(l, 'rejected')}
+                      className="flex-1 bg-[#F8ECE9] hover:bg-[#F2D7D2] text-[#8A2418] border border-[#E9C3BC] font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 active:scale-95"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      Reject
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-[11px] text-[#8A8274] italic">
+                    Reviewed by {l.reviewedBy?.name || 'Admin'}
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
               <tr>

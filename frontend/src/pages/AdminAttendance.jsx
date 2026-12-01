@@ -230,7 +230,7 @@ export default function AdminAttendance() {
       {/* Toast Notification Banner */}
       {notification && (
         <div
-          className={`fixed top-5 right-5 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl shadow-2xl border text-sm font-bold transition-all transform animate-bounce ${
+          className={`fixed top-4 inset-x-4 sm:inset-x-auto sm:top-5 sm:right-5 z-50 flex items-center gap-3 px-4 sm:px-5 py-3 rounded-2xl shadow-2xl border text-xs sm:text-sm font-bold transition-all transform animate-bounce ${
             notification.type === 'error'
               ? 'bg-rose-950 text-rose-200 border-rose-500/50'
               : 'bg-zinc-950 text-amber-300 border-amber-400/50'
@@ -483,9 +483,133 @@ export default function AdminAttendance() {
 
       </div>
 
-      {/* Master Table */}
+      {/* Master Register: Mobile Card View + Desktop Table */}
       <div className="bg-[#FAF6EE] rounded-2xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+          {loading ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              Loading attendance records...
+            </div>
+          ) : records.length === 0 ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              No attendance records found matching filters for {dateFilter}.
+            </div>
+          ) : (
+            records.map((r) => {
+              const isPending = r.approvalStatus === 'pending';
+              const isApproved =
+                r.approvalStatus === 'approved' ||
+                (r.status === 'present' && r.adminRemark?.includes('Approved'));
+              const isAbsent = r.status === 'absent' || r.approvalStatus === 'rejected';
+
+              return (
+                <div key={r._id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-black text-[#23201B]">{r.user?.name || 'Unknown'}</div>
+                      <div className="text-[11px] text-[#5A5347] font-mono">
+                        {r.user?.employeeId || '—'} • {r.user?.department || 'General'}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                      <StatusBadge status={r.status} />
+                      {isPending && (
+                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-[#F6EFE2] text-[#8A5C1E] border border-[#E5D3B8]">
+                          Pending
+                        </span>
+                      )}
+                      {isApproved && (
+                        <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded bg-[#E2ECE6] text-[#1B3B34]">
+                          Approved
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 bg-[#EAE4D6]/60 rounded-xl p-2.5 border border-[#DCD4C4]/70 text-xs">
+                    <div>
+                      <div className="text-[10px] uppercase font-bold text-[#8A8274]">In</div>
+                      <div className="font-mono font-bold text-[#23201B] mt-0.5">
+                        {formatTimeSafe(r.clockIn?.timestamp)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase font-bold text-[#8A8274]">Out</div>
+                      <div className="font-mono font-bold text-[#23201B] mt-0.5">
+                        {formatTimeSafe(r.clockOut?.timestamp)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase font-bold text-[#8A8274]">Hours</div>
+                      <div className="font-bold text-[#1B3B34] mt-0.5">
+                        {r.totalHours > 0 ? `${r.totalHours}h` : '—'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1.5">
+                      {r.clockIn?.photo && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedPhoto({
+                              url: r.clockIn.photo,
+                              title: `Clock-In Selfie — ${r.user?.name}`,
+                              employee: r.user?.name,
+                              employeeId: r.user?.employeeId,
+                              time: r.clockIn.timestamp,
+                              date: r.date,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EAE4D6] text-[#1B3B34] font-bold text-[11px] border border-[#DCD4C4]"
+                        >
+                          <Camera className="w-3.5 h-3.5 text-[#C25E37]" />
+                          Selfie
+                        </button>
+                      )}
+                      {r.user && (
+                        <button
+                          type="button"
+                          onClick={() => setReportModal({ isOpen: true, employee: r.user })}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#E2ECE6] text-[#1B3B34] font-bold text-[11px]"
+                        >
+                          <FileSpreadsheet className="w-3.5 h-3.5" />
+                          Report
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      {(!isApproved || isPending) && (
+                        <button
+                          type="button"
+                          onClick={() => openActionModal(r, 'approve')}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#1B3B34] text-[#FAF6EE] font-bold text-[11px]"
+                        >
+                          Approve
+                        </button>
+                      )}
+                      {!isAbsent && (
+                        <button
+                          type="button"
+                          onClick={() => openActionModal(r, 'reject')}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#F8ECE9] text-[#8A2418] border border-[#E9C3BC] font-bold text-[11px]"
+                        >
+                          Reject
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#EAE4D6] text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
               <tr>

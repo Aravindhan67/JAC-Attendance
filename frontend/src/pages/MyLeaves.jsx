@@ -256,9 +256,44 @@ export default function MyLeaves() {
         </div>
       )}
 
-      {/* Leaves History Table */}
+      {/* Leaves History: Mobile Card View + Desktop Table */}
       <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+          {loading ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              Loading leave requests...
+            </div>
+          ) : leaves.length === 0 ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              No leave applications yet. Click "Apply for Leave" above.
+            </div>
+          ) : (
+            leaves.map((l) => (
+              <div key={l._id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-black text-[#23201B]">{l.leaveType}</div>
+                    <div className="text-[11px] text-[#5A5347] font-mono mt-0.5">
+                      {new Date(l.startDate).toLocaleDateString()} — {new Date(l.endDate).toLocaleDateString()} ({l.totalDays}{' '}
+                      {l.totalDays === 1 ? 'day' : 'days'})
+                    </div>
+                  </div>
+                  <StatusBadge status={l.status} />
+                </div>
+                <p className="text-xs text-[#5A5347] leading-relaxed">{l.reason}</p>
+                {l.adminRemarks && (
+                  <div className="text-[11px] bg-[#EAE4D6]/70 px-3 py-1.5 rounded-xl text-[#5A5347] italic border border-[#DCD4C4]">
+                    Admin: {l.adminRemarks}
+                  </div>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
               <tr>
@@ -367,7 +402,7 @@ export default function MyLeaves() {
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Start Date

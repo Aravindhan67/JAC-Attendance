@@ -390,9 +390,111 @@ export default function AdminTasks() {
 
       </div>
 
-      {/* Tasks Table */}
+      {/* Tasks: Mobile Card View + Desktop Table */}
       <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+          {loading ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              Loading task registry...
+            </div>
+          ) : tasks.length === 0 ? (
+            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+              No tasks found matching filters.
+            </div>
+          ) : (
+            tasks.map((task) => {
+              const isOverdue = task.status !== 'completed' && new Date(task.dueDate) < new Date();
+              return (
+                <div key={task._id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#EAE4D6] text-[#23201B] border border-[#DCD4C4]">
+                        {task.priority}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E2ECE6] text-[#1B3B34]">
+                        {task.category}
+                      </span>
+                      {isOverdue && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#8A2418] text-[#FAF6EE]">
+                          Overdue
+                        </span>
+                      )}
+                    </div>
+                    <select
+                      value={task.status}
+                      onChange={(e) => handleStatusChange(task._id, e.target.value)}
+                      className="text-[11px] font-bold px-2 py-1 rounded-lg border border-[#DCD4C4] bg-[#EAE4D6] text-[#23201B] focus:outline-none"
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="in-progress">In Progress</option>
+                      <option value="completed">Completed</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <div className="text-sm font-black text-[#23201B]">{task.title}</div>
+                    {task.description && (
+                      <p className="text-xs text-[#5A5347] mt-0.5 line-clamp-2">{task.description}</p>
+                    )}
+                  </div>
+
+                  {task.attachments && task.attachments.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {task.attachments.map((att, idx) => (
+                        <a
+                          key={idx}
+                          href={getPhotoUrl(att.url)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#EAE4D6] text-[#1B3B34] text-[10px] font-semibold border border-[#DCD4C4] max-w-[170px]"
+                        >
+                          {att.fileType === 'image' ? (
+                            <ImageIcon className="w-3 h-3 shrink-0 text-[#C25E37]" />
+                          ) : (
+                            <FileText className="w-3 h-3 shrink-0 text-[#1B3B34]" />
+                          )}
+                          <span className="truncate">{att.name}</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#DCD4C4]/60 text-[11px]">
+                    <div className="text-[#5A5347] min-w-0 truncate">
+                      <span className="font-bold text-[#23201B]">{task.assignedTo?.name}</span> • Due{' '}
+                      <span className={isOverdue ? 'text-[#8A2418] font-bold' : 'font-mono'}>
+                        {new Date(task.dueDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(task)}
+                        className="p-1.5 text-[#5A5347] hover:text-[#1B3B34] bg-[#EAE4D6]/60 rounded-lg"
+                        title="Edit Task"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTask(task._id, task.title)}
+                        className="p-1.5 text-[#8A8274] hover:text-[#8A2418] bg-[#F8ECE9]/70 rounded-lg"
+                        title="Delete Task"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
               <tr>
@@ -582,7 +684,7 @@ export default function AdminTasks() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Assign To Employee
@@ -623,7 +725,7 @@ export default function AdminTasks() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#5A5347] mb-1">
                     Category / Deliverable
