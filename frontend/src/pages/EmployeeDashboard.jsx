@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api, { getPhotoUrl } from '../api/client';
+import { formatTimeSafe } from '../utils/dateFormat';
 import CameraCaptureModal from '../components/CameraCaptureModal';
 import StatusBadge from '../components/StatusBadge';
 import PhotoModal from '../components/PhotoModal';
@@ -22,6 +23,8 @@ import {
 export default function EmployeeDashboard() {
   const { user } = useAuth();
   const [todayRecord, setTodayRecord] = useState(null);
+  const todayRecordRef = useRef(null);
+  todayRecordRef.current = todayRecord;
   const [loading, setLoading] = useState(true);
   const [monthStats, setMonthStats] = useState(null);
   const [modalType, setModalType] = useState(null); // 'Clock In' | 'Clock Out' | 'Late / Forgot Check-In' | 'Forgot Check-Out' | null
@@ -90,31 +93,29 @@ export default function EmployeeDashboard() {
 
     // Listen to center camera trigger from mobile bottom nav
     const handleOpenPunchModal = () => {
-      setTodayRecord((currRecord) => {
-        const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
-        if (!currRecord?.clockIn?.timestamp) {
-          if (isPastCheckInCutoff) {
-            if (!hasRemainingExceptions) {
-              showToast('Monthly limit of 3 Late / Forgot Check-ins exhausted. Closed until next month.', 'error');
-              return currRecord;
-            }
-            setModalType('Late / Forgot Check-In');
-            return currRecord;
+      const currRecord = todayRecordRef.current;
+      const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
+      if (!currRecord?.clockIn?.timestamp) {
+        if (isPastCheckInCutoff) {
+          if (!hasRemainingExceptions) {
+            showToast('Monthly limit of 3 Late / Forgot Check-ins exhausted. Closed until next month.', 'error');
+            return;
           }
-          setModalType('Clock In');
-        } else if (!currRecord?.clockOut?.timestamp) {
-          if (isPastCheckOutCutoff) {
-            if (!hasRemainingExceptions) {
-              showToast('Monthly limit of 3 Late / Forgot punch allowances exhausted. Closed until next month.', 'error');
-              return currRecord;
-            }
-            setModalType('Forgot Check-Out');
-            return currRecord;
-          }
-          setModalType('Clock Out');
+          setModalType('Late / Forgot Check-In');
+          return;
         }
-        return currRecord;
-      });
+        setModalType('Clock In');
+      } else if (!currRecord?.clockOut?.timestamp) {
+        if (isPastCheckOutCutoff) {
+          if (!hasRemainingExceptions) {
+            showToast('Monthly limit of 3 Late / Forgot punch allowances exhausted. Closed until next month.', 'error');
+            return;
+          }
+          setModalType('Forgot Check-Out');
+          return;
+        }
+        setModalType('Clock Out');
+      }
     };
 
     window.addEventListener('open-punch-modal', handleOpenPunchModal);
@@ -468,10 +469,7 @@ export default function EmployeeDashboard() {
                   )}
                 </div>
                 <div className="text-base font-black text-[#23201B] mt-0.5">
-                  {new Date(todayRecord.clockIn.timestamp).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatTimeSafe(todayRecord.clockIn?.timestamp)}
                 </div>
                 {todayRecord.clockIn?.note && (
                   <p className="text-xs text-[#5A5347] italic mt-1 truncate">
@@ -515,12 +513,7 @@ export default function EmployeeDashboard() {
                   Clock Out Time
                 </span>
                 <div className="text-base font-black text-[#23201B] mt-0.5">
-                  {todayRecord.clockOut?.timestamp
-                    ? new Date(todayRecord.clockOut.timestamp).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })
-                    : 'Pending Punch Out'}
+                  {formatTimeSafe(todayRecord.clockOut?.timestamp, 'Pending Punch Out')}
                 </div>
                 {todayRecord.totalHours > 0 && (
                   <p className="text-xs font-semibold text-[#1B3B34] mt-1">

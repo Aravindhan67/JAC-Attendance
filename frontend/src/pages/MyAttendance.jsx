@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/client';
+import { formatDateSafe, formatTimeSafe } from '../utils/dateFormat';
 import StatusBadge from '../components/StatusBadge';
 import PhotoModal from '../components/PhotoModal';
 import { Calendar, Clock, Camera, FileSpreadsheet, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -154,7 +155,7 @@ export default function MyAttendance() {
                 records.map((r) => (
                   <tr key={r._id} className="hover:bg-[#EAE4D6]/40 transition-colors">
                     <td className="py-4 px-6 font-semibold text-[#23201B]">
-                      {new Date(r.date).toLocaleDateString('en-US', {
+                      {formatDateSafe(r.date, r.date || '—', 'en-US', {
                         weekday: 'short',
                         month: 'short',
                         day: 'numeric',
@@ -171,20 +172,10 @@ export default function MyAttendance() {
                       </div>
                     </td>
                     <td className="py-4 px-4 text-[#23201B] font-mono text-[11px]">
-                      {r.clockIn?.timestamp
-                        ? new Date(r.clockIn.timestamp).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
-                        : '—'}
+                      {formatTimeSafe(r.clockIn?.timestamp)}
                     </td>
                     <td className="py-4 px-4 text-[#23201B] font-mono text-[11px]">
-                      {r.clockOut?.timestamp
-                        ? new Date(r.clockOut.timestamp).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
-                        : '—'}
+                      {formatTimeSafe(r.clockOut?.timestamp)}
                     </td>
                     <td className="py-4 px-4 font-bold text-[#23201B]">
                       {r.totalHours > 0 ? `${r.totalHours} hrs` : '—'}
