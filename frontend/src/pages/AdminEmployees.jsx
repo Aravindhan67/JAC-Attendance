@@ -139,7 +139,13 @@ export default function AdminEmployees() {
       setIsModalOpen(false);
       fetchEmployees();
     } catch (err) {
-      setFormError(err.response?.data?.message || 'Failed to save employee');
+      if (err.response?.status === 403) {
+        setFormError(
+          'Admin access required. Please log in with an Administrator account (e.g. JAC-001) to edit staff, or update your own Personal Gmail on your Profile page.'
+        );
+      } else {
+        setFormError(err.response?.data?.message || 'Failed to save employee');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -531,6 +537,7 @@ export default function AdminEmployees() {
                   </label>
                   <input
                     type="password"
+                    autoComplete="new-password"
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     placeholder={editingEmployee ? '••••••••' : 'Enter password'}
