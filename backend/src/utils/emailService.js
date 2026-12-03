@@ -14,7 +14,7 @@ const getResendClient = () => {
 };
 
 const getFromAddress = () => {
-  return process.env.RESEND_FROM_EMAIL || 'JAC MediaLand Portal <noreply@jacmedialand.com>';
+  return process.env.RESEND_FROM_EMAIL || 'JAC MediaLand Portal <hr@jacmedialand.com>';
 };
 
 /**
