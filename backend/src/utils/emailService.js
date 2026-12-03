@@ -1,6 +1,8 @@
 const { Resend } = require('resend');
 
 const PORTAL_URL = process.env.PORTAL_URL || process.env.CLIENT_URL || 'https://emp.jacmedialand.com';
+const DEFAULT_FROM = 'JAC MediaLand Portal <hr@jacmedialand.com>';
+const TIMEZONE = 'Asia/Kolkata';
 
 const isResendConfigured = () => Boolean(process.env.RESEND_API_KEY);
 
@@ -13,12 +15,9 @@ const getResendClient = () => {
   return resendClient;
 };
 
-const DEFAULT_FROM = 'JAC MediaLand Portal <hr@jacmedialand.com>';
-
 const getFromAddress = () => {
   const configured = (process.env.RESEND_FROM_EMAIL || '').trim();
   if (!configured) return DEFAULT_FROM;
-  // Resend blocks public webmail domains like @gmail.com; fall back to verified domain
   if (/@(gmail\.com|yahoo\.|outlook\.|hotmail\.)/i.test(configured)) {
     console.warn(`[Resend Notice] Ignoring unverified webmail sender "${configured}", using ${DEFAULT_FROM}`);
     return DEFAULT_FROM;
@@ -53,40 +52,184 @@ const getAdminEmails = async () => {
     .filter((e) => e.includes('@'));
 };
 
+// ============================================================================
+// Formatting & HTML Helpers
+// ============================================================================
+
+const escapeHtml = (value = '') => {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+const formatDateReadable = (value) => {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: TIMEZONE,
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(d);
+};
+
+const formatTimeIST = (value) => {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(d);
+};
+
+const renderBadge = (label, tone = 'neutral') => {
+  const palettes = {
+    success: { bg: '#E2ECE6', text: '#1B3B34', border: '#BCD3C5' },
+    warning: { bg: '#F6EFE2', text: '#8F5413', border: '#DFCBB5' },
+    danger: { bg: '#FBEBE8', text: '#9C2B1B', border: '#F2C0B7' },
+    accent: { bg: '#FAF2ED', text: '#A74E2B', border: '#E8C5B5' },
+    neutral: { bg: '#EAE4D6', text: '#23201B', border: '#DCD4C4' },
+  };
+  const p = palettes[tone] || palettes.neutral;
+  return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;background-color:${p.bg};color:${p.text};border:1px solid ${p.border};">${escapeHtml(label)}</span>`;
+};
+
+const statusTone = (status = '') => {
+  const s = String(status).toLowerCase();
+  if (['approved', 'present', 'completed', 'active'].includes(s)) return 'success';
+  if (['pending', 'in-progress', 'late', 'half-day', 'medium'].includes(s)) return 'warning';
+  if (['rejected', 'absent', 'urgent', 'high', 'inactive', 'cancelled'].includes(s)) return 'danger';
+  return 'neutral';
+};
+
+/**
+ * Render a clean two-column key-value details table (email-client safe).
+ */
+const renderDetailsTable = (rows = []) => {
+  const validRows = rows.filter((r) => r && r.value !== undefined && r.value !== null && r.value !== '');
+  if (validRows.length === 0) return '';
+
+  const trs = validRows
+    .map(
+      (row, idx) => `
+      <tr>
+        <td style="padding:10px 14px;font-size:12px;font-weight:700;color:#5A5347;width:38%;vertical-align:top;${
+          idx > 0 ? 'border-top:1px solid #DCD4C4;' : ''
+        }">${escapeHtml(row.label)}</td>
+        <td style="padding:10px 14px;font-size:13px;font-weight:600;color:#23201B;vertical-align:top;${
+          idx > 0 ? 'border-top:1px solid #DCD4C4;' : ''
+        }">${row.isHtml ? row.value : escapeHtml(row.value)}</td>
+      </tr>`
+    )
+    .join('');
+
+  return `
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:18px 0;background-color:#F4EFE6;border:1px solid #DCD4C4;border-radius:12px;border-collapse:separate;overflow:hidden;">
+    ${trs}
+  </table>`;
+};
+
+const renderCallout = (label, text) => {
+  if (!text) return '';
+  return `
+  <div style="margin:16px 0;padding:14px 16px;background-color:#F4EFE6;border-left:4px solid #C25E37;border-radius:0 10px 10px 0;">
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:#8F5413;margin-bottom:4px;">${escapeHtml(label)}</div>
+    <div style="font-size:13px;color:#23201B;line-height:1.55;white-space:pre-line;">${escapeHtml(text)}</div>
+  </div>`;
+};
+
 /**
  * Render branded JAC MediaLand HTML email wrapper.
  */
-const buildHtmlEmail = ({ title, subtitle = 'JAC MediaLand Attendance & Operations', bodyHtml, ctaLabel, ctaUrl }) => {
+const buildHtmlEmail = ({
+  category = 'WORKFORCE NOTIFICATION',
+  title,
+  bodyHtml,
+  ctaLabel,
+  ctaUrl,
+}) => {
   const buttonHtml = ctaLabel
-    ? `<div style="margin-top:24px;">
-        <a href="${ctaUrl || PORTAL_URL}" style="display:inline-block;background-color:#C25E37;color:#FAF6EE;text-decoration:none;font-weight:700;font-size:13px;padding:12px 22px;border-radius:10px;">
-          ${ctaLabel}
-        </a>
-      </div>`
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px;">
+        <tr>
+          <td style="border-radius:10px;background-color:#C25E37;">
+            <a href="${ctaUrl || PORTAL_URL}" target="_blank" style="display:inline-block;padding:12px 24px;font-size:13px;font-weight:700;color:#FAF6EE;text-decoration:none;letter-spacing:0.2px;">
+              ${escapeHtml(ctaLabel)} &rarr;
+            </a>
+          </td>
+        </tr>
+      </table>`
     : '';
 
-  return `
-  <div style="background-color:#F1EDE4;padding:28px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#23201B;">
-    <div style="max-width:560px;margin:0 auto;background-color:#FAF6EE;border:1px solid #DCD4C4;border-radius:18px;overflow:hidden;">
-      <div style="background-color:#1B3B34;padding:20px 24px;color:#FAF6EE;">
-        <div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#A9C7B5;font-weight:700;">${subtitle}</div>
-        <h1 style="margin:6px 0 0 0;font-size:18px;font-weight:800;color:#FAF6EE;">${title}</h1>
-      </div>
-      <div style="padding:24px;font-size:13.5px;line-height:1.6;color:#23201B;">
-        ${bodyHtml}
-        ${buttonHtml}
-      </div>
-      <div style="padding:14px 24px;background-color:#EAE4D6;border-top:1px solid #DCD4C4;font-size:11px;color:#5A5347;">
-        Sent automatically by JAC MediaLand Workforce Portal • <a href="${PORTAL_URL}" style="color:#1B3B34;font-weight:600;text-decoration:none;">${PORTAL_URL}</a>
-      </div>
-    </div>
-  </div>`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(title)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F1EDE4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#23201B;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F1EDE4;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background-color:#FAF6EE;border:1px solid #DCD4C4;border-radius:18px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#1B3B34;padding:24px 28px;">
+              <div style="font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#A9C7B5;">
+                JAC MEDIALAND &bull; ${escapeHtml(category)}
+              </div>
+              <h1 style="margin:8px 0 0 0;font-size:20px;line-height:1.3;font-weight:800;color:#FAF6EE;">
+                ${escapeHtml(title)}
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:28px;font-size:14px;line-height:1.65;color:#23201B;">
+              ${bodyHtml}
+              ${buttonHtml}
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:16px 28px;background-color:#EAE4D6;border-top:1px solid #DCD4C4;font-size:11.5px;line-height:1.5;color:#5A5347;">
+              <div><strong>JAC MediaLand Workforce Operations &amp; Attendance Portal</strong></div>
+              <div style="margin-top:2px;">
+                This is an automated system notification. For assistance, reply to this email or visit
+                <a href="${PORTAL_URL}" style="color:#1B3B34;font-weight:700;text-decoration:none;">${PORTAL_URL}</a>.
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 };
 
 /**
  * Core non-blocking Resend email sender.
  */
-const sendEmail = async ({ to, subject, title, bodyHtml, ctaLabel = 'Open Portal', ctaUrl = PORTAL_URL }) => {
+const sendEmail = async ({
+  to,
+  subject,
+  category = 'WORKFORCE NOTIFICATION',
+  title,
+  bodyHtml,
+  ctaLabel = 'Open Portal',
+  ctaUrl = PORTAL_URL,
+}) => {
   const recipients = (Array.isArray(to) ? to : [to]).filter((e) => e && e.includes('@'));
   if (recipients.length === 0) return { skipped: true, reason: 'no_recipients' };
 
@@ -97,7 +240,7 @@ const sendEmail = async ({ to, subject, title, bodyHtml, ctaLabel = 'Open Portal
 
   try {
     const from = getFromAddress();
-    const html = buildHtmlEmail({ title, bodyHtml, ctaLabel, ctaUrl });
+    const html = buildHtmlEmail({ category, title, bodyHtml, ctaLabel, ctaUrl });
     const { data, error } = await client.emails.send({
       from,
       to: recipients,
@@ -125,20 +268,28 @@ const notifyEmployeeCreated = async ({ employee, plainPassword }) => {
   const recipients = getUserEmails(employee);
   return sendEmail({
     to: recipients,
+    category: 'STAFF ONBOARDING',
     subject: `Welcome to JAC MediaLand — Your Portal Account (${employee.employeeId})`,
-    title: `Welcome aboard, ${employee.name}!`,
+    title: `Welcome to JAC MediaLand, ${employee.name}!`,
     bodyHtml: `
-      <p>Your JAC MediaLand Attendance & Operations Portal account has been created.</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        <div><strong>Employee ID:</strong> ${employee.employeeId}</div>
-        <div><strong>Work Email:</strong> ${employee.email}</div>
-        ${employee.personalEmail ? `<div><strong>Personal Email:</strong> ${employee.personalEmail}</div>` : ''}
-        <div><strong>Temporary Password:</strong> <code>${plainPassword}</code></div>
-        <div><strong>Shift Timing:</strong> ${employee.shiftStartTime} – ${employee.shiftEndTime}</div>
-      </div>
-      <p style="font-size:12px;color:#5A5347;">Please log in and update your password from your Profile page.</p>
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Your employee account on the <strong>JAC MediaLand Attendance &amp; Operations Portal</strong> has been created. Below are your account credentials and assigned shift details:</p>
+      ${renderDetailsTable([
+        { label: 'Employee ID', value: employee.employeeId },
+        { label: 'Department', value: employee.department || 'General' },
+        { label: 'Designation', value: employee.designation || 'Team Member' },
+        { label: 'Work Email (Login)', value: employee.email },
+        { label: 'Personal Email', value: employee.personalEmail || '' },
+        {
+          label: 'Temporary Password',
+          value: `<code style="background:#EAE4D6;padding:3px 8px;border-radius:6px;border:1px solid #DCD4C4;font-family:monospace;">${escapeHtml(plainPassword)}</code>`,
+          isHtml: true,
+        },
+        { label: 'Assigned Shift', value: `${employee.shiftStartTime || '09:30'} – ${employee.shiftEndTime || '18:30'} IST` },
+      ])}
+      <p style="margin:12px 0 0 0;font-size:12.5px;color:#5A5347;">For account security, please sign in using your Employee ID or Work Email and update your password from the <strong>Profile</strong> page.</p>
     `,
-    ctaLabel: 'Login to Portal',
+    ctaLabel: 'Sign In to Portal',
     ctaUrl: `${PORTAL_URL}/login`,
   });
 };
@@ -147,18 +298,22 @@ const notifyEmployeeUpdated = async ({ employee }) => {
   const recipients = getUserEmails(employee);
   return sendEmail({
     to: recipients,
-    subject: `Account Details Updated (${employee.employeeId})`,
-    title: 'Your Staff Profile Was Updated',
+    category: 'ACCOUNT UPDATE',
+    subject: `Staff Profile Updated — ${employee.name} (${employee.employeeId})`,
+    title: 'Your Staff Profile Details Were Updated',
     bodyHtml: `
-      <p>Hi ${employee.name}, an administrator updated your account details.</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        <div><strong>Department:</strong> ${employee.department}</div>
-        <div><strong>Designation:</strong> ${employee.designation}</div>
-        <div><strong>Shift:</strong> ${employee.shiftStartTime} – ${employee.shiftEndTime}</div>
-        <div><strong>Status:</strong> ${employee.status}</div>
-      </div>
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">An administrator has updated your staff profile on the JAC MediaLand Portal. Your current profile configuration is listed below:</p>
+      ${renderDetailsTable([
+        { label: 'Employee ID', value: employee.employeeId },
+        { label: 'Department', value: employee.department },
+        { label: 'Designation', value: employee.designation },
+        { label: 'Access Role', value: String(employee.role || 'employee').toUpperCase() },
+        { label: 'Shift Timing', value: `${employee.shiftStartTime} – ${employee.shiftEndTime} IST` },
+        { label: 'Account Status', value: renderBadge(employee.status || 'active', statusTone(employee.status)), isHtml: true },
+      ])}
     `,
-    ctaLabel: 'View Profile',
+    ctaLabel: 'View My Profile',
     ctaUrl: `${PORTAL_URL}/profile`,
   });
 };
@@ -166,19 +321,26 @@ const notifyEmployeeUpdated = async ({ employee }) => {
 const notifyAttendancePunch = async ({ employee, type, record }) => {
   const recipients = getUserEmails(employee);
   const isClockOut = type === 'Clock Out';
+  const punchObj = isClockOut ? record.clockOut : record.clockIn;
+
   return sendEmail({
     to: recipients,
-    subject: `${type} Confirmed — ${record.date}`,
-    title: `${type} Recorded`,
+    category: 'ATTENDANCE CONFIRMATION',
+    subject: `${type} Confirmed — ${formatDateReadable(record.date)}`,
+    title: `${type} Successfully Recorded`,
     bodyHtml: `
-      <p>Hi ${employee.name}, your <strong>${type}</strong> has been recorded for <strong>${record.date}</strong>.</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        <div><strong>Status:</strong> ${String(record.status || 'present').toUpperCase()}</div>
-        ${isClockOut && record.totalHours ? `<div><strong>Total Worked:</strong> ${record.totalHours} hrs</div>` : ''}
-        <div><strong>Location:</strong> ${(isClockOut ? record.clockOut?.location : record.clockIn?.location) || 'Office'}</div>
-      </div>
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Your <strong>${escapeHtml(type)}</strong> punch has been verified and logged in the attendance registry.</p>
+      ${renderDetailsTable([
+        { label: 'Date', value: formatDateReadable(record.date) },
+        { label: `${type} Time`, value: formatTimeIST(punchObj?.timestamp) },
+        { label: 'Attendance Status', value: renderBadge(record.status || 'present', statusTone(record.status)), isHtml: true },
+        { label: 'Work Location', value: punchObj?.location || 'Office' },
+        { label: 'Total Hours Worked', value: isClockOut && record.totalHours ? `${record.totalHours} hrs` : '' },
+      ])}
+      ${renderCallout('Punch Note', punchObj?.note)}
     `,
-    ctaLabel: 'View My Attendance',
+    ctaLabel: 'View Attendance History',
     ctaUrl: `${PORTAL_URL}/my-attendance`,
   });
 };
@@ -186,30 +348,51 @@ const notifyAttendancePunch = async ({ employee, type, record }) => {
 const notifyExceptionRequested = async ({ employee, requestType, record, adminEmails }) => {
   return sendEmail({
     to: adminEmails,
-    subject: `Approval Needed: ${requestType} — ${employee.name} (${employee.employeeId})`,
-    title: `${requestType} Request`,
+    category: 'APPROVAL REQUIRED',
+    subject: `Action Required: ${requestType} Request — ${employee.name} (${employee.employeeId})`,
+    title: `${requestType} Approval Needed`,
     bodyHtml: `
-      <p><strong>${employee.name}</strong> (${employee.employeeId}) submitted a <strong>${requestType}</strong> request for <strong>${record.date}</strong>.</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        <div><strong>Reason:</strong> ${record.pendingRequest?.note || 'No note provided'}</div>
-        <div><strong>Location:</strong> ${record.pendingRequest?.location || 'Office'}</div>
-      </div>
+      <p style="margin:0 0 12px 0;">Hello HR / Admin,</p>
+      <p style="margin:0 0 12px 0;"><strong>${escapeHtml(employee.name)}</strong> (${escapeHtml(employee.employeeId)}) has submitted a <strong>${escapeHtml(requestType)}</strong> regularization request that requires your review.</p>
+      ${renderDetailsTable([
+        { label: 'Employee', value: `${employee.name} (${employee.employeeId})` },
+        { label: 'Department', value: employee.department || 'General' },
+        { label: 'Request Type', value: renderBadge(requestType, 'warning'), isHtml: true },
+        { label: 'Attendance Date', value: formatDateReadable(record.date) },
+        { label: 'Submitted At', value: formatTimeIST(record.pendingRequest?.requestedAt) },
+        { label: 'Work Location', value: record.pendingRequest?.location || 'Office' },
+      ])}
+      ${renderCallout('Employee Reason', record.pendingRequest?.note || 'No reason provided')}
     `,
-    ctaLabel: 'Review Request',
+    ctaLabel: 'Review Request in Admin Panel',
     ctaUrl: `${PORTAL_URL}/admin/attendance`,
   });
 };
 
 const notifyExceptionReviewed = async ({ employee, requestType, status, adminRemarks, date }) => {
   const recipients = getUserEmails(employee);
-  const label = status === 'approved' ? 'Approved' : 'Rejected';
+  const isApproved = status === 'approved';
+  const label = isApproved ? 'Approved' : 'Rejected';
+
   return sendEmail({
     to: recipients,
-    subject: `${requestType} ${label} — ${date}`,
-    title: `${requestType} ${label}`,
+    category: 'ATTENDANCE UPDATE',
+    subject: `${requestType} ${label} — ${formatDateReadable(date)}`,
+    title: `Your ${requestType} Request Was ${label}`,
     bodyHtml: `
-      <p>Hi ${employee.name}, your <strong>${requestType}</strong> request for <strong>${date}</strong> has been <strong>${label.toLowerCase()}</strong>.</p>
-      ${adminRemarks ? `<p><strong>Admin Remarks:</strong> ${adminRemarks}</p>` : ''}
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Your <strong>${escapeHtml(requestType)}</strong> request for <strong>${escapeHtml(formatDateReadable(date))}</strong> has been reviewed by Administration.</p>
+      ${renderDetailsTable([
+        { label: 'Request Type', value: requestType },
+        { label: 'Attendance Date', value: formatDateReadable(date) },
+        { label: 'Decision', value: renderBadge(label, statusTone(status)), isHtml: true },
+      ])}
+      ${renderCallout('Admin Remarks', adminRemarks)}
+      <p style="margin:12px 0 0 0;font-size:12.5px;color:#5A5347;">${
+        isApproved
+          ? 'Your attendance log has been automatically updated with this approved punch.'
+          : 'Your monthly exception allowance was not deducted for this rejected request.'
+      }</p>
     `,
     ctaLabel: 'View My Attendance',
     ctaUrl: `${PORTAL_URL}/my-attendance`,
@@ -220,15 +403,21 @@ const notifyManualAttendance = async ({ employee, record, adminName }) => {
   const recipients = getUserEmails(employee);
   return sendEmail({
     to: recipients,
-    subject: `Attendance Updated by Admin — ${record.date}`,
+    category: 'ATTENDANCE RECORDED',
+    subject: `Attendance Updated by Admin — ${formatDateReadable(record.date)}`,
     title: 'Manual Attendance Recorded',
     bodyHtml: `
-      <p>Hi ${employee.name}, <strong>${adminName || 'Admin'}</strong> recorded/updated your attendance for <strong>${record.date}</strong>.</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        <div><strong>Status:</strong> ${String(record.status).toUpperCase()}</div>
-        ${record.totalHours ? `<div><strong>Total Hours:</strong> ${record.totalHours} hrs</div>` : ''}
-        ${record.adminRemark ? `<div><strong>Note:</strong> ${record.adminRemark}</div>` : ''}
-      </div>
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;"><strong>${escapeHtml(adminName || 'Administrator')}</strong> has recorded or updated your attendance entry in the master registry.</p>
+      ${renderDetailsTable([
+        { label: 'Date', value: formatDateReadable(record.date) },
+        { label: 'Status', value: renderBadge(record.status || 'present', statusTone(record.status)), isHtml: true },
+        { label: 'Check-In Time', value: formatTimeIST(record.clockIn?.timestamp) },
+        { label: 'Check-Out Time', value: record.clockOut?.timestamp ? formatTimeIST(record.clockOut.timestamp) : '' },
+        { label: 'Total Hours', value: record.totalHours ? `${record.totalHours} hrs` : '' },
+        { label: 'Work Location', value: record.clockIn?.location || 'Office' },
+      ])}
+      ${renderCallout('Admin Note', record.adminRemark)}
     `,
     ctaLabel: 'View My Attendance',
     ctaUrl: `${PORTAL_URL}/my-attendance`,
@@ -236,32 +425,47 @@ const notifyManualAttendance = async ({ employee, record, adminName }) => {
 };
 
 const notifyLeaveApplied = async ({ employee, leave, adminEmails }) => {
-  const startStr = new Date(leave.startDate).toLocaleDateString();
-  const endStr = new Date(leave.endDate).toLocaleDateString();
+  const startStr = formatDateReadable(leave.startDate);
+  const endStr = formatDateReadable(leave.endDate);
+  const dayLabel = `${leave.totalDays} ${leave.totalDays === 1 ? 'day' : 'days'}`;
 
   await sendEmail({
     to: adminEmails,
-    subject: `New Leave Request: ${employee.name} — ${leave.leaveType}`,
-    title: 'Leave Approval Needed',
+    category: 'LEAVE APPROVAL REQUIRED',
+    subject: `Leave Request: ${employee.name} (${employee.employeeId}) — ${leave.leaveType}`,
+    title: 'New Leave Application Submitted',
     bodyHtml: `
-      <p><strong>${employee.name}</strong> (${employee.employeeId}) applied for <strong>${leave.leaveType}</strong>.</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        <div><strong>Dates:</strong> ${startStr} to ${endStr} (${leave.totalDays} day(s))</div>
-        <div><strong>Reason:</strong> ${leave.reason}</div>
-      </div>
+      <p style="margin:0 0 12px 0;">Hello HR / Admin,</p>
+      <p style="margin:0 0 12px 0;"><strong>${escapeHtml(employee.name)}</strong> (${escapeHtml(employee.employeeId)}) has applied for leave and is awaiting your approval.</p>
+      ${renderDetailsTable([
+        { label: 'Employee', value: `${employee.name} (${employee.employeeId})` },
+        { label: 'Department', value: employee.department || 'General' },
+        { label: 'Leave Type', value: leave.leaveType },
+        { label: 'Duration', value: `${startStr} – ${endStr} (${dayLabel})` },
+        { label: 'Status', value: renderBadge('Pending Review', 'warning'), isHtml: true },
+      ])}
+      ${renderCallout('Reason for Leave', leave.reason)}
     `,
-    ctaLabel: 'Review Leave',
+    ctaLabel: 'Review Leave Request',
     ctaUrl: `${PORTAL_URL}/admin/leaves`,
   });
 
   return sendEmail({
     to: getUserEmails(employee),
-    subject: `Leave Application Submitted — ${leave.leaveType}`,
-    title: 'Leave Request Received',
+    category: 'LEAVE APPLICATION',
+    subject: `Leave Request Submitted — ${leave.leaveType}`,
+    title: 'Your Leave Application Was Received',
     bodyHtml: `
-      <p>Hi ${employee.name}, your <strong>${leave.leaveType}</strong> request (${startStr} to ${endStr}, ${leave.totalDays} day(s)) has been submitted for Admin review.</p>
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Your leave request has been submitted and forwarded to HR / Admin for review.</p>
+      ${renderDetailsTable([
+        { label: 'Leave Type', value: leave.leaveType },
+        { label: 'Duration', value: `${startStr} – ${endStr} (${dayLabel})` },
+        { label: 'Current Status', value: renderBadge('Pending Approval', 'warning'), isHtml: true },
+      ])}
+      ${renderCallout('Your Reason', leave.reason)}
     `,
-    ctaLabel: 'View My Leaves',
+    ctaLabel: 'Track Leave Status',
     ctaUrl: `${PORTAL_URL}/my-leaves`,
   });
 };
@@ -269,13 +473,24 @@ const notifyLeaveApplied = async ({ employee, leave, adminEmails }) => {
 const notifyLeaveReviewed = async ({ employee, leave, status, adminRemarks }) => {
   const recipients = getUserEmails(employee);
   const label = status === 'approved' ? 'Approved' : 'Rejected';
+  const startStr = formatDateReadable(leave.startDate);
+  const endStr = formatDateReadable(leave.endDate);
+  const dayLabel = `${leave.totalDays} ${leave.totalDays === 1 ? 'day' : 'days'}`;
+
   return sendEmail({
     to: recipients,
-    subject: `Leave ${label}: ${leave.leaveType}`,
-    title: `Leave Request ${label}`,
+    category: 'LEAVE DECISION',
+    subject: `Leave Request ${label}: ${leave.leaveType} (${startStr})`,
+    title: `Your Leave Request Was ${label}`,
     bodyHtml: `
-      <p>Hi ${employee.name}, your <strong>${leave.leaveType}</strong> request (${new Date(leave.startDate).toLocaleDateString()} – ${new Date(leave.endDate).toLocaleDateString()}) has been <strong>${label.toLowerCase()}</strong>.</p>
-      ${adminRemarks ? `<p><strong>Admin Remarks:</strong> ${adminRemarks}</p>` : ''}
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Your leave application has been reviewed by Administration. Details are below:</p>
+      ${renderDetailsTable([
+        { label: 'Leave Type', value: leave.leaveType },
+        { label: 'Duration', value: `${startStr} – ${endStr} (${dayLabel})` },
+        { label: 'Decision', value: renderBadge(label, statusTone(status)), isHtml: true },
+      ])}
+      ${renderCallout('Admin Remarks', adminRemarks)}
     `,
     ctaLabel: 'View My Leaves',
     ctaUrl: `${PORTAL_URL}/my-leaves`,
@@ -284,21 +499,34 @@ const notifyLeaveReviewed = async ({ employee, leave, status, adminRemarks }) =>
 
 const notifyTaskAssigned = async ({ employee, task, assignerName }) => {
   const recipients = getUserEmails(employee);
-  const attachmentCount = task.attachments?.length || 0;
+  const attachments = Array.isArray(task.attachments) ? task.attachments : [];
+  const attachmentHtml =
+    attachments.length > 0
+      ? attachments
+          .map(
+            (a) =>
+              `<div style="margin-bottom:4px;">&bull; <a href="${escapeHtml(a.url)}" style="color:#1B3B34;font-weight:700;text-decoration:none;">${escapeHtml(a.name)}</a> <span style="font-size:11px;color:#5A5347;">(${escapeHtml(String(a.fileType || 'file').toUpperCase())})</span></div>`
+          )
+          .join('')
+      : '';
+
   return sendEmail({
     to: recipients,
+    category: 'TASK ASSIGNMENT',
     subject: `New Task Assigned: ${task.title}`,
-    title: 'New Task Assignment',
+    title: 'New Task Assigned to You',
     bodyHtml: `
-      <p>Hi ${employee.name}, <strong>${assignerName || 'Admin'}</strong> assigned a new task to you.</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        <div><strong>Title:</strong> ${task.title}</div>
-        <div><strong>Priority:</strong> ${String(task.priority || 'medium').toUpperCase()}</div>
-        <div><strong>Category:</strong> ${task.category || 'General'}</div>
-        <div><strong>Due Date:</strong> ${new Date(task.dueDate).toLocaleDateString()}</div>
-        ${attachmentCount > 0 ? `<div><strong>Attachments:</strong> ${attachmentCount} file(s) attached</div>` : ''}
-      </div>
-      ${task.description ? `<p>${task.description}</p>` : ''}
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;"><strong>${escapeHtml(assignerName || 'Administrator')}</strong> has assigned a new deliverable to you on the JAC MediaLand Portal.</p>
+      ${renderDetailsTable([
+        { label: 'Task Title', value: task.title },
+        { label: 'Priority', value: renderBadge(task.priority || 'medium', statusTone(task.priority)), isHtml: true },
+        { label: 'Category', value: task.category || 'General' },
+        { label: 'Due Date', value: formatDateReadable(task.dueDate) },
+        { label: 'Assigned By', value: assignerName || 'Administrator' },
+        ...(attachmentHtml ? [{ label: `Attachments (${attachments.length})`, value: attachmentHtml, isHtml: true }] : []),
+      ])}
+      ${renderCallout('Instructions & Brief', task.description)}
     `,
     ctaLabel: 'Open My Tasks',
     ctaUrl: `${PORTAL_URL}/tasks`,
@@ -308,12 +536,20 @@ const notifyTaskAssigned = async ({ employee, task, assignerName }) => {
 const notifyTaskStatusUpdated = async ({ task, employeeName, recipients, newStatus }) => {
   return sendEmail({
     to: recipients,
-    subject: `Task "${task.title}" marked ${newStatus}`,
+    category: 'TASK PROGRESS',
+    subject: `Task Status Updated: "${task.title}" (${newStatus.toUpperCase()})`,
     title: 'Task Status Updated',
     bodyHtml: `
-      <p><strong>${employeeName || 'Team Member'}</strong> updated the status of <strong>${task.title}</strong> to <strong>${newStatus.toUpperCase()}</strong>.</p>
+      <p style="margin:0 0 12px 0;">Hello HR / Admin,</p>
+      <p style="margin:0 0 12px 0;"><strong>${escapeHtml(employeeName || 'Team Member')}</strong> updated the status of an assigned task.</p>
+      ${renderDetailsTable([
+        { label: 'Task Title', value: task.title },
+        { label: 'Updated By', value: employeeName || 'Team Member' },
+        { label: 'New Status', value: renderBadge(newStatus, statusTone(newStatus)), isHtml: true },
+        { label: 'Due Date', value: formatDateReadable(task.dueDate) },
+      ])}
     `,
-    ctaLabel: 'View Tasks',
+    ctaLabel: 'View Task Board',
     ctaUrl: `${PORTAL_URL}/admin/tasks`,
   });
 };
@@ -321,16 +557,21 @@ const notifyTaskStatusUpdated = async ({ task, employeeName, recipients, newStat
 const notifyTaskNoteAdded = async ({ task, noteText, authorName, recipients }) => {
   return sendEmail({
     to: recipients,
-    subject: `New Note on Task: ${task.title}`,
-    title: 'Task Progress Note',
+    category: 'TASK UPDATE',
+    subject: `New Progress Note: ${task.title}`,
+    title: 'New Task Progress Note Posted',
     bodyHtml: `
-      <p><strong>${authorName}</strong> added a progress note on <strong>${task.title}</strong>:</p>
-      <div style="background:#EAE4D6;border:1px solid #DCD4C4;border-radius:12px;padding:14px 16px;margin:14px 0;">
-        "${noteText}"
-      </div>
+      <p style="margin:0 0 12px 0;">Hello HR / Admin,</p>
+      <p style="margin:0 0 12px 0;"><strong>${escapeHtml(authorName)}</strong> posted a new progress update on the task below:</p>
+      ${renderDetailsTable([
+        { label: 'Task Title', value: task.title },
+        { label: 'Author', value: authorName },
+        { label: 'Current Status', value: renderBadge(task.status || 'pending', statusTone(task.status)), isHtml: true },
+      ])}
+      ${renderCallout('Progress Note', noteText)}
     `,
-    ctaLabel: 'View Task',
-    ctaUrl: `${PORTAL_URL}/tasks`,
+    ctaLabel: 'View Task Updates',
+    ctaUrl: `${PORTAL_URL}/admin/tasks`,
   });
 };
 
