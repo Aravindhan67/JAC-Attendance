@@ -244,7 +244,7 @@ exports.getFullAnalytics = async (req, res) => {
       ),
       Attendance.find({ date: today }).populate('user', 'department'),
       Task.find().select('status priority dueDate subtasks'),
-      Leave.find().select('status leaveType totalDays createdAt startDate'),
+      Leave.find().select('status leaveType totalDays createdAt startDate endDate'),
       Holiday.findOne({ date: today }),
     ]);
 

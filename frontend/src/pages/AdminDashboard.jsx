@@ -60,6 +60,7 @@ export default function AdminDashboard() {
   // Full Analytics state
   const [analyticsData, setAnalyticsData] = useState(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
+  const [analyticsError, setAnalyticsError] = useState('');
 
   const formatTimeSafe = (timestamp) => {
     if (!timestamp) return '—';
@@ -127,11 +128,146 @@ export default function AdminDashboard() {
 
   const fetchAnalytics = async () => {
     setLoadingAnalytics(true);
+    setAnalyticsError('');
     try {
       const res = await api.get('/dashboard/analytics');
-      if (res.data.success) setAnalyticsData(res.data.data);
+      if (res.data.success) {
+        setAnalyticsData(res.data.data);
+        return;
+      }
     } catch (err) {
-      console.error(err);
+      console.warn('Primary /dashboard/analytics failed, building from existing endpoints:', err?.message);
+    }
+
+    // Fallback: aggregate from existing live endpoints so graphs always render
+    try {
+      const todayStr = stats?.today || new Date().toISOString().slice(0, 10);
+      const [empRes, taskRes, leaveRes, attRes] = await Promise.all([
+        api.get('/employees').catch(() => ({ data: { data: [] } })),
+        api.get('/tasks').catch(() => ({ data: { data: [] } })),
+        api.get('/leaves/all?status=all').catch(() => ({ data: { data: [] } })),
+        api.get(`/attendance/all?date=${todayStr}`).catch(() => ({ data: { data: [] } })),
+      ]);
+
+      const users = empRes.data?.data || [];
+      const tasks = taskRes.data?.data || [];
+      const leaves = leaveRes.data?.data || [];
+      const todayAtt = attRes.data?.data || [];
+
+      const activeEmp = users.filter((u) => u.role === 'employee' && u.status === 'active');
+      const deptMap = {};
+      activeEmp.forEach((u) => {
+        const d = u.department || 'General';
+        if (!deptMap[d]) deptMap[d] = { department: d, totalStaff: 0, presentToday: 0 };
+        deptMap[d].totalStaff += 1;
+      });
+      todayAtt.forEach((r) => {
+        const d = r.user?.department || 'General';
+        if (!deptMap[d]) deptMap[d] = { department: d, totalStaff: 0, presentToday: 0 };
+        deptMap[d].presentToday += 1;
+      });
+
+      const now = new Date();
+      const tasksByStatus = {
+        todo: tasks.filter((t) => t.status === 'todo').length,
+        in_progress: tasks.filter((t) => t.status === 'in_progress').length,
+        review: tasks.filter((t) => t.status === 'review').length,
+        done: tasks.filter((t) => t.status === 'done').length,
+      };
+      let subtaskTotal = 0;
+      let subtaskCompleted = 0;
+      tasks.forEach((t) => {
+        const subs = t.subtasks || [];
+        subtaskTotal += subs.length;
+        subtaskCompleted += subs.filter((s) => s.completed).length;
+      });
+
+      const leaveTypeMap = {};
+      leaves.forEach((l) => {
+        const type = l.leaveType || 'Other';
+        if (!leaveTypeMap[type]) leaveTypeMap[type] = { type, count: 0, days: 0 };
+        leaveTypeMap[type].count += 1;
+        leaveTypeMap[type].days += l.totalDays || 1;
+      });
+
+      const monthlyLeaveTrend = [];
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { month: 'short' });
+        const count = leaves.filter((l) => {
+          const ld = new Date(l.startDate || l.createdAt);
+          return `${ld.getFullYear()}-${String(ld.getMonth() + 1).padStart(2, '0')}` === ym;
+        }).length;
+        monthlyLeaveTrend.push({ month: ym, label, count });
+      }
+
+      const staffDeptMap = {};
+      users.forEach((u) => {
+        const d = u.department || 'General';
+        staffDeptMap[d] = (staffDeptMap[d] || 0) + 1;
+      });
+
+      setAnalyticsData({
+        attendance: {
+          trend14Days: stats?.weeklyTrend || [],
+          todayStatus: {
+            present: stats?.presentCount ?? todayAtt.filter((r) => r.status === 'present').length,
+            late: stats?.lateCount ?? todayAtt.filter((r) => r.status === 'late').length,
+            halfDay: stats?.halfDayCount ?? todayAtt.filter((r) => r.status === 'half-day').length,
+            onLeave: stats?.onLeaveCount ?? 0,
+            absent: stats?.absentCount ?? 0,
+          },
+          workModeToday: {
+            office: todayAtt.filter((r) => (r.workMode || 'office') === 'office').length,
+            wfh: todayAtt.filter((r) => r.workMode === 'wfh').length,
+          },
+          departmentAttendance: Object.values(deptMap).map((d) => ({
+            ...d,
+            rate: d.totalStaff > 0 ? Math.min(100, Math.round((d.presentToday / d.totalStaff) * 100)) : 0,
+          })),
+        },
+        tasks: {
+          totalTasks: tasks.length,
+          byStatus: tasksByStatus,
+          byPriority: {
+            low: tasks.filter((t) => t.priority === 'low').length,
+            medium: tasks.filter((t) => t.priority === 'medium').length,
+            high: tasks.filter((t) => t.priority === 'high').length,
+            urgent: tasks.filter((t) => t.priority === 'urgent').length,
+          },
+          overdueTasks: tasks.filter((t) => t.status !== 'done' && t.dueDate && new Date(t.dueDate) < now).length,
+          completionRate: tasks.length > 0 ? Math.round((tasksByStatus.done / tasks.length) * 100) : 0,
+          subtaskTotal,
+          subtaskCompleted,
+        },
+        leaves: {
+          totalLeaves: leaves.length,
+          byStatus: {
+            pending: leaves.filter((l) => l.status === 'pending').length,
+            approved: leaves.filter((l) => l.status === 'approved').length,
+            rejected: leaves.filter((l) => l.status === 'rejected').length,
+          },
+          byType: Object.values(leaveTypeMap).sort((a, b) => b.count - a.count),
+          monthlyTrend: monthlyLeaveTrend,
+        },
+        staff: {
+          totalUsers: users.length,
+          byDepartment: Object.entries(staffDeptMap)
+            .map(([department, count]) => ({ department, count }))
+            .sort((a, b) => b.count - a.count),
+          byStatus: {
+            active: users.filter((u) => u.status === 'active').length,
+            inactive: users.filter((u) => u.status !== 'active').length,
+          },
+          byRole: {
+            admin: users.filter((u) => u.role === 'admin').length,
+            employee: users.filter((u) => u.role === 'employee').length,
+          },
+        },
+      });
+    } catch (fallbackErr) {
+      setAnalyticsError(fallbackErr.message || 'Unable to load analytics');
     } finally {
       setLoadingAnalytics(false);
     }
@@ -407,6 +543,10 @@ export default function AdminDashboard() {
                 </div>
               </div>
             </>
+          ) : analyticsError ? (
+            <div className="bg-white border border-rose-200 rounded-2xl p-6 text-center text-xs font-semibold text-rose-600">
+              {analyticsError}
+            </div>
           ) : null}
         </div>
       )}
