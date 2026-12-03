@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import api from '../api/client';
 import StatusBadge from '../components/StatusBadge';
 import PhotoModal from '../components/PhotoModal';
 import IndividualReportModal from '../components/IndividualReportModal';
 import ManualCheckInModal from '../components/ManualCheckInModal';
+import { SpotlightCard } from '../components/MotionPrimitives';
 import {
   Calendar,
   Search,
@@ -289,16 +291,21 @@ export default function AdminAttendance() {
 
       {/* Pending Punch Regularization Approvals (Late Check-In / Forgot Check-Out) */}
       {pendingRequests.length > 0 ? (
-        <div className="bg-[#09090B] border border-[#18181B] rounded-2xl p-5 sm:p-6 text-[#FFFFFF] shadow-warm-md space-y-4">
-          <div className="flex items-center justify-between border-b border-[#27272A] pb-3">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="bg-[#09090B] studio-dark-grid border border-zinc-800 rounded-3xl p-5 sm:p-6 text-white shadow-warm-lg space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#18181B] animate-ping" />
-              <h2 className="text-base font-black text-[#FFFFFF] flex items-center gap-2">
-                <Clock className="w-5 h-5 text-[#F4F4F5]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
+              <h2 className="text-base font-black text-white flex items-center gap-2">
+                <Clock className="w-5 h-5 text-zinc-200" />
                 Pending Regularization Requests ({pendingRequests.length})
               </h2>
             </div>
-            <span className="text-[11px] text-[#09090B] font-semibold bg-[#F4F4F5] px-3 py-1 rounded-xl border border-[#E4E4E7]">
+            <span className="text-[11px] text-zinc-950 font-bold bg-white px-3 py-1 rounded-full">
               Auto updates on approval
             </span>
           </div>
@@ -307,39 +314,40 @@ export default function AdminAttendance() {
             {pendingRequests.map((req) => {
               const reqData = req.pendingRequest;
               return (
-                <div
+                <SpotlightCard
                   key={req._id}
-                  className="bg-[#18181B] border border-[#27272A] rounded-xl p-4 flex flex-col justify-between gap-3 shadow-inner"
+                  dark
+                  className="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#09090B] border border-[#E4E4E7]/30 flex items-center justify-center text-[#FFFFFF] font-black text-sm shrink-0">
-                        {req.user?.name ? req.user.name.charAt(0) : 'E'}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-zinc-950 border border-white/20 flex items-center justify-center text-white font-black text-sm shrink-0">
+                        {req.user?.name ? req.user.name.charAt(0).toUpperCase() : 'E'}
                       </div>
-                      <div>
-                        <div className="text-sm font-black text-[#FFFFFF]">{req.user?.name}</div>
-                        <div className="text-[11px] text-[#A1A1AA] font-mono">
+                      <div className="min-w-0">
+                        <div className="text-sm font-black text-white truncate">{req.user?.name}</div>
+                        <div className="text-[11px] text-zinc-400 font-mono truncate">
                           {req.user?.employeeId} • {req.user?.department}
                         </div>
                       </div>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase bg-[#18181B] text-[#FFFFFF]">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/10 text-zinc-100 border border-white/15 shrink-0">
                       {reqData?.requestType}
                     </span>
                   </div>
 
-                  <div className="bg-[#0E201C] rounded-xl p-3 border border-[#27272A]/50 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between text-[#A1A1AA] text-[11px]">
-                      <span>Date: <strong className="text-[#FFFFFF]">{req.date}</strong></span>
+                  <div className="bg-zinc-950/90 rounded-xl p-3 border border-white/10 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between text-zinc-400 text-[11px]">
+                      <span>Date: <strong className="text-white">{req.date}</strong></span>
                       <span>
                         Time:{' '}
-                        <strong className="text-[#FFFFFF]">
+                        <strong className="text-white">
                           {reqData?.requestedAt ? new Date(reqData.requestedAt).toLocaleTimeString() : '—'}
                         </strong>
                       </span>
                     </div>
-                    <div className="text-[#E4E4E7]">
-                      <span className="text-[#A1A1AA] font-semibold">Reason:</span>{' '}
+                    <div className="text-zinc-200">
+                      <span className="text-zinc-400 font-semibold">Reason:</span>{' '}
                       {reqData?.note || 'No explanation note provided'}
                     </div>
                     {reqData?.photo && (
@@ -356,7 +364,7 @@ export default function AdminAttendance() {
                               date: req.date,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F4F5] text-[#09090B] font-bold text-[11px] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-[11px] transition-colors"
                         >
                           <Camera className="w-3.5 h-3.5" />
                           Inspect Selfie Photo
@@ -365,11 +373,11 @@ export default function AdminAttendance() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#27272A]">
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
                     <button
                       type="button"
                       onClick={() => handleOpenActionModal(req, 'reject')}
-                      className="px-3.5 py-1.5 rounded-xl border border-[#EAC7BF] text-[#EAC7BF] hover:bg-[#18181B]/20 text-xs font-bold transition-all flex items-center gap-1"
+                      className="px-3.5 py-1.5 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 text-xs font-bold transition-all flex items-center gap-1"
                     >
                       <X className="w-3.5 h-3.5" />
                       Reject
@@ -377,17 +385,17 @@ export default function AdminAttendance() {
                     <button
                       type="button"
                       onClick={() => handleOpenActionModal(req, 'approve')}
-                      className="px-4 py-1.5 rounded-xl bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#09090B] font-black text-xs transition-all shadow-md flex items-center gap-1.5"
+                      className="px-4 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-xs transition-all shadow-md flex items-center gap-1.5"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                      Approve & Auto {reqData?.requestType?.includes('Check-Out') ? 'Check Out' : 'Check In'}
+                      Approve &amp; Auto {reqData?.requestType?.includes('Check-Out') ? 'Check Out' : 'Check In'}
                     </button>
                   </div>
-                </div>
+                </SpotlightCard>
               );
             })}
           </div>
-        </div>
+        </motion.div>
       ) : (
         <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-3.5 flex items-center justify-between text-xs text-[#52525B] shadow-warm-sm">
           <div className="flex items-center gap-2">
