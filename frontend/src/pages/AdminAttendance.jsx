@@ -630,20 +630,19 @@ export default function AdminAttendance() {
                 <th className="py-3.5 px-3 whitespace-nowrap">Clock Out</th>
                 <th className="py-3.5 px-3 whitespace-nowrap">Hours</th>
                 <th className="py-3.5 px-3 text-center whitespace-nowrap">Selfie</th>
-                <th className="py-3.5 px-3">Notes</th>
-                <th className="py-3.5 pl-3 pr-4 text-right font-black text-zinc-900 whitespace-nowrap">Actions</th>
+                <th className="py-3.5 pl-3 pr-4">Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan="9" className="py-12 text-center text-slate-400">
+                  <td colSpan="8" className="py-12 text-center text-slate-400">
                     Loading attendance records...
                   </td>
                 </tr>
               ) : records.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="py-12 text-center text-slate-400">
+                  <td colSpan="8" className="py-12 text-center text-slate-400">
                     No attendance records found matching filters for {dateFilter}.
                   </td>
                 </tr>
@@ -727,7 +726,7 @@ export default function AdminAttendance() {
                           <span className="text-zinc-400 text-[11px]">No Photo</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-3 text-zinc-600 max-w-[150px]">
+                      <td className="py-3.5 pl-3 pr-4 text-zinc-600 max-w-[180px]">
                         <div className="flex flex-col gap-1 items-start">
                           {((r.exceptionType && r.exceptionType !== 'none') ||
                             (r.clockIn?.punchType && r.clockIn.punchType !== 'Regular')) && (
@@ -737,27 +736,8 @@ export default function AdminAttendance() {
                                 : r.clockIn?.punchType}
                             </span>
                           )}
-                          <span className="truncate max-w-[140px] text-[11px]">{r.clockIn?.note || r.adminRemark || '—'}</span>
+                          <span className="truncate max-w-[170px] text-[11px]">{r.clockIn?.note || r.adminRemark || '—'}</span>
                         </div>
-                      </td>
-                      
-                      {/* ACTIONS COLUMN: Compact Manual Edit Button */}
-                      <td className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          title={`Edit or Manual Check-In for ${r.user?.name || 'Staff'}`}
-                          onClick={() =>
-                            setManualCheckInModal({
-                              isOpen: true,
-                              employee: r.user,
-                              defaultDate: r.date || dateFilter,
-                            })
-                          }
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-zinc-700 hover:text-zinc-950 bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-[11px] font-bold transition-colors"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                          Edit
-                        </button>
                       </td>
 
                     </tr>
