@@ -13,8 +13,17 @@ const getResendClient = () => {
   return resendClient;
 };
 
+const DEFAULT_FROM = 'JAC MediaLand Portal <hr@jacmedialand.com>';
+
 const getFromAddress = () => {
-  return process.env.RESEND_FROM_EMAIL || 'JAC MediaLand Portal <hr@jacmedialand.com>';
+  const configured = (process.env.RESEND_FROM_EMAIL || '').trim();
+  if (!configured) return DEFAULT_FROM;
+  // Resend blocks public webmail domains like @gmail.com; fall back to verified domain
+  if (/@(gmail\.com|yahoo\.|outlook\.|hotmail\.)/i.test(configured)) {
+    console.warn(`[Resend Notice] Ignoring unverified webmail sender "${configured}", using ${DEFAULT_FROM}`);
+    return DEFAULT_FROM;
+  }
+  return configured;
 };
 
 /**
@@ -87,18 +96,20 @@ const sendEmail = async ({ to, subject, title, bodyHtml, ctaLabel = 'Open Portal
   }
 
   try {
+    const from = getFromAddress();
     const html = buildHtmlEmail({ title, bodyHtml, ctaLabel, ctaUrl });
     const { data, error } = await client.emails.send({
-      from: getFromAddress(),
+      from,
       to: recipients,
       subject,
       html,
     });
 
     if (error) {
-      console.error('[Resend Error]:', error.message || error);
+      console.error('[Resend Error]:', JSON.stringify(error), 'to:', recipients, 'from:', from);
       return { success: false, error };
     }
+    console.log(`[Resend Sent] id=${data?.id} to=${recipients.join(',')} subject="${subject}"`);
     return { success: true, id: data?.id };
   } catch (err) {
     console.error('[Resend Exception]:', err.message);
@@ -325,6 +336,7 @@ const notifyTaskNoteAdded = async ({ task, noteText, authorName, recipients }) =
 
 module.exports = {
   isResendConfigured,
+  getFromAddress,
   getUserEmails,
   getAdminEmails,
   sendEmail,
