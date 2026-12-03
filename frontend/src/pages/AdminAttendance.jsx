@@ -295,59 +295,61 @@ export default function AdminAttendance() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="bg-[#09090B] studio-dark-grid border border-zinc-800 rounded-3xl p-5 sm:p-6 text-white shadow-warm-lg space-y-4"
+          className="bg-white border border-zinc-200 rounded-3xl p-5 sm:p-6 text-zinc-950 shadow-warm-sm space-y-4"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3.5">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-              <h2 className="text-base font-black text-white flex items-center gap-2">
-                <Clock className="w-5 h-5 text-zinc-200" />
-                Pending Regularization Requests ({pendingRequests.length})
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+              <h2 className="text-base font-black text-zinc-950 flex items-center gap-2">
+                <Clock className="w-5 h-5 text-zinc-950" />
+                Pending Regularization Requests
+                <span className="px-2 py-0.5 rounded-full text-xs font-black bg-zinc-950 text-white">
+                  {pendingRequests.length}
+                </span>
               </h2>
             </div>
-            <span className="text-[11px] text-zinc-950 font-bold bg-white px-3 py-1 rounded-full">
+            <span className="text-[11px] text-zinc-600 font-semibold bg-zinc-100 px-3 py-1 rounded-full border border-zinc-200">
               Auto updates on approval
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {pendingRequests.map((req) => {
               const reqData = req.pendingRequest;
               return (
                 <SpotlightCard
                   key={req._id}
-                  dark
-                  className="bg-zinc-900/90 border border-white/10 rounded-2xl p-4 flex flex-col justify-between gap-3"
+                  className="bg-zinc-50/80 border border-zinc-200 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-zinc-400 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-zinc-950 border border-white/20 flex items-center justify-center text-white font-black text-sm shrink-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-full bg-zinc-950 flex items-center justify-center text-white font-black text-xs shrink-0">
                         {req.user?.name ? req.user.name.charAt(0).toUpperCase() : 'E'}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-black text-white truncate">{req.user?.name}</div>
-                        <div className="text-[11px] text-zinc-400 font-mono truncate">
+                        <div className="text-xs font-black text-zinc-950 truncate">{req.user?.name}</div>
+                        <div className="text-[10px] text-zinc-500 font-mono truncate">
                           {req.user?.employeeId} • {req.user?.department}
                         </div>
                       </div>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/10 text-zinc-100 border border-white/15 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
                       {reqData?.requestType}
                     </span>
                   </div>
 
-                  <div className="bg-zinc-950/90 rounded-xl p-3 border border-white/10 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between text-zinc-400 text-[11px]">
-                      <span>Date: <strong className="text-white">{req.date}</strong></span>
+                  <div className="bg-white rounded-xl p-3 border border-zinc-200 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between text-zinc-500 text-[11px]">
+                      <span>Date: <strong className="text-zinc-950">{req.date}</strong></span>
                       <span>
                         Time:{' '}
-                        <strong className="text-white">
+                        <strong className="text-zinc-950 font-mono">
                           {reqData?.requestedAt ? new Date(reqData.requestedAt).toLocaleTimeString() : '—'}
                         </strong>
                       </span>
                     </div>
-                    <div className="text-zinc-200">
-                      <span className="text-zinc-400 font-semibold">Reason:</span>{' '}
+                    <div className="text-zinc-700 text-[11px] line-clamp-2">
+                      <span className="text-zinc-500 font-semibold">Reason:</span>{' '}
                       {reqData?.note || 'No explanation note provided'}
                     </div>
                     {reqData?.photo && (
@@ -364,20 +366,20 @@ export default function AdminAttendance() {
                               date: req.date,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-bold text-[11px] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 font-bold text-[11px] border border-zinc-200 transition-colors"
                         >
-                          <Camera className="w-3.5 h-3.5" />
-                          Inspect Selfie Photo
+                          <Camera className="w-3.5 h-3.5 text-zinc-700" />
+                          Inspect Selfie
                         </button>
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+                  <div className="flex items-center justify-end gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => handleOpenActionModal(req, 'reject')}
-                      className="px-3.5 py-1.5 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 text-xs font-bold transition-all flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-bold transition-all flex items-center gap-1"
                     >
                       <X className="w-3.5 h-3.5" />
                       Reject
@@ -385,10 +387,10 @@ export default function AdminAttendance() {
                     <button
                       type="button"
                       onClick={() => handleOpenActionModal(req, 'approve')}
-                      className="px-4 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-black text-xs transition-all shadow-md flex items-center gap-1.5"
+                      className="flex-1 justify-center px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-[11px] transition-all shadow-xs flex items-center gap-1.5"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                      Approve &amp; Auto {reqData?.requestType?.includes('Check-Out') ? 'Check Out' : 'Check In'}
+                      <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2]" />
+                      Approve &amp; Auto {reqData?.requestType?.includes('Check-Out') ? 'Out' : 'In'}
                     </button>
                   </div>
                 </SpotlightCard>

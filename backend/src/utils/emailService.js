@@ -159,8 +159,8 @@ const buildHtmlEmail = ({
   const buttonHtml = ctaLabel
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:24px;">
         <tr>
-          <td style="border-radius:10px;background-color:#C25E37;">
-            <a href="${ctaUrl || PORTAL_URL}" target="_blank" style="display:inline-block;padding:12px 24px;font-size:13px;font-weight:700;color:#FAF6EE;text-decoration:none;letter-spacing:0.2px;">
+          <td style="border-radius:10px;background-color:#09090B;">
+            <a href="${ctaUrl || PORTAL_URL}" target="_blank" style="display:inline-block;padding:12px 24px;font-size:13px;font-weight:700;color:#FFFFFF;text-decoration:none;letter-spacing:0.2px;">
               ${escapeHtml(ctaLabel)} &rarr;
             </a>
           </td>
@@ -175,18 +175,18 @@ const buildHtmlEmail = ({
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#F1EDE4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#23201B;">
-  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F1EDE4;padding:32px 16px;">
+<body style="margin:0;padding:0;background-color:#F4F4F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#09090B;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F4F4F5;padding:32px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background-color:#FAF6EE;border:1px solid #DCD4C4;border-radius:18px;overflow:hidden;">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;background-color:#FFFFFF;border:1px solid #E4E4E7;border-radius:18px;overflow:hidden;">
           <!-- Header -->
           <tr>
-            <td style="background-color:#1B3B34;padding:24px 28px;">
-              <div style="font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#A9C7B5;">
-                JAC MEDIALAND &bull; ${escapeHtml(category)}
+            <td style="background-color:#09090B;padding:24px 28px;">
+              <div style="font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#A1A1AA;">
+                JAC MEDIALAND &bull; DREAM ZONE &bull; ${escapeHtml(category)}
               </div>
-              <h1 style="margin:8px 0 0 0;font-size:20px;line-height:1.3;font-weight:800;color:#FAF6EE;">
+              <h1 style="margin:8px 0 0 0;font-size:20px;line-height:1.3;font-weight:800;color:#FFFFFF;">
                 ${escapeHtml(title)}
               </h1>
             </td>
@@ -194,7 +194,7 @@ const buildHtmlEmail = ({
 
           <!-- Body -->
           <tr>
-            <td style="padding:28px;font-size:14px;line-height:1.65;color:#23201B;">
+            <td style="padding:28px;font-size:14px;line-height:1.65;color:#09090B;">
               ${bodyHtml}
               ${buttonHtml}
             </td>
@@ -202,11 +202,11 @@ const buildHtmlEmail = ({
 
           <!-- Footer -->
           <tr>
-            <td style="padding:16px 28px;background-color:#EAE4D6;border-top:1px solid #DCD4C4;font-size:11.5px;line-height:1.5;color:#5A5347;">
-              <div><strong>JAC MediaLand Workforce Operations &amp; Attendance Portal</strong></div>
+            <td style="padding:16px 28px;background-color:#F4F4F5;border-top:1px solid #E4E4E7;font-size:11.5px;line-height:1.5;color:#52525B;">
+              <div><strong style="color:#09090B;">JAC MediaLand — Dream Zone Portal</strong></div>
               <div style="margin-top:2px;">
                 This is an automated system notification. For assistance, reply to this email or visit
-                <a href="${PORTAL_URL}" style="color:#1B3B34;font-weight:700;text-decoration:none;">${PORTAL_URL}</a>.
+                <a href="${PORTAL_URL}" style="color:#09090B;font-weight:700;text-decoration:none;">${PORTAL_URL}</a>.
               </div>
             </td>
           </tr>
