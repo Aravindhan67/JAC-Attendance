@@ -142,19 +142,39 @@ export default function AdminDashboard() {
     // Fallback: aggregate from existing live endpoints so graphs always render
     try {
       const todayStr = stats?.today || new Date().toISOString().slice(0, 10);
-      const [empRes, taskRes, leaveRes, attRes] = await Promise.all([
+      const last14Dates = [];
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 86400000);
+        const dateStr = d.toISOString().slice(0, 10);
+        const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        last14Dates.push({ date: dateStr, label });
+      }
+      const start14Str = last14Dates[0].date;
+
+      const [empRes, taskRes, leaveRes, att14Res] = await Promise.all([
         api.get('/employees').catch(() => ({ data: { data: [] } })),
         api.get('/tasks').catch(() => ({ data: { data: [] } })),
         api.get('/leaves/all?status=all').catch(() => ({ data: { data: [] } })),
-        api.get(`/attendance/all?date=${todayStr}`).catch(() => ({ data: { data: [] } })),
+        api.get(`/attendance/all?startDate=${start14Str}&endDate=${todayStr}`).catch(() => ({ data: { data: [] } })),
       ]);
 
       const users = empRes.data?.data || [];
       const tasks = taskRes.data?.data || [];
       const leaves = leaveRes.data?.data || [];
-      const todayAtt = attRes.data?.data || [];
+      const all14Att = att14Res.data?.data || [];
+      const todayAtt = all14Att.filter((r) => r.date === todayStr);
 
       const activeEmp = users.filter((u) => u.role === 'employee' && u.status === 'active');
+      const totalActiveEmp = activeEmp.length;
+
+      const trend14Days = last14Dates.map((d) => {
+        const recs = all14Att.filter((r) => r.date === d.date);
+        const present = recs.filter((r) => r.status === 'present').length;
+        const late = recs.filter((r) => r.status === 'late').length;
+        const total = recs.length;
+        const rate = totalActiveEmp > 0 ? Math.min(100, Math.round((total / totalActiveEmp) * 100)) : 0;
+        return { ...d, present, late, total, rate };
+      });
       const deptMap = {};
       activeEmp.forEach((u) => {
         const d = u.department || 'General';
@@ -210,7 +230,7 @@ export default function AdminDashboard() {
 
       setAnalyticsData({
         attendance: {
-          trend14Days: stats?.weeklyTrend || [],
+          trend14Days,
           todayStatus: {
             present: stats?.presentCount ?? todayAtt.filter((r) => r.status === 'present').length,
             late: stats?.lateCount ?? todayAtt.filter((r) => r.status === 'late').length,
