@@ -283,11 +283,11 @@ export default function AdminTasks() {
       {/* Header & Add Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[#1B3B34] flex items-center gap-2 tracking-tight">
-            <CheckSquare className="w-6 h-6 text-[#C25E37]" />
+          <h1 className="text-2xl font-black text-[#09090B] flex items-center gap-2 tracking-tight">
+            <CheckSquare className="w-6 h-6 text-[#18181B]" />
             Task Management & Assignment
           </h1>
-          <p className="text-xs text-[#5A5347] mt-0.5 font-medium">
+          <p className="text-xs text-[#52525B] mt-0.5 font-medium">
             Assign deliverables to staff, track progress timelines, and oversee project delivery
           </p>
         </div>
@@ -295,7 +295,7 @@ export default function AdminTasks() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="bg-[#C25E37] hover:bg-[#AA4F2C] text-[#FAF6EE] text-xs font-bold px-5 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all self-start sm:self-auto border border-[#A74E2B] active:scale-95"
+          className="bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-5 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all self-start sm:self-auto border border-[#27272A] active:scale-95"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
           Assign New Task
@@ -305,33 +305,33 @@ export default function AdminTasks() {
       {/* Stats Summary */}
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">Total Tasks</span>
-            <div className="text-2xl font-black text-[#1B3B34] mt-1">{stats.total}</div>
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">Total Tasks</span>
+            <div className="text-2xl font-black text-[#09090B] mt-1">{stats.total}</div>
           </div>
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">In Progress</span>
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">In Progress</span>
             <div className="text-2xl font-black text-[#9C6500] mt-1">{stats.inProgress}</div>
           </div>
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">Completed</span>
-            <div className="text-2xl font-black text-[#1B3B34] mt-1">{stats.completed}</div>
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">Completed</span>
+            <div className="text-2xl font-black text-[#09090B] mt-1">{stats.completed}</div>
           </div>
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">Overdue</span>
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">Overdue</span>
             <div className="text-2xl font-black text-[#B84030] mt-1">{stats.overdue}</div>
           </div>
         </div>
       )}
 
       {/* Filter Bar */}
-      <div className="bg-[#FAF6EE] p-3.5 sm:p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm flex flex-wrap items-center gap-2 sm:gap-3">
+      <div className="bg-[#FFFFFF] p-3.5 sm:p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-wrap items-center gap-2 sm:gap-3">
         
         {/* Status Filter */}
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl px-3 py-2 text-xs font-bold text-[#23201B] focus:outline-none cursor-pointer"
+          className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl px-3 py-2 text-xs font-bold text-[#09090B] focus:outline-none cursor-pointer"
         >
           <option value="all">All Statuses</option>
           <option value="pending">Pending</option>
@@ -343,7 +343,7 @@ export default function AdminTasks() {
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl px-3 py-2 text-xs font-bold text-[#23201B] focus:outline-none cursor-pointer"
+          className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl px-3 py-2 text-xs font-bold text-[#09090B] focus:outline-none cursor-pointer"
         >
           <option value="all">All Priorities</option>
           <option value="urgent">Urgent</option>
@@ -356,7 +356,7 @@ export default function AdminTasks() {
         <select
           value={assigneeFilter}
           onChange={(e) => setAssigneeFilter(e.target.value)}
-          className="bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl px-3 py-2 text-xs font-bold text-[#23201B] focus:outline-none cursor-pointer"
+          className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl px-3 py-2 text-xs font-bold text-[#09090B] focus:outline-none cursor-pointer"
         >
           <option value="All">All Assignees</option>
           {employees.map((emp) => (
@@ -370,7 +370,7 @@ export default function AdminTasks() {
         <select
           value={departmentFilter}
           onChange={(e) => setDepartmentFilter(e.target.value)}
-          className="bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl px-3 py-2 text-xs font-bold text-[#23201B] focus:outline-none cursor-pointer"
+          className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl px-3 py-2 text-xs font-bold text-[#09090B] focus:outline-none cursor-pointer"
         >
           <option value="All">All Departments</option>
           <option value="Business Development (BDA)">Business Development (BDA)</option>
@@ -391,15 +391,15 @@ export default function AdminTasks() {
       </div>
 
       {/* Tasks: Mobile Card View + Desktop Table */}
-      <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm overflow-hidden">
         {/* Mobile Card List */}
-        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+        <div className="md:hidden divide-y divide-[#E4E4E7]/70">
           {loading ? (
-            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+            <div className="py-12 px-4 text-center text-xs text-[#71717A]">
               Loading task registry...
             </div>
           ) : tasks.length === 0 ? (
-            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+            <div className="py-12 px-4 text-center text-xs text-[#71717A]">
               No tasks found matching filters.
             </div>
           ) : (
@@ -409,14 +409,14 @@ export default function AdminTasks() {
                 <div key={task._id} className="p-4 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#EAE4D6] text-[#23201B] border border-[#DCD4C4]">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7]">
                         {task.priority}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E2ECE6] text-[#1B3B34]">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F4F4F5] text-[#09090B]">
                         {task.category}
                       </span>
                       {isOverdue && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#8A2418] text-[#FAF6EE]">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#8A2418] text-[#FFFFFF]">
                           Overdue
                         </span>
                       )}
@@ -424,7 +424,7 @@ export default function AdminTasks() {
                     <select
                       value={task.status}
                       onChange={(e) => handleStatusChange(task._id, e.target.value)}
-                      className="text-[11px] font-bold px-2 py-1 rounded-lg border border-[#DCD4C4] bg-[#EAE4D6] text-[#23201B] focus:outline-none"
+                      className="text-[11px] font-bold px-2 py-1 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] text-[#09090B] focus:outline-none"
                     >
                       <option value="pending">Pending</option>
                       <option value="in-progress">In Progress</option>
@@ -434,9 +434,9 @@ export default function AdminTasks() {
                   </div>
 
                   <div>
-                    <div className="text-sm font-black text-[#23201B]">{task.title}</div>
+                    <div className="text-sm font-black text-[#09090B]">{task.title}</div>
                     {task.description && (
-                      <p className="text-xs text-[#5A5347] mt-0.5 line-clamp-2">{task.description}</p>
+                      <p className="text-xs text-[#52525B] mt-0.5 line-clamp-2">{task.description}</p>
                     )}
                   </div>
 
@@ -448,12 +448,12 @@ export default function AdminTasks() {
                           href={getPhotoUrl(att.url)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#EAE4D6] text-[#1B3B34] text-[10px] font-semibold border border-[#DCD4C4] max-w-[170px]"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#F4F4F5] text-[#09090B] text-[10px] font-semibold border border-[#E4E4E7] max-w-[170px]"
                         >
                           {att.fileType === 'image' ? (
-                            <ImageIcon className="w-3 h-3 shrink-0 text-[#C25E37]" />
+                            <ImageIcon className="w-3 h-3 shrink-0 text-[#18181B]" />
                           ) : (
-                            <FileText className="w-3 h-3 shrink-0 text-[#1B3B34]" />
+                            <FileText className="w-3 h-3 shrink-0 text-[#09090B]" />
                           )}
                           <span className="truncate">{att.name}</span>
                         </a>
@@ -461,9 +461,9 @@ export default function AdminTasks() {
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#DCD4C4]/60 text-[11px]">
-                    <div className="text-[#5A5347] min-w-0 truncate">
-                      <span className="font-bold text-[#23201B]">{task.assignedTo?.name}</span> • Due{' '}
+                  <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#E4E4E7]/60 text-[11px]">
+                    <div className="text-[#52525B] min-w-0 truncate">
+                      <span className="font-bold text-[#09090B]">{task.assignedTo?.name}</span> • Due{' '}
                       <span className={isOverdue ? 'text-[#8A2418] font-bold' : 'font-mono'}>
                         {new Date(task.dueDate).toLocaleDateString()}
                       </span>
@@ -472,7 +472,7 @@ export default function AdminTasks() {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(task)}
-                        className="p-1.5 text-[#5A5347] hover:text-[#1B3B34] bg-[#EAE4D6]/60 rounded-lg"
+                        className="p-1.5 text-[#52525B] hover:text-[#09090B] bg-[#F4F4F5]/60 rounded-lg"
                         title="Edit Task"
                       >
                         <Edit className="w-3.5 h-3.5" />
@@ -480,7 +480,7 @@ export default function AdminTasks() {
                       <button
                         type="button"
                         onClick={() => handleDeleteTask(task._id, task.title)}
-                        className="p-1.5 text-[#8A8274] hover:text-[#8A2418] bg-[#F8ECE9]/70 rounded-lg"
+                        className="p-1.5 text-[#71717A] hover:text-[#8A2418] bg-[#F8ECE9]/70 rounded-lg"
                         title="Delete Task"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -496,7 +496,7 @@ export default function AdminTasks() {
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
+            <thead className="bg-[#F4F4F5]/70 text-[#52525B] uppercase tracking-wider text-[10px] font-bold border-b border-[#E4E4E7]">
               <tr>
                 <th className="py-3.5 px-6">Task Title & Details</th>
                 <th className="py-3.5 px-4">Assignee</th>
@@ -542,13 +542,13 @@ export default function AdminTasks() {
                                 href={getPhotoUrl(att.url)}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EAE4D6] hover:bg-[#DCD4C4] text-[#1B3B34] text-[10px] font-semibold border border-[#DCD4C4] transition-colors max-w-[160px]"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#09090B] text-[10px] font-semibold border border-[#E4E4E7] transition-colors max-w-[160px]"
                                 title={att.name}
                               >
                                 {att.fileType === 'image' ? (
-                                  <ImageIcon className="w-3 h-3 shrink-0 text-[#C25E37]" />
+                                  <ImageIcon className="w-3 h-3 shrink-0 text-[#18181B]" />
                                 ) : (
-                                  <FileText className="w-3 h-3 shrink-0 text-[#1B3B34]" />
+                                  <FileText className="w-3 h-3 shrink-0 text-[#09090B]" />
                                 )}
                                 <span className="truncate">{att.name}</span>
                               </a>
@@ -647,16 +647,16 @@ export default function AdminTasks() {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#23201B]/50 backdrop-blur-sm p-2 sm:p-4">
-          <div className="bg-[#FAF6EE] rounded-3xl shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden border border-[#DCD4C4] animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/50 backdrop-blur-sm p-2 sm:p-4">
+          <div className="bg-[#FFFFFF] rounded-3xl shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden border border-[#E4E4E7] animate-in fade-in zoom-in-95 duration-200">
             
-            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#DCD4C4] bg-[#FAF6EE] shrink-0">
-              <h3 className="text-base font-bold text-[#1B3B34]">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#E4E4E7] bg-[#FFFFFF] shrink-0">
+              <h3 className="text-base font-bold text-[#09090B]">
                 {editingTask ? 'Edit Task Deliverable' : 'Assign New Task'}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-[#8A8274] hover:text-[#23201B] p-1.5 rounded-lg hover:bg-[#EAE4D6] transition-colors"
+                className="text-[#71717A] hover:text-[#09090B] p-1.5 rounded-lg hover:bg-[#F4F4F5] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -671,7 +671,7 @@ export default function AdminTasks() {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Task Title
                 </label>
                 <input
@@ -680,13 +680,13 @@ export default function AdminTasks() {
                   placeholder="e.g. Brand Reel Video Edit & Sound Mix"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
                     Assign To Employee
                   </label>
                   <select
@@ -700,7 +700,7 @@ export default function AdminTasks() {
                         department: emp?.department || formData.department,
                       });
                     }}
-                    className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                   >
                     <option value="">Select Staff Member</option>
                     {employees.map((emp) => (
@@ -712,7 +712,7 @@ export default function AdminTasks() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
                     Due Date
                   </label>
                   <input
@@ -720,20 +720,20 @@ export default function AdminTasks() {
                     required
                     value={formData.dueDate}
                     onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                    className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
                     Category / Deliverable
                   </label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                   >
                     <option value="Full Stack Dev">Full Stack Feature</option>
                     <option value="Business Development">Business Development & Client Outreach (BDA)</option>
@@ -751,13 +751,13 @@ export default function AdminTasks() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
                     Priority Level
                   </label>
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                    className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -768,7 +768,7 @@ export default function AdminTasks() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Description & Instructions
                 </label>
                 <textarea
@@ -776,24 +776,24 @@ export default function AdminTasks() {
                   placeholder="Detail the instructions, assets link, format requirements..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
               {/* Task Attachments (Image, PDF, Word) */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-[#5A5347] flex items-center gap-1.5">
-                    <Paperclip className="w-3.5 h-3.5 text-[#C25E37]" />
+                  <label className="text-xs font-semibold text-[#52525B] flex items-center gap-1.5">
+                    <Paperclip className="w-3.5 h-3.5 text-[#18181B]" />
                     Attachments (Image, PDF, Word)
                   </label>
-                  <span className="text-[10px] text-[#8A8274] font-medium">
+                  <span className="text-[10px] text-[#71717A] font-medium">
                     Max 5 files • 10 MB each
                   </span>
                 </div>
 
-                <label className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 bg-[#EAE4D6]/70 hover:bg-[#EAE4D6] border border-dashed border-[#C8BEAD] hover:border-[#C25E37] rounded-xl text-xs font-semibold text-[#1B3B34] cursor-pointer transition-colors">
-                  <Upload className="w-4 h-4 text-[#C25E37]" />
+                <label className="flex items-center justify-center gap-2 w-full px-3.5 py-2.5 bg-[#F4F4F5]/70 hover:bg-[#F4F4F5] border border-dashed border-[#D4D4D8] hover:border-[#18181B] rounded-xl text-xs font-semibold text-[#09090B] cursor-pointer transition-colors">
+                  <Upload className="w-4 h-4 text-[#18181B]" />
                   <span>Click to attach Image, PDF, or Word file</span>
                   <input
                     type="file"
@@ -809,22 +809,22 @@ export default function AdminTasks() {
                     {formData.attachments.map((att, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between gap-2 px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-xs"
+                        className="flex items-center justify-between gap-2 px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-xs"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           {att.fileType === 'image' ? (
-                            <ImageIcon className="w-4 h-4 shrink-0 text-[#C25E37]" />
+                            <ImageIcon className="w-4 h-4 shrink-0 text-[#18181B]" />
                           ) : (
-                            <FileText className="w-4 h-4 shrink-0 text-[#1B3B34]" />
+                            <FileText className="w-4 h-4 shrink-0 text-[#09090B]" />
                           )}
-                          <span className="font-semibold text-[#23201B] truncate">
+                          <span className="font-semibold text-[#09090B] truncate">
                             {att.name}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-[#FAF6EE] border border-[#DCD4C4] text-[10px] font-bold uppercase text-[#5A5347] shrink-0">
+                          <span className="px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#E4E4E7] text-[10px] font-bold uppercase text-[#52525B] shrink-0">
                             {att.fileType || 'file'}
                           </span>
                           {att.size > 0 && (
-                            <span className="text-[10px] text-[#8A8274] shrink-0">
+                            <span className="text-[10px] text-[#71717A] shrink-0">
                               {(att.size / 1024 / 1024 >= 1
                                 ? `${(att.size / 1024 / 1024).toFixed(1)} MB`
                                 : `${Math.max(1, Math.round(att.size / 1024))} KB`)}
@@ -834,7 +834,7 @@ export default function AdminTasks() {
                         <button
                           type="button"
                           onClick={() => handleRemoveAttachment(idx)}
-                          className="p-1 text-[#8A8274] hover:text-[#8A2418] rounded-lg hover:bg-[#FAF6EE] transition-colors shrink-0"
+                          className="p-1 text-[#71717A] hover:text-[#8A2418] rounded-lg hover:bg-[#FFFFFF] transition-colors shrink-0"
                           title="Remove attachment"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -849,14 +849,14 @@ export default function AdminTasks() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[#5A5347] hover:text-[#23201B] transition-colors"
+                  className="px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#09090B] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="bg-[#C25E37] hover:bg-[#AA4F2C] disabled:opacity-50 text-[#FAF6EE] font-bold text-xs px-5 py-2.5 rounded-xl shadow-warm-sm border border-[#A74E2B] transition-all active:scale-95"
+                  className="bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-[#FFFFFF] font-bold text-xs px-5 py-2.5 rounded-xl shadow-warm-sm border border-[#27272A] transition-all active:scale-95"
                 >
                   {submitting
                     ? 'Saving...'

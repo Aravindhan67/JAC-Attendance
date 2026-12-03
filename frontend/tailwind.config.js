@@ -7,48 +7,39 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#F1EDE4',       // Warm organic sand background (not dark, not white)
+        canvas: '#F4F4F5',       // Crisp studio alabaster background
         surface: {
-          DEFAULT: '#FAF6EE',    // Warm bisque card surface
-          elevated: '#FCF9F2',
-          muted: '#EAE4D6',      // Sandstone muted fill for search & inputs
+          DEFAULT: '#FFFFFF',    // Pure studio card surface
+          elevated: '#FAFAFA',
+          muted: '#F4F4F5',      // Zinc-100 muted fill for inputs & pills
         },
         borderWarm: {
-          DEFAULT: '#DCD4C4',    // Muted handcrafted hairline border
-          subtle: '#EAE4D8',
-          dark: '#C8BEAD',
+          DEFAULT: '#E4E4E7',    // Crisp Zinc-200 hairline border
+          subtle: '#F4F4F5',
+          dark: '#D4D4D8',
         },
         forest: {
-          DEFAULT: '#1B3B34',    // Heritage spruce green (deep grounded accent)
-          hover: '#142E28',
-          light: '#E2ECE6',
+          DEFAULT: '#09090B',    // Obsidian Ink (JAC MediaLand logo black)
+          hover: '#18181B',
+          light: '#F4F4F5',
         },
         terracotta: {
-          50: '#FAF2ED',
-          100: '#F6E7DF',
-          DEFAULT: '#C25E37',    // Glazed Tuscan Terracotta (distinctive human primary accent)
-          hover: '#AA4F2C',
-          dark: '#8D3F21',
+          50: '#FAFAFA',
+          100: '#F4F4F5',
+          DEFAULT: '#18181B',    // Studio Charcoal / Obsidian primary action
+          hover: '#27272A',
+          dark: '#09090B',
         },
         charcoal: {
-          DEFAULT: '#23201B',    // Rich dark umber/charcoal for headings (never harsh pure black)
-          muted: '#5A5347',      // Warm body text
-          faint: '#8A8274',      // Meta labels
-        },
-        sage: {
-          50: '#F0F5F2',
-          DEFAULT: '#476B5D',
-          tint: '#E2EBE5',
-        },
-        ochre: {
-          DEFAULT: '#B88B42',
-          tint: '#F6EFE2',
+          DEFAULT: '#09090B',    // Deep Obsidian headings
+          muted: '#52525B',      // Zinc-600 body text
+          faint: '#71717A',      // Zinc-500 meta labels
         },
       },
       boxShadow: {
-        'warm-sm': '0 1px 2px rgba(35, 32, 27, 0.04)',
-        'warm-md': '0 4px 14px rgba(35, 32, 27, 0.05), 0 1px 2px rgba(35, 32, 27, 0.03)',
-        'warm-lg': '0 10px 25px -4px rgba(35, 32, 27, 0.08), 0 4px 10px -2px rgba(35, 32, 27, 0.04)',
+        'warm-sm': '0 1px 2px rgba(9, 9, 11, 0.05)',
+        'warm-md': '0 4px 16px rgba(9, 9, 11, 0.06), 0 1px 3px rgba(9, 9, 11, 0.04)',
+        'warm-lg': '0 14px 34px -6px rgba(9, 9, 11, 0.12), 0 4px 12px -2px rgba(9, 9, 11, 0.05)',
       },
     },
   },

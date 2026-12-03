@@ -314,8 +314,8 @@ export default function Profile() {
 
   if (loading && !profileData) {
     return (
-      <div className="py-20 text-center text-[#8A8274] text-xs flex flex-col items-center justify-center gap-2">
-        <div className="w-8 h-8 rounded-full border-2 border-[#1B3B34] border-t-transparent animate-spin" />
+      <div className="py-20 text-center text-[#71717A] text-xs flex flex-col items-center justify-center gap-2">
+        <div className="w-8 h-8 rounded-full border-2 border-[#09090B] border-t-transparent animate-spin" />
         <span>Loading employee profile details...</span>
       </div>
     );
@@ -330,11 +330,11 @@ export default function Profile() {
           className={`p-4 rounded-xl flex items-center justify-between text-xs font-semibold shadow-warm-md transition-all animate-in slide-in-from-top-4 ${
             toast.type === 'error'
               ? 'bg-[#B84030] text-white'
-              : 'bg-[#1B3B34] text-[#FAF6EE]'
+              : 'bg-[#09090B] text-[#FFFFFF]'
           }`}
         >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#A9C7B5]" />
+            <CheckCircle2 className="w-4 h-4 text-[#A1A1AA]" />
             <span>{toast.message}</span>
           </div>
           <button onClick={() => setToast(null)} className="opacity-80 hover:opacity-100 text-base">✕</button>
@@ -342,12 +342,12 @@ export default function Profile() {
       )}
 
       {/* Main Profile Identity Card */}
-      <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm p-6 sm:p-8 relative overflow-hidden">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm p-6 sm:p-8 relative overflow-hidden">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10">
           
           {/* Avatar with Camera Overlay */}
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#FAF6EE] border-4 border-[#C25E37] p-1 shadow-warm-md flex items-center justify-center overflow-hidden">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#FFFFFF] border-4 border-[#18181B] p-1 shadow-warm-md flex items-center justify-center overflow-hidden">
               {user?.profileImage ? (
                 <img
                   src={getPhotoUrl(user.profileImage)}
@@ -355,7 +355,7 @@ export default function Profile() {
                   className="w-full h-full object-cover rounded-full"
                 />
               ) : (
-                <span className="bg-[#1B3B34] w-full h-full rounded-full flex items-center justify-center text-[#FAF6EE] font-black text-3xl">
+                <span className="bg-[#09090B] w-full h-full rounded-full flex items-center justify-center text-[#FFFFFF] font-black text-3xl">
                   {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </span>
               )}
@@ -364,7 +364,7 @@ export default function Profile() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="absolute bottom-1 right-1 bg-[#C25E37] hover:bg-[#AA4F2C] text-[#FAF6EE] p-2 rounded-full shadow-warm-sm border-2 border-[#FAF6EE] transition-all hover:scale-105"
+              className="absolute bottom-1 right-1 bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] p-2 rounded-full shadow-warm-sm border-2 border-[#FFFFFF] transition-all hover:scale-105"
               title="Change Profile Photo"
             >
               <Camera className="w-4 h-4 stroke-[2]" />
@@ -381,19 +381,19 @@ export default function Profile() {
           {/* Profile Name & Badges */}
           <div className="flex-1 text-center sm:text-left space-y-2">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-black text-[#1B3B34] tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#09090B] tracking-tight">
                 {user?.name}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#E2ECE6] text-[#1B3B34] border border-[#BCD3C5]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7]">
                 {user?.role === 'admin' ? '🛡️ Administrator' : '👤 Staff Member'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF6EE] text-[#1B3B34] border border-[#DCD4C4]">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFFFFF] text-[#09090B] border border-[#E4E4E7]">
                 Active
               </span>
             </div>
 
-            <p className="text-sm font-semibold text-[#5A5347]">
-              {user?.designation} • <span className="text-[#23201B] font-bold">{user?.department}</span>
+            <p className="text-sm font-semibold text-[#52525B]">
+              {user?.designation} • <span className="text-[#09090B] font-bold">{user?.department}</span>
             </p>
 
             {/* Quick Identifier Pills */}
@@ -401,25 +401,25 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() => handleCopyId(user?.employeeId)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAE4D6] hover:bg-[#DCD4C4] border border-[#DCD4C4] rounded-xl font-mono text-[11px] font-bold text-[#1B3B34] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] rounded-xl font-mono text-[11px] font-bold text-[#09090B] transition-colors"
                 title="Click to copy Employee ID"
               >
                 <span>ID: {user?.employeeId}</span>
                 {copiedId ? (
                   <Check className="w-3.5 h-3.5 text-emerald-700 stroke-[2.5]" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-[#8A8274]" />
+                  <Copy className="w-3.5 h-3.5 text-[#71717A]" />
                 )}
               </button>
 
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[11px] font-medium text-[#5A5347]">
-                <Mail className="w-3.5 h-3.5 text-[#C25E37]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[11px] font-medium text-[#52525B]">
+                <Mail className="w-3.5 h-3.5 text-[#18181B]" />
                 {user?.email}
               </span>
 
               {user?.phone && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[11px] font-medium text-[#5A5347]">
-                  <Phone className="w-3.5 h-3.5 text-[#C25E37]" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[11px] font-medium text-[#52525B]">
+                  <Phone className="w-3.5 h-3.5 text-[#18181B]" />
                   {user.phone}
                 </span>
               )}
@@ -427,16 +427,16 @@ export default function Profile() {
           </div>
 
           {/* Shift Timing Plaque */}
-          <div className="bg-[#EAE4D6]/70 border border-[#DCD4C4] rounded-2xl p-4 text-xs shrink-0 self-center sm:self-auto text-left w-full sm:w-auto">
-            <span className="text-[10px] font-black uppercase text-[#8A8274] tracking-wider block mb-1">
+          <div className="bg-[#F4F4F5]/70 border border-[#E4E4E7] rounded-2xl p-4 text-xs shrink-0 self-center sm:self-auto text-left w-full sm:w-auto">
+            <span className="text-[10px] font-black uppercase text-[#71717A] tracking-wider block mb-1">
               Registered Shift
             </span>
-            <div className="text-sm font-mono font-bold text-[#1B3B34]">
+            <div className="text-sm font-mono font-bold text-[#09090B]">
               {user?.shiftStartTime || '09:30'} – {user?.shiftEndTime || '18:30'}
             </div>
-            <div className="text-[11px] text-[#5A5347] mt-1 space-y-0.5 font-medium">
-              <div>Check-In Cutoff: <span className="font-bold text-[#C25E37]">09:45 AM</span></div>
-              <div>Check-Out Cutoff: <span className="font-bold text-[#C25E37]">07:00 PM</span></div>
+            <div className="text-[11px] text-[#52525B] mt-1 space-y-0.5 font-medium">
+              <div>Check-In Cutoff: <span className="font-bold text-[#18181B]">09:45 AM</span></div>
+              <div>Check-Out Cutoff: <span className="font-bold text-[#18181B]">07:00 PM</span></div>
             </div>
           </div>
 
@@ -446,18 +446,18 @@ export default function Profile() {
       {/* Monthly Entitlements & Policy Quotas */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Exception Quota */}
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] p-5 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A8274]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#71717A]">
               Late / Forgot Punches
             </span>
-            <Clock className="w-4 h-4 text-[#C25E37]" />
+            <Clock className="w-4 h-4 text-[#18181B]" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-[#1B3B34]">
+            <span className="text-2xl font-black text-[#09090B]">
               {exceptionQuota?.remaining ?? 3}
             </span>
-            <span className="text-xs text-[#5A5347] font-semibold">
+            <span className="text-xs text-[#52525B] font-semibold">
               / {exceptionQuota?.limit ?? 3} left this month
             </span>
           </div>
@@ -467,64 +467,64 @@ export default function Profile() {
         </div>
 
         {/* Casual Leave Quota */}
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] p-5 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A8274]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#71717A]">
               Casual Leave (CL)
             </span>
-            <Calendar className="w-4 h-4 text-[#1B3B34]" />
+            <Calendar className="w-4 h-4 text-[#09090B]" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-[#1B3B34]">
+            <span className="text-2xl font-black text-[#09090B]">
               {leaveQuotas?.casual?.remaining ?? 1}
             </span>
-            <span className="text-xs text-[#5A5347] font-semibold">
+            <span className="text-xs text-[#52525B] font-semibold">
               / {leaveQuotas?.casual?.limit ?? 1} day left
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-[#5A5347] bg-[#EAE4D6] px-2 py-0.5 rounded-lg border border-[#DCD4C4] self-start font-semibold">
+          <div className="mt-2 text-[10px] text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-lg border border-[#E4E4E7] self-start font-semibold">
             Used: {leaveQuotas?.casual?.used ?? 0} day • 1 day/mo
           </div>
         </div>
 
         {/* Sick Leave Quota */}
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] p-5 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A8274]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#71717A]">
               Sick Leave (SL)
             </span>
-            <HeartPulse className="w-4 h-4 text-[#1B3B34]" />
+            <HeartPulse className="w-4 h-4 text-[#09090B]" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-[#1B3B34]">
+            <span className="text-2xl font-black text-[#09090B]">
               {leaveQuotas?.sick?.remaining ?? 2}
             </span>
-            <span className="text-xs text-[#5A5347] font-semibold">
+            <span className="text-xs text-[#52525B] font-semibold">
               / {leaveQuotas?.sick?.limit ?? 2} days left
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-[#5A5347] bg-[#EAE4D6] px-2 py-0.5 rounded-lg border border-[#DCD4C4] self-start font-semibold">
+          <div className="mt-2 text-[10px] text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-lg border border-[#E4E4E7] self-start font-semibold">
             Used: {leaveQuotas?.sick?.used ?? 0} days • 2 days/mo
           </div>
         </div>
 
         {/* Emergency Leave Quota */}
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] p-5 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A8274]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#71717A]">
               Emergency Leave
             </span>
-            <AlertTriangle className="w-4 h-4 text-[#C25E37]" />
+            <AlertTriangle className="w-4 h-4 text-[#18181B]" />
           </div>
           <div className="mt-3 flex items-baseline gap-1.5">
-            <span className="text-2xl font-black text-[#1B3B34]">
+            <span className="text-2xl font-black text-[#09090B]">
               {leaveQuotas?.emergency?.remaining ?? 1}
             </span>
-            <span className="text-xs text-[#5A5347] font-semibold">
+            <span className="text-xs text-[#52525B] font-semibold">
               / {leaveQuotas?.emergency?.limit ?? 1} day left
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-[#5A5347] bg-[#EAE4D6] px-2 py-0.5 rounded-lg border border-[#DCD4C4] self-start font-semibold">
+          <div className="mt-2 text-[10px] text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-lg border border-[#E4E4E7] self-start font-semibold">
             Used: {leaveQuotas?.emergency?.used ?? 0} day • 1 day/mo
           </div>
         </div>
@@ -533,38 +533,38 @@ export default function Profile() {
       {/* Monthly Attendance & Work Summary Cards */}
       {stats && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[10px] font-black uppercase tracking-wider">
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[10px] font-black uppercase tracking-wider">
               Days Logged This Month
             </span>
-            <div className="text-xl font-black text-[#1B3B34] mt-1">
+            <div className="text-xl font-black text-[#09090B] mt-1">
               {stats.totalDaysLogged}
             </div>
-            <span className="text-[11px] text-[#5A5347]">Daily punches</span>
+            <span className="text-[11px] text-[#52525B]">Daily punches</span>
           </div>
 
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[10px] font-black uppercase tracking-wider">
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[10px] font-black uppercase tracking-wider">
               Total Hours Worked
             </span>
-            <div className="text-xl font-black text-[#C25E37] mt-1">
+            <div className="text-xl font-black text-[#18181B] mt-1">
               {stats.totalHours} hrs
             </div>
-            <span className="text-[11px] text-[#5A5347]">Recorded duty time</span>
+            <span className="text-[11px] text-[#52525B]">Recorded duty time</span>
           </div>
 
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[10px] font-black uppercase tracking-wider">
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[10px] font-black uppercase tracking-wider">
               On-Time Punches
             </span>
-            <div className="text-xl font-black text-[#1B3B34] mt-1">
+            <div className="text-xl font-black text-[#09090B] mt-1">
               {stats.totalPresent}
             </div>
-            <span className="text-[11px] text-[#1B3B34]/80">Before 09:45 AM</span>
+            <span className="text-[11px] text-[#09090B]/80">Before 09:45 AM</span>
           </div>
 
-          <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-            <span className="text-[#8A8274] text-[10px] font-black uppercase tracking-wider">
+          <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+            <span className="text-[#71717A] text-[10px] font-black uppercase tracking-wider">
               Late Arrivals
             </span>
             <div className="text-xl font-black text-[#9C6500] mt-1">
@@ -579,11 +579,11 @@ export default function Profile() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left 2 Cols: Personal & Emergency Contact Form */}
-        <div className="lg:col-span-2 bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm p-6 sm:p-7">
-          <div className="flex items-center justify-between pb-4 border-b border-[#DCD4C4] mb-5">
+        <div className="lg:col-span-2 bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm p-6 sm:p-7">
+          <div className="flex items-center justify-between pb-4 border-b border-[#E4E4E7] mb-5">
             <div>
-              <h2 className="text-lg font-black text-[#1B3B34]">Personal & Contact Details</h2>
-              <p className="text-xs text-[#5A5347] font-medium mt-0.5">
+              <h2 className="text-lg font-black text-[#09090B]">Personal & Contact Details</h2>
+              <p className="text-xs text-[#52525B] font-medium mt-0.5">
                 Update your contact info, medical background, and emergency contact
               </p>
             </div>
@@ -593,7 +593,7 @@ export default function Profile() {
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Full Name
                 </label>
                 <input
@@ -601,12 +601,12 @@ export default function Profile() {
                   required
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Primary Mobile Phone
                 </label>
                 <input
@@ -614,13 +614,13 @@ export default function Profile() {
                   placeholder="+91 98765 43210"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+              <label className="block text-xs font-semibold text-[#52525B] mb-1">
                 Personal Gmail / Email (Optional)
               </label>
               <input
@@ -628,31 +628,31 @@ export default function Profile() {
                 placeholder="name@gmail.com"
                 value={formData.personalEmail}
                 onChange={(e) => setFormData({ ...formData, personalEmail: e.target.value })}
-                className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Date of Birth
                 </label>
                 <input
                   type="date"
                   value={formData.dob}
                   onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Gender
                 </label>
                 <select
                   value={formData.gender}
                   onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
@@ -662,7 +662,7 @@ export default function Profile() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Blood Group
                 </label>
                 <input
@@ -670,13 +670,13 @@ export default function Profile() {
                   placeholder="e.g. O+, B+, A+"
                   value={formData.bloodGroup}
                   onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+              <label className="block text-xs font-semibold text-[#52525B] mb-1">
                 Current Residential Address
               </label>
               <textarea
@@ -684,19 +684,19 @@ export default function Profile() {
                 placeholder="Door no, Street, Area, City, Pincode"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                className="w-full text-xs px-3.5 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                className="w-full text-xs px-3.5 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
               />
             </div>
 
             {/* Emergency Contact Sub-section */}
-            <div className="pt-3 border-t border-[#DCD4C4]">
-              <h3 className="text-xs font-black uppercase text-[#1B3B34] tracking-wider mb-2.5 flex items-center gap-1.5">
-                <HeartPulse className="w-3.5 h-3.5 text-[#C25E37]" />
+            <div className="pt-3 border-t border-[#E4E4E7]">
+              <h3 className="text-xs font-black uppercase text-[#09090B] tracking-wider mb-2.5 flex items-center gap-1.5">
+                <HeartPulse className="w-3.5 h-3.5 text-[#18181B]" />
                 Emergency Contact Details
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5A5347] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#52525B] mb-1">
                     Contact Name
                   </label>
                   <input
@@ -704,12 +704,12 @@ export default function Profile() {
                     placeholder="e.g. Father, Spouse Name"
                     value={formData.emergencyName}
                     onChange={(e) => setFormData({ ...formData, emergencyName: e.target.value })}
-                    className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5A5347] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#52525B] mb-1">
                     Relationship
                   </label>
                   <input
@@ -717,12 +717,12 @@ export default function Profile() {
                     placeholder="e.g. Spouse / Father / Sister"
                     value={formData.emergencyRelationship}
                     onChange={(e) => setFormData({ ...formData, emergencyRelationship: e.target.value })}
-                    className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5A5347] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#52525B] mb-1">
                     Emergency Phone
                   </label>
                   <input
@@ -730,7 +730,7 @@ export default function Profile() {
                     placeholder="+91 98765 43210"
                     value={formData.emergencyPhone}
                     onChange={(e) => setFormData({ ...formData, emergencyPhone: e.target.value })}
-                    className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                   />
                 </div>
               </div>
@@ -740,7 +740,7 @@ export default function Profile() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="bg-[#C25E37] hover:bg-[#AA4F2C] disabled:opacity-50 text-[#FAF6EE] font-bold text-xs px-6 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all border border-[#A74E2B] active:scale-95"
+                className="bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-[#FFFFFF] font-bold text-xs px-6 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all border border-[#27272A] active:scale-95"
               >
                 <Save className="w-3.5 h-3.5" />
                 {savingProfile ? 'Saving Changes...' : 'Save Profile Details'}
@@ -751,14 +751,14 @@ export default function Profile() {
         </div>
 
         {/* Right 1 Col: Security & Change Password Card */}
-        <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm p-6 sm:p-7 flex flex-col justify-between">
+        <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm p-6 sm:p-7 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 pb-4 border-b border-[#DCD4C4] mb-4">
-              <KeyRound className="w-5 h-5 text-[#C25E37]" />
-              <h2 className="text-base font-black text-[#1B3B34]">Change Password</h2>
+            <div className="flex items-center gap-2 pb-4 border-b border-[#E4E4E7] mb-4">
+              <KeyRound className="w-5 h-5 text-[#18181B]" />
+              <h2 className="text-base font-black text-[#09090B]">Change Password</h2>
             </div>
 
-            <p className="text-xs text-[#5A5347] font-medium mb-4">
+            <p className="text-xs text-[#52525B] font-medium mb-4">
               Keep your account secure by using a strong password of at least 6 characters.
             </p>
 
@@ -771,7 +771,7 @@ export default function Profile() {
               )}
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#5A5347] mb-1">
+                <label className="block text-[11px] font-semibold text-[#52525B] mb-1">
                   Current Password
                 </label>
                 <input
@@ -780,12 +780,12 @@ export default function Profile() {
                   value={passwordData.currentPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
                   placeholder="••••••••"
-                  className="w-full text-xs px-3.5 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#5A5347] mb-1">
+                <label className="block text-[11px] font-semibold text-[#52525B] mb-1">
                   New Password
                 </label>
                 <input
@@ -794,12 +794,12 @@ export default function Profile() {
                   value={passwordData.newPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
                   placeholder="At least 6 characters"
-                  className="w-full text-xs px-3.5 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#5A5347] mb-1">
+                <label className="block text-[11px] font-semibold text-[#52525B] mb-1">
                   Confirm New Password
                 </label>
                 <input
@@ -808,7 +808,7 @@ export default function Profile() {
                   value={passwordData.confirmPassword}
                   onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
                   placeholder="Repeat new password"
-                  className="w-full text-xs px-3.5 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
@@ -816,17 +816,17 @@ export default function Profile() {
                 <button
                   type="submit"
                   disabled={savingPassword}
-                  className="w-full bg-[#1B3B34] hover:bg-[#254F46] disabled:opacity-50 text-[#FAF6EE] font-bold text-xs py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all border border-[#142C26] active:scale-95"
+                  className="w-full bg-[#09090B] hover:bg-[#27272A] disabled:opacity-50 text-[#FFFFFF] font-bold text-xs py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all border border-[#18181B] active:scale-95"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#A9C7B5]" />
+                  <Lock className="w-3.5 h-3.5 text-[#A1A1AA]" />
                   {savingPassword ? 'Updating...' : 'Update Password'}
                 </button>
               </div>
             </form>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-[#DCD4C4] text-[11px] text-[#5A5347] space-y-1">
-            <span className="font-bold text-[#1B3B34] block">Account Created:</span>
+          <div className="pt-6 mt-6 border-t border-[#E4E4E7] text-[11px] text-[#52525B] space-y-1">
+            <span className="font-bold text-[#09090B] block">Account Created:</span>
             <span className="font-mono">
               {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'JAC Founding Member'}
             </span>

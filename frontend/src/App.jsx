@@ -1,11 +1,13 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import BottomNav from './components/BottomNav';
 import LogoLoading from './components/LogoLoading';
 import ErrorBoundary from './components/ErrorBoundary';
+import { AnimatedPage } from './components/MotionPrimitives';
 
 // Resilient dynamic import that auto-reloads if a new deployment changed the chunk hashes
 const lazyWithRetry = (componentImport) =>
@@ -57,12 +59,12 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F1EDE4] flex flex-col selection:bg-[#C25E37] selection:text-[#FAF6EE]">
+    <div className="min-h-screen bg-[#F4F4F5] studio-grid-bg flex flex-col selection:bg-[#09090B] selection:text-white">
       <Navbar />
       <div className="flex-1 flex max-w-7xl w-full mx-auto">
         <Sidebar />
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-full overflow-hidden pb-28 md:pb-8">
-          {children}
+          <AnimatedPage>{children}</AnimatedPage>
         </main>
       </div>
       <BottomNav />
@@ -73,8 +75,9 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
 export default function App() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <AuthProvider>
+          <BrowserRouter>
           <Suspense fallback={<LogoLoading message="Loading workspace..." />}>
             <Routes>
               {/* Public Auth Route */}
@@ -169,7 +172,8 @@ export default function App() {
             </Routes>
           </Suspense>
         </BrowserRouter>
-      </AuthProvider>
+        </AuthProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

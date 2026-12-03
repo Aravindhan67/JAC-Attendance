@@ -8,8 +8,8 @@ export default function StatusBadge({ status }) {
     case 'active':
     case 'approved':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E2ECE6] text-[#1B3B34] border border-[#BCD3C5]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B34]" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#09090B]" />
           {norm === 'active' ? 'Active' : norm === 'approved' ? 'Approved' : 'Present'}
         </span>
       );
@@ -26,7 +26,7 @@ export default function StatusBadge({ status }) {
     case 'half-day':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F7EDE4] text-[#965427] border border-[#E8D0BD]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C25E37]" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#18181B]" />
           Half-Day
         </span>
       );
@@ -35,7 +35,7 @@ export default function StatusBadge({ status }) {
     case 'rejected':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F8ECE9] text-[#9E3C26] border border-[#EAC5BD]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C25E37]" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#18181B]" />
           {norm === 'rejected' ? 'Rejected' : 'Absent'}
         </span>
       );
@@ -50,15 +50,15 @@ export default function StatusBadge({ status }) {
 
     case 'inactive':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EAE4D6] text-[#5A5347] border border-[#DCD4C4]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#8A8274]" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#71717A]" />
           Inactive
         </span>
       );
 
     default:
       return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#EAE4D6] text-[#23201B] border border-[#DCD4C4]">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7]">
           {status || 'N/A'}
         </span>
       );

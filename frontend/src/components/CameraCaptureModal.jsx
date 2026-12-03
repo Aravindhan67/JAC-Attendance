@@ -166,24 +166,24 @@ export default function CameraCaptureModal({
   const showExceptionSelector = isCheckInException;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#23201B]/60 backdrop-blur-sm p-2 sm:p-4">
-      <div className="bg-[#FAF6EE] rounded-3xl shadow-warm-lg max-w-lg w-full max-h-[94vh] flex flex-col border border-[#DCD4C4] animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/60 backdrop-blur-sm p-2 sm:p-4">
+      <div className="bg-[#FFFFFF] rounded-3xl shadow-warm-lg max-w-lg w-full max-h-[94vh] flex flex-col border border-[#E4E4E7] animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-[#FAF6EE] border-b border-[#DCD4C4] shrink-0">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-[#FFFFFF] border-b border-[#E4E4E7] shrink-0">
           <div>
-            <h3 className="text-base sm:text-lg font-black text-[#1B3B34] flex items-center gap-2">
-              <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-[#C25E37]" />
+            <h3 className="text-base sm:text-lg font-black text-[#09090B] flex items-center gap-2">
+              <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-[#18181B]" />
               {actionType} Photo Verification
             </h3>
-            <p className="text-[11px] sm:text-xs text-[#5A5347] font-medium">Capture selfie & verify work details</p>
+            <p className="text-[11px] sm:text-xs text-[#52525B] font-medium">Capture selfie & verify work details</p>
           </div>
           <button
             onClick={() => {
               stopCamera();
               onClose();
             }}
-            className="text-[#8A8274] hover:text-[#23201B] p-1.5 rounded-lg hover:bg-[#EAE4D6] transition-colors"
+            className="text-[#71717A] hover:text-[#09090B] p-1.5 rounded-lg hover:bg-[#F4F4F5] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -192,7 +192,7 @@ export default function CameraCaptureModal({
         {/* Viewfinder / Preview Area */}
         <div className="p-4 sm:p-6 flex flex-col items-center overflow-y-auto space-y-4">
           {submitError && (
-            <div className="w-full p-3 bg-[#FBEBE8] border border-[#F2C0B7] text-[#C25E37] rounded-xl text-xs font-semibold flex items-start gap-2">
+            <div className="w-full p-3 bg-[#FBEBE8] border border-[#F2C0B7] text-[#18181B] rounded-xl text-xs font-semibold flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{submitError}</span>
             </div>
@@ -203,10 +203,10 @@ export default function CameraCaptureModal({
             <div className="w-full p-3.5 bg-[#F6EFE2] border border-[#DFCBB5] rounded-2xl space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#8F5413] flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#C25E37]" />
+                  <Clock className="w-4 h-4 text-[#18181B]" />
                   Forgot Check-Out Request
                 </span>
-                <span className="text-[10px] font-bold bg-[#EAE4D6] text-[#8F5413] px-2.5 py-0.5 rounded-full border border-[#DFCBB5]">
+                <span className="text-[10px] font-bold bg-[#F4F4F5] text-[#8F5413] px-2.5 py-0.5 rounded-full border border-[#DFCBB5]">
                   {remainingExceptions} of 3 allowances left
                 </span>
               </div>
@@ -221,10 +221,10 @@ export default function CameraCaptureModal({
             <div className="w-full p-3.5 bg-[#F6EFE2] border border-[#DFCBB5] rounded-2xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#8F5413] flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-[#C25E37]" />
+                  <Clock className="w-4 h-4 text-[#18181B]" />
                   Select Exception Category
                 </span>
-                <span className="text-[10px] font-bold bg-[#EAE4D6] text-[#8F5413] px-2.5 py-0.5 rounded-full border border-[#DFCBB5]">
+                <span className="text-[10px] font-bold bg-[#F4F4F5] text-[#8F5413] px-2.5 py-0.5 rounded-full border border-[#DFCBB5]">
                   {remainingExceptions} of 3 allowances left
                 </span>
               </div>
@@ -234,8 +234,8 @@ export default function CameraCaptureModal({
                   onClick={() => setPunchType('Late Check-In')}
                   className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
                     punchType === 'Late Check-In'
-                      ? 'bg-[#1B3B34] text-[#FAF6EE] border-[#142C26] shadow-warm-sm'
-                      : 'bg-[#FAF6EE] text-[#5A5347] border-[#DCD4C4] hover:bg-[#EAE4D6]'
+                      ? 'bg-[#09090B] text-[#FFFFFF] border-[#18181B] shadow-warm-sm'
+                      : 'bg-[#FFFFFF] text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
                   }`}
                 >
                   <span>🕒 Late Check-In</span>
@@ -245,8 +245,8 @@ export default function CameraCaptureModal({
                   onClick={() => setPunchType('Forgot Check-In')}
                   className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
                     punchType === 'Forgot Check-In'
-                      ? 'bg-[#1B3B34] text-[#FAF6EE] border-[#142C26] shadow-warm-sm'
-                      : 'bg-[#FAF6EE] text-[#5A5347] border-[#DCD4C4] hover:bg-[#EAE4D6]'
+                      ? 'bg-[#09090B] text-[#FFFFFF] border-[#18181B] shadow-warm-sm'
+                      : 'bg-[#FFFFFF] text-[#52525B] border-[#E4E4E7] hover:bg-[#F4F4F5]'
                   }`}
                 >
                   <span>📝 Forgot Check-In</span>
@@ -258,7 +258,7 @@ export default function CameraCaptureModal({
             </div>
           )}
 
-          <div className="relative w-full aspect-[4/3] bg-[#23201B] rounded-2xl overflow-hidden shadow-inner flex items-center justify-center border-2 border-[#DCD4C4]">
+          <div className="relative w-full aspect-[4/3] bg-[#09090B] rounded-2xl overflow-hidden shadow-inner flex items-center justify-center border-2 border-[#E4E4E7]">
             {capturedPhoto ? (
               // Captured preview
               <img
@@ -268,10 +268,10 @@ export default function CameraCaptureModal({
               />
             ) : cameraError ? (
               // Error state with upload option
-              <div className="p-6 text-center text-[#EAE4D6] flex flex-col items-center gap-3">
-                <AlertTriangle className="w-10 h-10 text-[#C25E37]" />
-                <p className="text-xs text-[#EAE4D6] max-w-xs">{cameraError}</p>
-                <label className="cursor-pointer bg-[#C25E37] hover:bg-[#AA4F2C] text-[#FAF6EE] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all shadow-warm-sm">
+              <div className="p-6 text-center text-[#F4F4F5] flex flex-col items-center gap-3">
+                <AlertTriangle className="w-10 h-10 text-[#18181B]" />
+                <p className="text-xs text-[#F4F4F5] max-w-xs">{cameraError}</p>
+                <label className="cursor-pointer bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all shadow-warm-sm">
                   <ImageIcon className="w-4 h-4 stroke-[2]" />
                   Upload Photo From Device
                   <input
@@ -294,8 +294,8 @@ export default function CameraCaptureModal({
                   className="w-full h-full object-cover transform -scale-x-100"
                 />
                 {loading && (
-                  <div className="absolute inset-0 bg-[#23201B]/80 flex items-center justify-center text-[#FAF6EE] text-xs gap-2">
-                    <RefreshCw className="w-4 h-4 animate-spin text-[#C25E37]" />
+                  <div className="absolute inset-0 bg-[#09090B]/80 flex items-center justify-center text-[#FFFFFF] text-xs gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin text-[#18181B]" />
                     Starting Camera...
                   </div>
                 )}
@@ -316,7 +316,7 @@ export default function CameraCaptureModal({
                 type="button"
                 onClick={handleCapture}
                 disabled={Boolean(cameraError) || loading}
-                className="bg-[#C25E37] hover:bg-[#AA4F2C] disabled:opacity-50 text-[#FAF6EE] font-bold px-6 py-2.5 rounded-xl shadow-warm-sm hover:shadow-warm-md flex items-center gap-2 transition-all text-xs border border-[#A74E2B] active:scale-95"
+                className="bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-[#FFFFFF] font-bold px-6 py-2.5 rounded-xl shadow-warm-sm hover:shadow-warm-md flex items-center gap-2 transition-all text-xs border border-[#27272A] active:scale-95"
               >
                 <Camera className="w-4 h-4 stroke-[2]" />
                 Snap Photo
@@ -325,7 +325,7 @@ export default function CameraCaptureModal({
               <button
                 type="button"
                 onClick={handleRetake}
-                className="bg-[#EAE4D6] hover:bg-[#DCD4C4] text-[#23201B] font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors border border-[#DCD4C4]"
+                className="bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#09090B] font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors border border-[#E4E4E7]"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Retake Photo
@@ -336,14 +336,14 @@ export default function CameraCaptureModal({
           {/* Work Mode Dropdown & Note / Reason */}
           <div className="w-full space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-[#5A5347] mb-1 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#C25E37]" />
+              <label className="block text-xs font-semibold text-[#52525B] mb-1 flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#18181B]" />
                 Work Mode / Location
               </label>
               <select
                 value={workMode}
                 onChange={(e) => setWorkMode(e.target.value)}
-                className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37] font-medium cursor-pointer"
+                className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-medium cursor-pointer"
               >
                 <option value="Office">🏢 Office</option>
                 <option value="WFH">🏠 WFH (Work From Home)</option>
@@ -352,7 +352,7 @@ export default function CameraCaptureModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+              <label className="block text-xs font-semibold text-[#52525B] mb-1">
                 {isAnyException ? 'Reason / Explanation' : 'Remarks / Note (Optional)'}
               </label>
               <input
@@ -366,21 +366,21 @@ export default function CameraCaptureModal({
                     ? 'e.g. Traffic jam on highway, forgot to punch at 9:30 AM...'
                     : 'Add a remark...'
                 }
-                className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37] font-medium"
+                className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-medium"
               />
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-[#FAF6EE] border-t border-[#DCD4C4] flex items-center justify-end gap-3">
+        <div className="px-6 py-4 bg-[#FFFFFF] border-t border-[#E4E4E7] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={() => {
               stopCamera();
               onClose();
             }}
-            className="px-4 py-2 text-xs font-semibold text-[#5A5347] hover:text-[#23201B] transition-colors"
+            className="px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#09090B] transition-colors"
           >
             Cancel
           </button>
@@ -388,12 +388,12 @@ export default function CameraCaptureModal({
             type="button"
             onClick={handleConfirmSubmit}
             disabled={!capturedPhoto || isSubmitting}
-            className="bg-[#C25E37] hover:bg-[#AA4F2C] disabled:opacity-50 text-[#FAF6EE] font-bold text-xs px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-warm-sm transition-all border border-[#A74E2B] active:scale-95"
+            className="bg-[#18181B] hover:bg-[#27272A] disabled:opacity-50 text-[#FFFFFF] font-bold text-xs px-5 py-2.5 rounded-xl flex items-center gap-2 shadow-warm-sm transition-all border border-[#27272A] active:scale-95"
           >
             {isSubmitting ? (
-              <RefreshCw className="w-4 h-4 animate-spin text-[#FAF6EE]" />
+              <RefreshCw className="w-4 h-4 animate-spin text-[#FFFFFF]" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-[#FAF6EE] stroke-[2]" />
+              <CheckCircle2 className="w-4 h-4 text-[#FFFFFF] stroke-[2]" />
             )}
             Confirm & {isCheckOutException ? 'Forgot Check-Out' : showExceptionSelector ? `${punchType}` : actionType}
           </button>

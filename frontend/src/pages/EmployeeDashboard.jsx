@@ -1,10 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import api, { getPhotoUrl } from '../api/client';
 import { formatTimeSafe } from '../utils/dateFormat';
 import CameraCaptureModal from '../components/CameraCaptureModal';
 import StatusBadge from '../components/StatusBadge';
 import PhotoModal from '../components/PhotoModal';
+import {
+  SpotlightCard,
+  BlurText,
+  CountUpNumber,
+  MotionList,
+  MotionItem,
+} from '../components/MotionPrimitives';
 import {
   Camera,
   Clock,
@@ -195,60 +203,64 @@ export default function EmployeeDashboard() {
         </div>
       )}
 
-      {/* Greeting Banner - Deep Heritage Forest & Warm Sandstone */}
-      <div className="relative overflow-hidden bg-[#1B3B34] rounded-2xl p-6 sm:p-8 text-[#FAF6EE] shadow-warm-md flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-[#142E28]">
-        
+      {/* Greeting Banner - JAC MediaLand Dream Zone Obsidian Studio */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="relative overflow-hidden bg-[#09090B] studio-dark-grid rounded-3xl p-6 sm:p-8 text-[#FFFFFF] shadow-warm-lg flex flex-col sm:flex-row sm:items-center justify-between gap-6 border border-zinc-800"
+      >
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E2ECE6] text-[#1B3B34] text-xs font-bold mb-3 border border-[#BCD3C5]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#1B3B34]" />
-            <span>IT Operations • {user?.department || 'Engineering'}</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-zinc-200 text-xs font-bold mb-3 border border-white/15">
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            <span>{user?.department || 'Operations'} • Dream Zone</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#FAF6EE]">
-            Hello, {user?.name || 'Developer'}
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#FFFFFF]">
+            <BlurText text={`Hello, ${user?.name || 'Team Member'}`} />
           </h1>
-          <p className="text-xs sm:text-sm text-[#D8E6DF] mt-1 max-w-lg leading-relaxed">
-            Standard shift: <span className="font-bold text-[#FAF6EE]">{user?.shiftStartTime || '09:30'} AM</span> to{' '}
-            <span className="font-bold text-[#FAF6EE]">{user?.shiftEndTime || '06:30'} PM</span>. Live camera verification active.
+          <p className="text-xs sm:text-sm text-[#E4E4E7] mt-1 max-w-lg leading-relaxed">
+            Standard shift: <span className="font-bold text-[#FFFFFF]">{user?.shiftStartTime || '09:30'} AM</span> to{' '}
+            <span className="font-bold text-[#FFFFFF]">{user?.shiftEndTime || '06:30'} PM</span>. Live camera verification active.
             <br />
-            <span className="inline-block mt-2 text-[11px] font-semibold text-[#1B3B34] bg-[#E2ECE6] px-2.5 py-0.5 rounded-lg border border-[#BCD3C5]">
+            <span className="inline-block mt-2 text-[11px] font-semibold text-[#09090B] bg-[#F4F4F5] px-2.5 py-0.5 rounded-lg border border-[#E4E4E7]">
               Shift Timings: Check-in before <span className="font-bold">09:45 AM</span> • Check-out before <span className="font-bold">07:00 PM</span>
             </span>
           </p>
         </div>
 
         {/* Date Card */}
-        <div className="relative z-10 bg-[#142E28] border border-[#234A42] rounded-xl p-4 text-center sm:text-right shrink-0">
-          <div className="text-[10px] uppercase tracking-widest text-[#BCD3C5] font-extrabold">TODAY'S TIMELINE</div>
-          <div className="text-base sm:text-lg font-black text-[#FAF6EE] mt-0.5">
+        <div className="relative z-10 bg-white/5 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center sm:text-right shrink-0">
+          <div className="text-[10px] uppercase tracking-widest text-zinc-400 font-extrabold">TODAY'S TIMELINE</div>
+          <div className="text-base sm:text-lg font-black text-white mt-0.5">
             {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
           </div>
-          <div className="text-[11px] text-[#A6C4B9] mt-0.5 flex items-center justify-center sm:justify-end gap-1">
-            <MapPin className="w-3 h-3 text-[#E2ECE6]" />
+          <div className="text-[11px] text-zinc-300 mt-0.5 flex items-center justify-center sm:justify-end gap-1">
+            <MapPin className="w-3 h-3 text-white" />
             JAC MediaLand Hub
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Monthly Exception Quota Card: 3 passes for Late / Forgot Punch */}
-      <div className="bg-[#FAF6EE] border border-[#DCD4C4] rounded-2xl p-5 sm:p-6 shadow-warm-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl p-5 sm:p-6 shadow-warm-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[#EAE4D6] border border-[#DCD4C4] flex items-center justify-center text-[#1B3B34] shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[#F4F4F5] border border-[#E4E4E7] flex items-center justify-center text-[#09090B] shrink-0">
             <Clock className="w-6 h-6 stroke-[2]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-extrabold text-[#23201B]">Late & Forgot Punch Allowance</span>
-              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#EAE4D6] text-[#5A5347] border border-[#DCD4C4]">
+              <span className="text-sm font-extrabold text-[#09090B]">Late & Forgot Punch Allowance</span>
+              <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]">
                 {exceptionQuota.month || 'Monthly Quota'}
               </span>
             </div>
-            <p className="text-xs text-[#5A5347] mt-0.5">
-              Up to <span className="text-[#C25E37] font-bold">3 allowances</span> per month for late arrivals (past 9:45 AM) or missed punches. Resets on the 1st.
+            <p className="text-xs text-[#52525B] mt-0.5">
+              Up to <span className="text-[#18181B] font-bold">3 allowances</span> per month for late arrivals (past 9:45 AM) or missed punches. Resets on the 1st.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 bg-[#EAE4D6] px-4 py-2.5 rounded-xl border border-[#DCD4C4] self-stretch sm:self-auto justify-between sm:justify-end">
+        <div className="flex items-center gap-3 bg-[#F4F4F5] px-4 py-2.5 rounded-xl border border-[#E4E4E7] self-stretch sm:self-auto justify-between sm:justify-end">
           <div className="flex items-center gap-1.5">
             {[1, 2, 3].map((num) => {
               const isAvailable = num <= (exceptionQuota.remaining ?? 3);
@@ -258,28 +270,28 @@ export default function EmployeeDashboard() {
                   title={isAvailable ? `Allowance ${num} Available` : `Allowance ${num} Used`}
                   className={`w-3.5 h-3.5 rounded-full border transition-all ${
                     isAvailable
-                      ? 'bg-[#C25E37] border-[#AA4F2C]'
-                      : 'bg-[#DCD4C4] border-[#C8BEAD] opacity-40'
+                      ? 'bg-[#18181B] border-[#27272A]'
+                      : 'bg-[#E4E4E7] border-[#D4D4D8] opacity-40'
                   }`}
                 />
               );
             })}
           </div>
           <div className="text-right">
-            <span className="text-sm font-black text-[#C25E37]">
+            <span className="text-sm font-black text-[#18181B]">
               {exceptionQuota.remaining ?? 3} / {exceptionQuota.limit ?? 3}
             </span>
-            <span className="text-[10px] text-[#5A5347] block font-semibold">passes left</span>
+            <span className="text-[10px] text-[#52525B] block font-semibold">passes left</span>
           </div>
         </div>
       </div>
 
       {/* Primary Action Card: Clock In / Clock Out */}
-      <div className="bg-[#FAF6EE] rounded-2xl p-6 sm:p-8 border border-[#DCD4C4] shadow-warm-sm">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-[#DCD4C4]/60">
+      <div className="bg-[#FFFFFF] rounded-2xl p-6 sm:p-8 border border-[#E4E4E7] shadow-warm-sm">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-[#E4E4E7]/60">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-extrabold tracking-wider text-[#8A8274]">PUNCH STATUS</span>
+              <span className="text-xs uppercase font-extrabold tracking-wider text-[#71717A]">PUNCH STATUS</span>
               {isPendingApproval ? (
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#F6EFE2] text-[#8A5C1E] border border-[#E5D3B8] flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
@@ -288,17 +300,17 @@ export default function EmployeeDashboard() {
               ) : todayRecord ? (
                 <StatusBadge status={todayRecord.status} />
               ) : (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EAE4D6] text-[#5A5347] border border-[#DCD4C4]">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]">
                   Not Marked Yet
                 </span>
               )}
               {todayRecord?.exceptionType && todayRecord.exceptionType !== 'none' && (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F6E7DF] text-[#C25E37] border border-[#EAC7BF]">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F6E7DF] text-[#18181B] border border-[#EAC7BF]">
                   {todayRecord.exceptionType}
                 </span>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#23201B] mt-1 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-[#09090B] mt-1 tracking-tight">
               {isPendingApproval
                 ? `🕒 ${todayRecord.pendingRequest?.requestType || 'Punch'} Request Sent to Admin`
                 : !isClockedIn
@@ -315,7 +327,7 @@ export default function EmployeeDashboard() {
                   : '🟢 Active Shift in Progress'
                 : '✨ Day Completed — Great Work!'}
             </h2>
-            <p className="text-xs text-[#5A5347] mt-0.5">
+            <p className="text-xs text-[#52525B] mt-0.5">
               {isPendingApproval
                 ? `Your ${todayRecord.pendingRequest?.requestType} was sent with your photo and explanation note. Once Admin approves, your punch will be automatically recorded!`
                 : !isClockedIn
@@ -347,7 +359,7 @@ export default function EmployeeDashboard() {
                   <button
                     type="button"
                     onClick={() => setModalType('Late / Forgot Check-In')}
-                    className="w-full sm:w-auto justify-center bg-[#C25E37] hover:bg-[#AA4F2C] text-[#FAF6EE] font-black px-6 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-2.5 text-xs transition-all uppercase tracking-wider active:scale-95"
+                    className="w-full sm:w-auto justify-center bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] font-black px-6 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-2.5 text-xs transition-all uppercase tracking-wider active:scale-95"
                   >
                     <Clock className="w-4 h-4 stroke-[2.5]" />
                     <span>Late / Forgot Check-In ({exceptionQuota.remaining}/3 Left)</span>
@@ -361,7 +373,7 @@ export default function EmployeeDashboard() {
                         'error'
                       )
                     }
-                    className="w-full sm:w-auto justify-center bg-[#EAE4D6] text-[#8A8274] border border-[#DCD4C4] font-bold px-7 py-3.5 rounded-xl flex items-center gap-3 text-xs transition-all uppercase tracking-wide cursor-not-allowed"
+                    className="w-full sm:w-auto justify-center bg-[#F4F4F5] text-[#71717A] border border-[#E4E4E7] font-bold px-7 py-3.5 rounded-xl flex items-center gap-3 text-xs transition-all uppercase tracking-wide cursor-not-allowed"
                     title="0 of 3 monthly allowances left"
                   >
                     <Lock className="w-4 h-4 stroke-[2]" />
@@ -372,7 +384,7 @@ export default function EmployeeDashboard() {
                 <button
                   type="button"
                   onClick={() => setModalType('Clock In')}
-                  className="w-full sm:w-auto justify-center bg-[#C25E37] hover:bg-[#AA4F2C] text-[#FAF6EE] font-black px-7 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-3 text-xs transition-all uppercase tracking-wide active:scale-95"
+                  className="w-full sm:w-auto justify-center bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] font-black px-7 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-3 text-xs transition-all uppercase tracking-wide active:scale-95"
                 >
                   <Camera className="w-4 h-4 stroke-[2.5]" />
                   Clock In with Photo
@@ -384,7 +396,7 @@ export default function EmployeeDashboard() {
                   <button
                     type="button"
                     onClick={() => setModalType('Forgot Check-Out')}
-                    className="w-full sm:w-auto justify-center bg-[#C25E37] hover:bg-[#AA4F2C] text-[#FAF6EE] font-black px-6 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-2.5 text-xs transition-all uppercase tracking-wider active:scale-95"
+                    className="w-full sm:w-auto justify-center bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] font-black px-6 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-2.5 text-xs transition-all uppercase tracking-wider active:scale-95"
                   >
                     <Clock className="w-4 h-4 stroke-[2.5]" />
                     <span>Forgot Check-Out ({exceptionQuota.remaining}/3 Left)</span>
@@ -398,7 +410,7 @@ export default function EmployeeDashboard() {
                         'error'
                       )
                     }
-                    className="w-full sm:w-auto justify-center bg-[#EAE4D6] text-[#8A8274] border border-[#DCD4C4] font-bold px-7 py-3.5 rounded-xl flex items-center gap-3 text-xs transition-all uppercase tracking-wide cursor-not-allowed"
+                    className="w-full sm:w-auto justify-center bg-[#F4F4F5] text-[#71717A] border border-[#E4E4E7] font-bold px-7 py-3.5 rounded-xl flex items-center gap-3 text-xs transition-all uppercase tracking-wide cursor-not-allowed"
                     title="0 of 3 monthly allowances left"
                   >
                     <Lock className="w-4 h-4 stroke-[2]" />
@@ -409,14 +421,14 @@ export default function EmployeeDashboard() {
                 <button
                   type="button"
                   onClick={() => setModalType('Clock Out')}
-                  className="w-full sm:w-auto justify-center bg-[#1B3B34] hover:bg-[#142E28] text-[#FAF6EE] font-black px-7 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-3 text-xs transition-all uppercase tracking-wide active:scale-95"
+                  className="w-full sm:w-auto justify-center bg-[#09090B] hover:bg-[#18181B] text-[#FFFFFF] font-black px-7 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-3 text-xs transition-all uppercase tracking-wide active:scale-95"
                 >
                   <LogOut className="w-4 h-4 stroke-[2.5]" />
                   Clock Out with Photo
                 </button>
               )
             ) : (
-              <div className="w-full sm:w-auto justify-center flex items-center gap-2 bg-[#E2ECE6] border border-[#BCD3C5] text-[#1B3B34] text-xs font-bold px-5 py-3 rounded-xl shadow-xs">
+              <div className="w-full sm:w-auto justify-center flex items-center gap-2 bg-[#F4F4F5] border border-[#E4E4E7] text-[#09090B] text-xs font-bold px-5 py-3 rounded-xl shadow-xs">
                 <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
                 <span>Shift Completed Today</span>
               </div>
@@ -429,7 +441,7 @@ export default function EmployeeDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
             
             {/* Clock-In Log Card */}
-            <div className="p-4 bg-[#EAE4D6] rounded-xl border border-[#DCD4C4] flex items-start gap-4">
+            <div className="p-4 bg-[#F4F4F5] rounded-xl border border-[#E4E4E7] flex items-start gap-4">
               {todayRecord.clockIn?.photo ? (
                 <button
                   type="button"
@@ -440,39 +452,39 @@ export default function EmployeeDashboard() {
                       time: todayRecord.clockIn.timestamp,
                     })
                   }
-                  className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[#DCD4C4] shadow-xs hover:opacity-90 relative group"
+                  className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[#E4E4E7] shadow-xs hover:opacity-90 relative group"
                 >
                   <img
                     src={getPhotoUrl(todayRecord.clockIn.photo)}
                     alt="Clock in selfie"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-[#23201B]/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#FAF6EE] text-[10px] font-bold transition-opacity">
+                  <div className="absolute inset-0 bg-[#09090B]/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#FFFFFF] text-[10px] font-bold transition-opacity">
                     View
                   </div>
                 </button>
               ) : (
-                <div className="w-16 h-16 rounded-xl bg-[#DCD4C4] flex items-center justify-center text-[#8A8274] shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-[#E4E4E7] flex items-center justify-center text-[#71717A] shrink-0">
                   <Camera className="w-6 h-6" />
                 </div>
               )}
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#8A8274] uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-[#71717A] uppercase tracking-wider">
                     Clock In Time
                   </span>
                   {todayRecord.clockIn?.location && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E2ECE6] text-[#1B3B34] border border-[#BCD3C5]">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7]">
                       {todayRecord.clockIn.location}
                     </span>
                   )}
                 </div>
-                <div className="text-base font-black text-[#23201B] mt-0.5">
+                <div className="text-base font-black text-[#09090B] mt-0.5">
                   {formatTimeSafe(todayRecord.clockIn?.timestamp)}
                 </div>
                 {todayRecord.clockIn?.note && (
-                  <p className="text-xs text-[#5A5347] italic mt-1 truncate">
+                  <p className="text-xs text-[#52525B] italic mt-1 truncate">
                     "{todayRecord.clockIn.note}"
                   </p>
                 )}
@@ -480,7 +492,7 @@ export default function EmployeeDashboard() {
             </div>
 
             {/* Clock-Out Log Card */}
-            <div className="p-4 bg-[#EAE4D6] rounded-xl border border-[#DCD4C4] flex items-start gap-4">
+            <div className="p-4 bg-[#F4F4F5] rounded-xl border border-[#E4E4E7] flex items-start gap-4">
               {todayRecord.clockOut?.photo ? (
                 <button
                   type="button"
@@ -491,32 +503,32 @@ export default function EmployeeDashboard() {
                       time: todayRecord.clockOut.timestamp,
                     })
                   }
-                  className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[#DCD4C4] shadow-xs hover:opacity-90 relative group"
+                  className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-[#E4E4E7] shadow-xs hover:opacity-90 relative group"
                 >
                   <img
                     src={getPhotoUrl(todayRecord.clockOut.photo)}
                     alt="Clock out selfie"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-[#23201B]/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#FAF6EE] text-[10px] font-bold transition-opacity">
+                  <div className="absolute inset-0 bg-[#09090B]/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[#FFFFFF] text-[10px] font-bold transition-opacity">
                     View
                   </div>
                 </button>
               ) : (
-                <div className="w-16 h-16 rounded-xl bg-[#DCD4C4] flex items-center justify-center text-[#8A8274] shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-[#E4E4E7] flex items-center justify-center text-[#71717A] shrink-0">
                   <LogOut className="w-6 h-6" />
                 </div>
               )}
 
               <div className="flex-1 min-w-0">
-                <span className="text-[11px] font-bold text-[#8A8274] uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-[#71717A] uppercase tracking-wider">
                   Clock Out Time
                 </span>
-                <div className="text-base font-black text-[#23201B] mt-0.5">
+                <div className="text-base font-black text-[#09090B] mt-0.5">
                   {formatTimeSafe(todayRecord.clockOut?.timestamp, 'Pending Punch Out')}
                 </div>
                 {todayRecord.totalHours > 0 && (
-                  <p className="text-xs font-semibold text-[#1B3B34] mt-1">
+                  <p className="text-xs font-semibold text-[#09090B] mt-1">
                     Total Worked: {todayRecord.totalHours} hrs
                   </p>
                 )}
@@ -527,40 +539,48 @@ export default function EmployeeDashboard() {
         )}
       </div>
 
-      {/* Monthly Statistics Overview - Warm Bisque Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-          <div className="text-[#8A8274] text-xs font-semibold uppercase tracking-wider">Present Days</div>
-          <div className="text-2xl font-black text-[#1B3B34] mt-1">
-            {monthStats?.totalPresent || 0}
-          </div>
-          <div className="text-[11px] text-[#5A5347] mt-0.5">This Month</div>
-        </div>
+      {/* Monthly Statistics Overview - Studio Spotlight Cards */}
+      <MotionList className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
+        <MotionItem>
+          <SpotlightCard className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-warm-sm h-full">
+            <div className="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Present Days</div>
+            <div className="text-2xl font-black text-zinc-950 mt-1">
+              <CountUpNumber value={monthStats?.totalPresent || 0} />
+            </div>
+            <div className="text-[11px] text-zinc-500 mt-0.5">This Month</div>
+          </SpotlightCard>
+        </MotionItem>
 
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-          <div className="text-[#8A8274] text-xs font-semibold uppercase tracking-wider">Late Marks</div>
-          <div className="text-2xl font-black text-[#B88B42] mt-1">
-            {monthStats?.totalLate || 0}
-          </div>
-          <div className="text-[11px] text-[#5A5347] mt-0.5">Grace: 15 mins</div>
-        </div>
+        <MotionItem>
+          <SpotlightCard className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-warm-sm h-full">
+            <div className="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Late Marks</div>
+            <div className="text-2xl font-black text-amber-600 mt-1">
+              <CountUpNumber value={monthStats?.totalLate || 0} />
+            </div>
+            <div className="text-[11px] text-zinc-500 mt-0.5">Grace: 15 mins</div>
+          </SpotlightCard>
+        </MotionItem>
 
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-          <div className="text-[#8A8274] text-xs font-semibold uppercase tracking-wider">Half-Days</div>
-          <div className="text-2xl font-black text-[#C25E37] mt-1">
-            {monthStats?.totalHalfDay || 0}
-          </div>
-          <div className="text-[11px] text-[#5A5347] mt-0.5">&lt; 4.5 hrs shift</div>
-        </div>
+        <MotionItem>
+          <SpotlightCard className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-warm-sm h-full">
+            <div className="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Half-Days</div>
+            <div className="text-2xl font-black text-zinc-950 mt-1">
+              <CountUpNumber value={monthStats?.totalHalfDay || 0} />
+            </div>
+            <div className="text-[11px] text-zinc-500 mt-0.5">&lt; 4.5 hrs shift</div>
+          </SpotlightCard>
+        </MotionItem>
 
-        <div className="bg-[#FAF6EE] p-5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-          <div className="text-[#8A8274] text-xs font-semibold uppercase tracking-wider">Total Hours</div>
-          <div className="text-2xl font-black text-[#23201B] mt-1">
-            {monthStats?.totalHours || 0} hrs
-          </div>
-          <div className="text-[11px] text-[#5A5347] mt-0.5">Logged work</div>
-        </div>
-      </div>
+        <MotionItem>
+          <SpotlightCard className="bg-white p-5 rounded-2xl border border-zinc-200 shadow-warm-sm h-full">
+            <div className="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Total Hours</div>
+            <div className="text-2xl font-black text-zinc-950 mt-1">
+              <CountUpNumber value={monthStats?.totalHours || 0} decimals={1} suffix=" hrs" />
+            </div>
+            <div className="text-[11px] text-zinc-500 mt-0.5">Logged work</div>
+          </SpotlightCard>
+        </MotionItem>
+      </MotionList>
 
       {/* Camera Capture Modal */}
       <CameraCaptureModal

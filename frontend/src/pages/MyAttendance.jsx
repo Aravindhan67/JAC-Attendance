@@ -47,19 +47,19 @@ export default function MyAttendance() {
       {/* Page Title & Month Picker */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[#1B3B34] tracking-tight">My Attendance History</h1>
-          <p className="text-xs text-[#5A5347] mt-0.5 font-medium">
+          <h1 className="text-2xl font-black text-[#09090B] tracking-tight">My Attendance History</h1>
+          <p className="text-xs text-[#52525B] mt-0.5 font-medium">
             View daily punches, verified photos, and total hours worked
           </p>
         </div>
 
         {/* Month Selector */}
-        <div className="flex items-center gap-2 bg-[#FAF6EE] px-3.5 py-2 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-          <Calendar className="w-4 h-4 text-[#C25E37]" />
+        <div className="flex items-center gap-2 bg-[#FFFFFF] px-3.5 py-2 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+          <Calendar className="w-4 h-4 text-[#18181B]" />
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(Number(e.target.value))}
-            className="text-xs font-bold text-[#23201B] bg-transparent focus:outline-none cursor-pointer"
+            className="text-xs font-bold text-[#09090B] bg-transparent focus:outline-none cursor-pointer"
           >
             {monthNames.map((name, i) => (
               <option key={name} value={i + 1}>
@@ -70,7 +70,7 @@ export default function MyAttendance() {
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
-            className="text-xs font-bold text-[#23201B] bg-transparent focus:outline-none cursor-pointer border-l border-[#DCD4C4] pl-2"
+            className="text-xs font-bold text-[#09090B] bg-transparent focus:outline-none cursor-pointer border-l border-[#E4E4E7] pl-2"
           >
             {[2025, 2026, 2027].map((yr) => (
               <option key={yr} value={yr}>
@@ -85,21 +85,21 @@ export default function MyAttendance() {
       {stats && (
         <div className="space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-              <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">Days Logged</span>
-              <div className="text-xl font-black text-[#1B3B34] mt-0.5">{stats.totalDays}</div>
+            <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+              <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">Days Logged</span>
+              <div className="text-xl font-black text-[#09090B] mt-0.5">{stats.totalDays}</div>
             </div>
-            <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-              <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">Present</span>
-              <div className="text-xl font-black text-[#1B3B34] mt-0.5">{stats.totalPresent}</div>
+            <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+              <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">Present</span>
+              <div className="text-xl font-black text-[#09090B] mt-0.5">{stats.totalPresent}</div>
             </div>
-            <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-              <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">Late Punches</span>
+            <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+              <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">Late Punches</span>
               <div className="text-xl font-black text-[#9C6500] mt-0.5">{stats.totalLate}</div>
             </div>
-            <div className="bg-[#FAF6EE] p-4 rounded-2xl border border-[#DCD4C4] shadow-warm-sm">
-              <span className="text-[#8A8274] text-[11px] font-bold uppercase tracking-wider">Total Hours</span>
-              <div className="text-xl font-black text-[#C25E37] mt-0.5">{stats.totalHours} hrs</div>
+            <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
+              <span className="text-[#71717A] text-[11px] font-bold uppercase tracking-wider">Total Hours</span>
+              <div className="text-xl font-black text-[#18181B] mt-0.5">{stats.totalHours} hrs</div>
             </div>
           </div>
 
@@ -107,7 +107,7 @@ export default function MyAttendance() {
           {exceptionQuota && (
             <div className="bg-[#F6EFE2] border border-[#DFCBB5] rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs shadow-warm-sm">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#C25E37]" />
+                <span className="w-2 h-2 rounded-full bg-[#18181B]" />
                 <span className="font-black text-[#8F5413]">
                   Late & Forgot Check-In Allowance:
                 </span>
@@ -124,15 +124,15 @@ export default function MyAttendance() {
       )}
 
       {/* Attendance Log: Mobile Card View + Desktop Table */}
-      <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm overflow-hidden">
         {/* Mobile Card List */}
-        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+        <div className="md:hidden divide-y divide-[#E4E4E7]/70">
           {loading ? (
-            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+            <div className="py-12 px-4 text-center text-xs text-[#71717A]">
               Loading attendance history...
             </div>
           ) : records.length === 0 ? (
-            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+            <div className="py-12 px-4 text-center text-xs text-[#71717A]">
               No attendance records found for this period.
             </div>
           ) : (
@@ -140,7 +140,7 @@ export default function MyAttendance() {
               <div key={r._id} className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-black text-[#23201B]">
+                    <div className="text-sm font-black text-[#09090B]">
                       {formatDateSafe(r.date, r.date || '—', 'en-US', {
                         weekday: 'short',
                         month: 'short',
@@ -150,7 +150,7 @@ export default function MyAttendance() {
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                       <StatusBadge status={r.status} />
                       {r.clockIn?.location && (
-                        <span className="text-[10px] font-semibold text-[#5A5347] bg-[#EAE4D6] px-2 py-0.5 rounded border border-[#DCD4C4]">
+                        <span className="text-[10px] font-semibold text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded border border-[#E4E4E7]">
                           {r.clockIn.location}
                         </span>
                       )}
@@ -163,30 +163,30 @@ export default function MyAttendance() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-xs font-black text-[#1B3B34]">
+                    <div className="text-xs font-black text-[#09090B]">
                       {r.totalHours > 0 ? `${r.totalHours} hrs` : '—'}
                     </div>
-                    <div className="text-[10px] text-[#8A8274]">Total</div>
+                    <div className="text-[10px] text-[#71717A]">Total</div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 bg-[#EAE4D6]/60 rounded-xl p-2.5 border border-[#DCD4C4]/70 text-xs">
+                <div className="grid grid-cols-2 gap-2 bg-[#F4F4F5]/60 rounded-xl p-2.5 border border-[#E4E4E7]/70 text-xs">
                   <div>
-                    <div className="text-[10px] uppercase font-bold text-[#8A8274]">Clock In</div>
-                    <div className="font-mono font-bold text-[#23201B] mt-0.5">
+                    <div className="text-[10px] uppercase font-bold text-[#71717A]">Clock In</div>
+                    <div className="font-mono font-bold text-[#09090B] mt-0.5">
                       {formatTimeSafe(r.clockIn?.timestamp)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase font-bold text-[#8A8274]">Clock Out</div>
-                    <div className="font-mono font-bold text-[#23201B] mt-0.5">
+                    <div className="text-[10px] uppercase font-bold text-[#71717A]">Clock Out</div>
+                    <div className="font-mono font-bold text-[#09090B] mt-0.5">
                       {formatTimeSafe(r.clockOut?.timestamp)}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <p className="text-[11px] text-[#5A5347] truncate flex-1">
+                  <p className="text-[11px] text-[#52525B] truncate flex-1">
                     {r.clockIn?.note || r.adminRemark || 'No remarks'}
                   </p>
                   {r.clockIn?.photo && (
@@ -200,9 +200,9 @@ export default function MyAttendance() {
                           date: r.date,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EAE4D6] text-[#1B3B34] hover:bg-[#DCD4C4] font-bold text-[11px] transition-colors border border-[#DCD4C4] shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F4F5] text-[#09090B] hover:bg-[#E4E4E7] font-bold text-[11px] transition-colors border border-[#E4E4E7] shrink-0"
                     >
-                      <Camera className="w-3.5 h-3.5 text-[#C25E37]" />
+                      <Camera className="w-3.5 h-3.5 text-[#18181B]" />
                       Selfie
                     </button>
                   )}
@@ -215,7 +215,7 @@ export default function MyAttendance() {
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
+            <thead className="bg-[#F4F4F5]/70 text-[#52525B] uppercase tracking-wider text-[10px] font-bold border-b border-[#E4E4E7]">
               <tr>
                 <th className="py-3.5 px-6">Date</th>
                 <th className="py-3.5 px-4">Status</th>
@@ -226,23 +226,23 @@ export default function MyAttendance() {
                 <th className="py-3.5 px-6">Remarks / Note</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCD4C4]/60">
+            <tbody className="divide-y divide-[#E4E4E7]/60">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-[#8A8274]">
+                  <td colSpan="7" className="py-12 text-center text-[#71717A]">
                     Loading attendance history...
                   </td>
                 </tr>
               ) : records.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-[#8A8274]">
+                  <td colSpan="7" className="py-12 text-center text-[#71717A]">
                     No attendance records found for this period.
                   </td>
                 </tr>
               ) : (
                 records.map((r) => (
-                  <tr key={r._id} className="hover:bg-[#EAE4D6]/40 transition-colors">
-                    <td className="py-4 px-6 font-semibold text-[#23201B]">
+                  <tr key={r._id} className="hover:bg-[#F4F4F5]/40 transition-colors">
+                    <td className="py-4 px-6 font-semibold text-[#09090B]">
                       {formatDateSafe(r.date, r.date || '—', 'en-US', {
                         weekday: 'short',
                         month: 'short',
@@ -253,19 +253,19 @@ export default function MyAttendance() {
                       <div className="flex flex-col items-start gap-1">
                         <StatusBadge status={r.status} />
                         {r.clockIn?.location && (
-                          <span className="text-[10px] font-semibold text-[#5A5347] bg-[#EAE4D6] px-1.5 py-0.5 rounded border border-[#DCD4C4]">
+                          <span className="text-[10px] font-semibold text-[#52525B] bg-[#F4F4F5] px-1.5 py-0.5 rounded border border-[#E4E4E7]">
                             {r.clockIn.location}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-[#23201B] font-mono text-[11px]">
+                    <td className="py-4 px-4 text-[#09090B] font-mono text-[11px]">
                       {formatTimeSafe(r.clockIn?.timestamp)}
                     </td>
-                    <td className="py-4 px-4 text-[#23201B] font-mono text-[11px]">
+                    <td className="py-4 px-4 text-[#09090B] font-mono text-[11px]">
                       {formatTimeSafe(r.clockOut?.timestamp)}
                     </td>
-                    <td className="py-4 px-4 font-bold text-[#23201B]">
+                    <td className="py-4 px-4 font-bold text-[#09090B]">
                       {r.totalHours > 0 ? `${r.totalHours} hrs` : '—'}
                     </td>
                     <td className="py-4 px-4 text-center">
@@ -280,16 +280,16 @@ export default function MyAttendance() {
                               date: r.date,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAE4D6] text-[#1B3B34] hover:bg-[#DCD4C4] font-bold text-[11px] transition-colors border border-[#DCD4C4]"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F4F5] text-[#09090B] hover:bg-[#E4E4E7] font-bold text-[11px] transition-colors border border-[#E4E4E7]"
                         >
-                          <Camera className="w-3.5 h-3.5 text-[#C25E37]" />
+                          <Camera className="w-3.5 h-3.5 text-[#18181B]" />
                           View Photo
                         </button>
                       ) : (
-                        <span className="text-[#8A8274] text-[11px]">No Photo</span>
+                        <span className="text-[#71717A] text-[11px]">No Photo</span>
                       )}
                     </td>
-                    <td className="py-4 px-6 text-[#5A5347]">
+                    <td className="py-4 px-6 text-[#52525B]">
                       <div className="flex flex-col gap-1 items-start">
                         {((r.exceptionType && r.exceptionType !== 'none') || (r.clockIn?.punchType && r.clockIn.punchType !== 'Regular')) && (
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F6EFE2] text-[#8F5413] border border-[#DFCBB5]">

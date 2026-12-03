@@ -98,14 +98,14 @@ export default function AdminLeaves() {
       {/* Header & Filter Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[#1B3B34] tracking-tight">Leave Approvals</h1>
-          <p className="text-xs text-[#5A5347] mt-0.5 font-medium">
+          <h1 className="text-2xl font-black text-[#09090B] tracking-tight">Leave Approvals</h1>
+          <p className="text-xs text-[#52525B] mt-0.5 font-medium">
             Review employee time-off requests, check balance, and approve or reject
           </p>
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 bg-[#FAF6EE] p-1.5 rounded-2xl border border-[#DCD4C4] shadow-warm-sm w-full sm:w-auto overflow-x-auto">
+        <div className="flex items-center gap-1 bg-[#FFFFFF] p-1.5 rounded-2xl border border-[#E4E4E7] shadow-warm-sm w-full sm:w-auto overflow-x-auto">
           {['pending', 'approved', 'rejected', 'all'].map((tab) => (
             <button
               key={tab}
@@ -113,8 +113,8 @@ export default function AdminLeaves() {
               onClick={() => setStatusFilter(tab)}
               className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition-all whitespace-nowrap ${
                 statusFilter === tab
-                  ? 'bg-[#1B3B34] text-[#FAF6EE] shadow-warm-sm'
-                  : 'text-[#5A5347] hover:text-[#23201B] hover:bg-[#EAE4D6]'
+                  ? 'bg-[#09090B] text-[#FFFFFF] shadow-warm-sm'
+                  : 'text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F5]'
               }`}
             >
               {tab}
@@ -124,24 +124,24 @@ export default function AdminLeaves() {
       </div>
 
       {/* Monthly Policy Info Strip */}
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#5A5347] bg-[#FAF6EE] border border-[#DCD4C4] px-4 py-3 rounded-2xl shadow-warm-sm">
-        <span className="text-[#1B3B34] font-black uppercase tracking-wider text-[10px]">Monthly Policy Quotas:</span>
-        <span className="bg-[#EAE4D6] text-[#23201B] border border-[#DCD4C4] px-2.5 py-0.5 rounded-lg font-bold">Casual: 1 day/mo</span>
-        <span className="bg-[#EAE4D6] text-[#23201B] border border-[#DCD4C4] px-2.5 py-0.5 rounded-lg font-bold">Sick: 2 days/mo</span>
-        <span className="bg-[#EAE4D6] text-[#23201B] border border-[#DCD4C4] px-2.5 py-0.5 rounded-lg font-bold">Emergency: 1 day/mo</span>
-        <span className="text-[#8A8274] text-[10px] ml-auto">All quotas automatically refresh on the 1st of every month</span>
+      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#52525B] bg-[#FFFFFF] border border-[#E4E4E7] px-4 py-3 rounded-2xl shadow-warm-sm">
+        <span className="text-[#09090B] font-black uppercase tracking-wider text-[10px]">Monthly Policy Quotas:</span>
+        <span className="bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7] px-2.5 py-0.5 rounded-lg font-bold">Casual: 1 day/mo</span>
+        <span className="bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7] px-2.5 py-0.5 rounded-lg font-bold">Sick: 2 days/mo</span>
+        <span className="bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7] px-2.5 py-0.5 rounded-lg font-bold">Emergency: 1 day/mo</span>
+        <span className="text-[#71717A] text-[10px] ml-auto">All quotas automatically refresh on the 1st of every month</span>
       </div>
 
       {/* Leave Requests: Mobile Card View + Desktop Table */}
-      <div className="bg-[#FAF6EE] rounded-3xl border border-[#DCD4C4] shadow-warm-sm overflow-hidden">
+      <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm overflow-hidden">
         {/* Mobile Card List */}
-        <div className="md:hidden divide-y divide-[#DCD4C4]/70">
+        <div className="md:hidden divide-y divide-[#E4E4E7]/70">
           {loading ? (
-            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+            <div className="py-12 px-4 text-center text-xs text-[#71717A]">
               Loading leave requests...
             </div>
           ) : leaves.length === 0 ? (
-            <div className="py-12 px-4 text-center text-xs text-[#8A8274]">
+            <div className="py-12 px-4 text-center text-xs text-[#71717A]">
               No {statusFilter !== 'all' ? statusFilter : ''} leave requests found.
             </div>
           ) : (
@@ -149,8 +149,8 @@ export default function AdminLeaves() {
               <div key={l._id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-black text-[#23201B]">{l.user?.name || 'Unknown'}</div>
-                    <div className="text-[11px] text-[#5A5347]">
+                    <div className="text-sm font-black text-[#09090B]">{l.user?.name || 'Unknown'}</div>
+                    <div className="text-[11px] text-[#52525B]">
                       {l.user?.employeeId} • {l.user?.department}
                     </div>
                   </div>
@@ -158,25 +158,25 @@ export default function AdminLeaves() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-bold text-[#1B3B34] bg-[#E2ECE6] px-2.5 py-0.5 rounded-lg border border-[#BCD3C5]">
+                  <span className="font-bold text-[#09090B] bg-[#F4F4F5] px-2.5 py-0.5 rounded-lg border border-[#E4E4E7]">
                     {l.leaveType}
                   </span>
-                  <span className="text-[11px] font-mono text-[#5A5347]">
+                  <span className="text-[11px] font-mono text-[#52525B]">
                     {new Date(l.startDate).toLocaleDateString()} — {new Date(l.endDate).toLocaleDateString()} ({l.totalDays}{' '}
                     {l.totalDays === 1 ? 'day' : 'days'})
                   </span>
                 </div>
 
-                <p className="text-xs text-[#5A5347] leading-relaxed">{l.reason}</p>
+                <p className="text-xs text-[#52525B] leading-relaxed">{l.reason}</p>
 
                 {l.status === 'pending' ? (
                   <div className="flex items-center gap-2 pt-1">
                     <button
                       type="button"
                       onClick={() => handleOpenReview(l, 'approved')}
-                      className="flex-1 bg-[#1B3B34] hover:bg-[#254F46] text-[#FAF6EE] font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-warm-sm border border-[#142C26] active:scale-95"
+                      className="flex-1 bg-[#09090B] hover:bg-[#27272A] text-[#FFFFFF] font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-warm-sm border border-[#18181B] active:scale-95"
                     >
-                      <Check className="w-3.5 h-3.5 text-[#A9C7B5]" />
+                      <Check className="w-3.5 h-3.5 text-[#A1A1AA]" />
                       Approve
                     </button>
                     <button
@@ -189,7 +189,7 @@ export default function AdminLeaves() {
                     </button>
                   </div>
                 ) : (
-                  <div className="text-[11px] text-[#8A8274] italic">
+                  <div className="text-[11px] text-[#71717A] italic">
                     Reviewed by {l.reviewedBy?.name || 'Admin'}
                   </div>
                 )}
@@ -201,7 +201,7 @@ export default function AdminLeaves() {
         {/* Desktop Table */}
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#EAE4D6]/70 text-[#5A5347] uppercase tracking-wider text-[10px] font-bold border-b border-[#DCD4C4]">
+            <thead className="bg-[#F4F4F5]/70 text-[#52525B] uppercase tracking-wider text-[10px] font-bold border-b border-[#E4E4E7]">
               <tr>
                 <th className="py-3.5 px-6">Employee</th>
                 <th className="py-3.5 px-4">Leave Type</th>
@@ -212,38 +212,38 @@ export default function AdminLeaves() {
                 <th className="py-3.5 px-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DCD4C4]/60">
+            <tbody className="divide-y divide-[#E4E4E7]/60">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-[#8A8274]">
+                  <td colSpan="7" className="py-12 text-center text-[#71717A]">
                     Loading leave requests...
                   </td>
                 </tr>
               ) : leaves.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-[#8A8274]">
+                  <td colSpan="7" className="py-12 text-center text-[#71717A]">
                     No {statusFilter !== 'all' ? statusFilter : ''} leave requests found.
                   </td>
                 </tr>
               ) : (
                 leaves.map((l) => (
-                  <tr key={l._id} className="hover:bg-[#EAE4D6]/40 transition-colors">
+                  <tr key={l._id} className="hover:bg-[#F4F4F5]/40 transition-colors">
                     <td className="py-4 px-6">
-                      <div className="font-bold text-[#23201B]">{l.user?.name || 'Unknown'}</div>
-                      <div className="text-[11px] text-[#5A5347]">
+                      <div className="font-bold text-[#09090B]">{l.user?.name || 'Unknown'}</div>
+                      <div className="text-[11px] text-[#52525B]">
                         {l.user?.employeeId} • {l.user?.department}
                       </div>
                     </td>
-                    <td className="py-4 px-4 font-semibold text-[#23201B]">
+                    <td className="py-4 px-4 font-semibold text-[#09090B]">
                       {l.leaveType}
                     </td>
-                    <td className="py-4 px-4 text-[#5A5347] font-mono text-[11px]">
+                    <td className="py-4 px-4 text-[#52525B] font-mono text-[11px]">
                       {new Date(l.startDate).toLocaleDateString()} — {new Date(l.endDate).toLocaleDateString()}
                     </td>
-                    <td className="py-4 px-4 font-bold text-[#23201B]">
+                    <td className="py-4 px-4 font-bold text-[#09090B]">
                       {l.totalDays} {l.totalDays === 1 ? 'day' : 'days'}
                     </td>
-                    <td className="py-4 px-6 text-[#5A5347] max-w-xs truncate">
+                    <td className="py-4 px-6 text-[#52525B] max-w-xs truncate">
                       {l.reason}
                     </td>
                     <td className="py-4 px-4">
@@ -255,9 +255,9 @@ export default function AdminLeaves() {
                           <button
                             type="button"
                             onClick={() => handleOpenReview(l, 'approved')}
-                            className="bg-[#1B3B34] hover:bg-[#254F46] text-[#FAF6EE] font-bold text-[11px] px-3.5 py-1.5 rounded-xl flex items-center gap-1 shadow-warm-sm transition-all active:scale-95 border border-[#142C26]"
+                            className="bg-[#09090B] hover:bg-[#27272A] text-[#FFFFFF] font-bold text-[11px] px-3.5 py-1.5 rounded-xl flex items-center gap-1 shadow-warm-sm transition-all active:scale-95 border border-[#18181B]"
                           >
-                            <Check className="w-3.5 h-3.5 text-[#A9C7B5]" />
+                            <Check className="w-3.5 h-3.5 text-[#A1A1AA]" />
                             Approve
                           </button>
                           <button
@@ -270,7 +270,7 @@ export default function AdminLeaves() {
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[#8A8274] italic">
+                        <span className="text-[11px] text-[#71717A] italic">
                           Reviewed by {l.reviewedBy?.name || 'Admin'}
                         </span>
                       )}
@@ -285,40 +285,40 @@ export default function AdminLeaves() {
 
       {/* Review Modal */}
       {reviewingLeave && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#23201B]/50 backdrop-blur-sm p-4">
-          <div className="bg-[#FAF6EE] rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-[#DCD4C4] animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/50 backdrop-blur-sm p-4">
+          <div className="bg-[#FFFFFF] rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-[#E4E4E7] animate-in fade-in zoom-in-95 duration-200">
             
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#DCD4C4] bg-[#FAF6EE]">
-              <h3 className="text-base font-bold text-[#1B3B34]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E4E4E7] bg-[#FFFFFF]">
+              <h3 className="text-base font-bold text-[#09090B]">
                 {decision === 'approved' ? 'Approve' : 'Reject'} Leave Request
               </h3>
               <button
                 onClick={() => setReviewingLeave(null)}
-                className="text-[#8A8274] hover:text-[#23201B] p-1.5 rounded-lg hover:bg-[#EAE4D6] transition-colors"
+                className="text-[#71717A] hover:text-[#09090B] p-1.5 rounded-lg hover:bg-[#F4F4F5] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSubmitReview} className="p-6 space-y-4">
-              <div className="p-3.5 bg-[#EAE4D6] rounded-2xl text-xs space-y-1.5 border border-[#DCD4C4]">
+              <div className="p-3.5 bg-[#F4F4F5] rounded-2xl text-xs space-y-1.5 border border-[#E4E4E7]">
                 <div>
-                  <span className="font-semibold text-[#5A5347]">Employee: </span>
-                  <span className="font-bold text-[#23201B]">{reviewingLeave.user?.name} ({reviewingLeave.user?.employeeId})</span>
+                  <span className="font-semibold text-[#52525B]">Employee: </span>
+                  <span className="font-bold text-[#09090B]">{reviewingLeave.user?.name} ({reviewingLeave.user?.employeeId})</span>
                 </div>
                 <div>
-                  <span className="font-semibold text-[#5A5347]">Dates: </span>
-                  <span className="font-mono text-[#23201B]">{new Date(reviewingLeave.startDate).toLocaleDateString()} to{' '}
+                  <span className="font-semibold text-[#52525B]">Dates: </span>
+                  <span className="font-mono text-[#09090B]">{new Date(reviewingLeave.startDate).toLocaleDateString()} to{' '}
                   {new Date(reviewingLeave.endDate).toLocaleDateString()} ({reviewingLeave.totalDays} days)</span>
                 </div>
                 <div>
-                  <span className="font-semibold text-[#5A5347]">Reason: </span>
-                  <span className="text-[#23201B]">{reviewingLeave.reason}</span>
+                  <span className="font-semibold text-[#52525B]">Reason: </span>
+                  <span className="text-[#09090B]">{reviewingLeave.reason}</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                <label className="block text-xs font-semibold text-[#52525B] mb-1">
                   Admin Remarks / Feedback
                 </label>
                 <textarea
@@ -326,7 +326,7 @@ export default function AdminLeaves() {
                   value={adminRemarks}
                   onChange={(e) => setAdminRemarks(e.target.value)}
                   placeholder="e.g. Approved. Please ensure handover to team lead..."
-                  className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                  className="w-full text-xs px-3.5 py-2.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] placeholder-[#71717A] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B]"
                 />
               </div>
 
@@ -334,7 +334,7 @@ export default function AdminLeaves() {
                 <button
                   type="button"
                   onClick={() => setReviewingLeave(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[#5A5347] hover:text-[#23201B] transition-colors"
+                  className="px-4 py-2 text-xs font-semibold text-[#52525B] hover:text-[#09090B] transition-colors"
                 >
                   Cancel
                 </button>
@@ -343,8 +343,8 @@ export default function AdminLeaves() {
                   disabled={submitting}
                   className={`font-bold text-xs px-5 py-2.5 rounded-xl shadow-warm-sm text-white transition-all active:scale-95 ${
                     decision === 'approved'
-                      ? 'bg-[#1B3B34] hover:bg-[#254F46] border border-[#142C26]'
-                      : 'bg-[#C25E37] hover:bg-[#AA4F2C] border border-[#A74E2B]'
+                      ? 'bg-[#09090B] hover:bg-[#27272A] border border-[#18181B]'
+                      : 'bg-[#18181B] hover:bg-[#27272A] border border-[#27272A]'
                   }`}
                 >
                   {submitting
