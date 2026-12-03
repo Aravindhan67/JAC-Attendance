@@ -39,6 +39,7 @@ export default function AdminEmployees() {
     employeeId: '',
     name: '',
     email: '',
+    personalEmail: '',
     password: '',
     department: 'Full Stack Development',
     designation: 'Full Stack Developer',
@@ -81,6 +82,7 @@ export default function AdminEmployees() {
       employeeId: `JAC-${Math.floor(100 + Math.random() * 900)}`,
       name: '',
       email: '',
+      personalEmail: '',
       password: '',
       department: 'Full Stack Development',
       designation: 'Full Stack Developer',
@@ -99,6 +101,7 @@ export default function AdminEmployees() {
       employeeId: emp.employeeId,
       name: emp.name,
       email: emp.email,
+      personalEmail: emp.personalEmail || '',
       password: '', // blank if unchanged
       department: emp.department || 'Full Stack Development',
       designation: emp.designation || 'Full Stack Developer',
@@ -296,6 +299,9 @@ export default function AdminEmployees() {
                       )}
                     </div>
                     <div className="text-[11px] text-[#5A5347] mt-1">{emp.email}</div>
+                    {emp.personalEmail && (
+                      <div className="text-[10px] text-[#8A8274]">Personal: {emp.personalEmail}</div>
+                    )}
                   </div>
                   <StatusBadge status={emp.status} />
                 </div>
@@ -390,6 +396,9 @@ export default function AdminEmployees() {
                         )}
                       </div>
                       <div className="text-[11px] text-[#5A5347]">{emp.email}</div>
+                      {emp.personalEmail && (
+                        <div className="text-[10px] text-[#8A8274]">Personal: {emp.personalEmail}</div>
+                      )}
                     </td>
                     <td className="py-4 px-4 text-[#23201B] font-medium">
                       {emp.department}
@@ -673,6 +682,19 @@ export default function AdminEmployees() {
                   </select>
                 </div>
               )}
+
+              <div>
+                <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                  Personal Gmail / Email (Optional)
+                </label>
+                <input
+                  type="email"
+                  value={formData.personalEmail}
+                  onChange={(e) => setFormData({ ...formData, personalEmail: e.target.value })}
+                  placeholder="e.g. name@gmail.com"
+                  className="w-full text-xs px-3 py-2 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+                />
+              </div>
 
               <div className="pt-2 flex items-center justify-end gap-3">
                 <button

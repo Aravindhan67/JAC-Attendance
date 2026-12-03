@@ -204,6 +204,7 @@ exports.updateProfile = async (req, res) => {
 
     const {
       name,
+      personalEmail,
       phone,
       dob,
       gender,
@@ -214,6 +215,7 @@ exports.updateProfile = async (req, res) => {
     } = req.body;
 
     if (name) user.name = name.trim();
+    if (personalEmail !== undefined) user.personalEmail = personalEmail.toLowerCase().trim();
     if (phone !== undefined) user.phone = phone.trim();
     if (dob !== undefined) user.dob = dob;
     if (gender !== undefined) user.gender = gender;

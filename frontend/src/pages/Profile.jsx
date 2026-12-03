@@ -36,6 +36,7 @@ export default function Profile() {
   // Editable Profile Form State
   const [formData, setFormData] = useState({
     name: authUser?.name || '',
+    personalEmail: authUser?.personalEmail || '',
     phone: authUser?.phone || '',
     dob: authUser?.dob || '',
     gender: authUser?.gender || '',
@@ -63,6 +64,7 @@ export default function Profile() {
       setFormData((prev) => ({
         ...prev,
         name: authUser.name || prev.name,
+        personalEmail: authUser.personalEmail || prev.personalEmail,
         phone: authUser.phone || prev.phone,
         dob: authUser.dob || prev.dob,
         gender: authUser.gender || prev.gender,
@@ -225,6 +227,7 @@ export default function Profile() {
     setSavingProfile(true);
     const payload = {
       name: formData.name,
+      personalEmail: formData.personalEmail,
       phone: formData.phone,
       dob: formData.dob,
       gender: formData.gender,
@@ -614,6 +617,19 @@ export default function Profile() {
                   className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#5A5347] mb-1">
+                Personal Gmail / Email (Optional)
+              </label>
+              <input
+                type="email"
+                placeholder="name@gmail.com"
+                value={formData.personalEmail}
+                onChange={(e) => setFormData({ ...formData, personalEmail: e.target.value })}
+                className="w-full text-xs px-3.5 py-2.5 bg-[#EAE4D6] border border-[#DCD4C4] rounded-xl text-[#23201B] placeholder-[#8A8274] focus:bg-[#FAF6EE] focus:outline-none focus:ring-2 focus:ring-[#C25E37]"
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

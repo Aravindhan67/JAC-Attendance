@@ -18,6 +18,7 @@ exports.getEmployees = async (req, res) => {
         { name: { $regex: search, $options: 'i' } },
         { employeeId: { $regex: search, $options: 'i' } },
         { email: { $regex: search, $options: 'i' } },
+        { personalEmail: { $regex: search, $options: 'i' } },
       ];
     }
 
@@ -36,6 +37,7 @@ exports.createEmployee = async (req, res) => {
       employeeId,
       name,
       email,
+      personalEmail,
       password,
       role,
       department,
@@ -67,6 +69,7 @@ exports.createEmployee = async (req, res) => {
       employeeId: employeeId.toUpperCase(),
       name,
       email: email.toLowerCase(),
+      personalEmail: personalEmail ? personalEmail.toLowerCase().trim() : '',
       password,
       role: role || 'employee',
       department: department || 'General',
@@ -101,7 +104,7 @@ exports.createEmployee = async (req, res) => {
 // @route PUT /api/employees/:id
 exports.updateEmployee = async (req, res) => {
   try {
-    const { name, department, designation, phone, role, status, shiftStartTime, shiftEndTime, password } = req.body;
+    const { name, personalEmail, department, designation, phone, role, status, shiftStartTime, shiftEndTime, password } = req.body;
     const employee = await User.findById(req.params.id);
 
     if (!employee) {
@@ -109,6 +112,7 @@ exports.updateEmployee = async (req, res) => {
     }
 
     if (name) employee.name = name;
+    if (personalEmail !== undefined) employee.personalEmail = personalEmail.toLowerCase().trim();
     if (department) employee.department = department;
     if (designation) employee.designation = designation;
     if (phone !== undefined) employee.phone = phone;
