@@ -1,6 +1,13 @@
 const Task = require('../models/Task');
 const User = require('../models/User');
 const { saveAttachmentFile } = require('../utils/photoStorage');
+const {
+  getUserEmails,
+  getAdminEmails,
+  notifyTaskAssigned,
+  notifyTaskStatusUpdated,
+  notifyTaskNoteAdded,
+} = require('../utils/emailService');
 
 // Helper to process task attachments (upload new base64 files, keep existing URLs)
 const processTaskAttachments = async (attachments = []) => {
@@ -97,6 +104,12 @@ exports.createTask = async (req, res) => {
       .populate('assignedBy', 'name role');
 
     console.log(`[Task Created] ID: ${task._id}, Title: "${task.title}", AssignedTo: ${assignee.name}`);
+
+    notifyTaskAssigned({
+      employee: assignee,
+      task: populatedTask || task,
+      assignerName: req.user?.name || 'Admin',
+    }).catch((e) => console.warn('[Email Notice]:', e.message));
 
     res.status(201).json({
       success: true,
@@ -210,6 +223,17 @@ exports.updateTaskStatus = async (req, res) => {
 
     await task.save();
 
+    getAdminEmails(User)
+      .then((adminEmails) =>
+        notifyTaskStatusUpdated({
+          task,
+          employeeName: req.user?.name || 'Team Member',
+          recipients: adminEmails,
+          newStatus: cleanStatus,
+        })
+      )
+      .catch((e) => console.warn('[Email Notice]:', e.message));
+
     res.json({ success: true, message: `Task status updated to ${cleanStatus}`, data: task });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -237,6 +261,17 @@ exports.addProgressNote = async (req, res) => {
     });
 
     await task.save();
+
+    getAdminEmails(User)
+      .then((adminEmails) =>
+        notifyTaskNoteAdded({
+          task,
+          noteText: text.trim(),
+          authorName: req.user ? req.user.name : 'Team Member',
+          recipients: adminEmails,
+        })
+      )
+      .catch((e) => console.warn('[Email Notice]:', e.message));
 
     res.json({ success: true, message: 'Progress note added', data: task.progressNotes });
   } catch (error) {

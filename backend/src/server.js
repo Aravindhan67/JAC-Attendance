@@ -122,10 +122,12 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   const { isCloudinaryConfigured } = require('./utils/photoStorage');
+  const { isResendConfigured } = require('./utils/emailService');
   res.json({
     status: 'ok',
     service: 'JAC Media Attendance API',
     imageStorage: isCloudinaryConfigured() ? 'cloudinary' : 'local',
+    emailService: isResendConfigured() ? 'resend' : 'disabled',
     time: new Date().toISOString(),
   });
 });

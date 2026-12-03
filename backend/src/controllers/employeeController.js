@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { notifyEmployeeCreated, notifyEmployeeUpdated } = require('../utils/emailService');
 
 // @desc Admin: Get all employees
 // @route GET /api/employees
@@ -82,6 +83,10 @@ exports.createEmployee = async (req, res) => {
 
     await newEmployee.save();
 
+    notifyEmployeeCreated({ employee: newEmployee, plainPassword: password }).catch((e) =>
+      console.warn('[Email Notice]:', e.message)
+    );
+
     res.status(201).json({
       success: true,
       message: 'Employee created successfully',
@@ -123,6 +128,8 @@ exports.updateEmployee = async (req, res) => {
     if (password) employee.password = password; // pre-save will re-hash
 
     await employee.save();
+
+    notifyEmployeeUpdated({ employee }).catch((e) => console.warn('[Email Notice]:', e.message));
 
     res.json({
       success: true,

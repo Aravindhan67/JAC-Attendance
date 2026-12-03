@@ -1,5 +1,6 @@
 const Leave = require('../models/Leave');
 const User = require('../models/User');
+const { getAdminEmails, notifyLeaveApplied, notifyLeaveReviewed } = require('../utils/emailService');
 
 // Monthly Leave Limits (Refreshes on the 1st of every calendar month)
 const MONTHLY_LEAVE_LIMITS = {
@@ -113,6 +114,10 @@ exports.applyLeave = async (req, res) => {
 
     await leave.save();
 
+    getAdminEmails(User)
+      .then((adminEmails) => notifyLeaveApplied({ employee: req.user, leave, adminEmails }))
+      .catch((e) => console.warn('[Email Notice]:', e.message));
+
     res.status(201).json({
       success: true,
       message: 'Leave application submitted successfully',
@@ -214,7 +219,7 @@ exports.reviewLeave = async (req, res) => {
       return res.status(400).json({ success: false, message: "Status must be 'approved' or 'rejected'" });
     }
 
-    const leave = await Leave.findById(req.params.id).populate('user', 'name email employeeId');
+    const leave = await Leave.findById(req.params.id).populate('user', 'name email personalEmail employeeId');
     if (!leave) {
       return res.status(404).json({ success: false, message: 'Leave request not found' });
     }
@@ -225,6 +230,12 @@ exports.reviewLeave = async (req, res) => {
     leave.reviewedAt = new Date();
 
     await leave.save();
+
+    if (leave.user) {
+      notifyLeaveReviewed({ employee: leave.user, leave, status, adminRemarks }).catch((e) =>
+        console.warn('[Email Notice]:', e.message)
+      );
+    }
 
     res.json({
       success: true,

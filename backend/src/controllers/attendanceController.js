@@ -2,6 +2,13 @@ const mongoose = require('mongoose');
 const Attendance = require('../models/Attendance');
 const User = require('../models/User');
 const { saveBase64Image } = require('../utils/photoStorage');
+const {
+  getAdminEmails,
+  notifyAttendancePunch,
+  notifyExceptionRequested,
+  notifyExceptionReviewed,
+  notifyManualAttendance,
+} = require('../utils/emailService');
 
 // Timezone and Cutoff Rules (Asia/Kolkata, UTC+05:30)
 const TIMEZONE = 'Asia/Kolkata';
@@ -172,6 +179,17 @@ exports.clockIn = async (req, res) => {
 
       await record.save();
 
+      getAdminEmails(User)
+        .then((adminEmails) =>
+          notifyExceptionRequested({
+            employee: req.user,
+            requestType: effectivePunchType,
+            record,
+            adminEmails,
+          })
+        )
+        .catch((e) => console.warn('[Email Notice]:', e.message));
+
       const newRemaining = remainingExceptions - 1;
       return res.status(200).json({
         success: true,
@@ -221,6 +239,10 @@ exports.clockIn = async (req, res) => {
     }
 
     await record.save();
+
+    notifyAttendancePunch({ employee: req.user, type: 'Clock In', record }).catch((e) =>
+      console.warn('[Email Notice]:', e.message)
+    );
 
     res.status(200).json({
       success: true,
@@ -309,6 +331,17 @@ exports.clockOut = async (req, res) => {
 
       await record.save();
 
+      getAdminEmails(User)
+        .then((adminEmails) =>
+          notifyExceptionRequested({
+            employee: req.user,
+            requestType: effectivePunchType,
+            record,
+            adminEmails,
+          })
+        )
+        .catch((e) => console.warn('[Email Notice]:', e.message));
+
       const newRemaining = remainingExceptions - 1;
       return res.status(200).json({
         success: true,
@@ -342,6 +375,10 @@ exports.clockOut = async (req, res) => {
     }
 
     await record.save();
+
+    notifyAttendancePunch({ employee: req.user, type: 'Clock Out', record }).catch((e) =>
+      console.warn('[Email Notice]:', e.message)
+    );
 
     res.status(200).json({
       success: true,
@@ -675,10 +712,16 @@ exports.manualCheckIn = async (req, res) => {
 
     await record.save();
     try {
-      await record.populate('user', 'name employeeId department designation profileImage email');
+      await record.populate('user', 'name employeeId department designation profileImage email personalEmail');
     } catch (popErr) {
       console.warn('Populate notice:', popErr.message);
     }
+
+    notifyManualAttendance({
+      employee,
+      record,
+      adminName: req.user?.name || 'Admin',
+    }).catch((e) => console.warn('[Email Notice]:', e.message));
 
     return res.status(200).json({
       success: true,
@@ -722,7 +765,7 @@ exports.reviewRegularizeRequest = async (req, res) => {
       return res.status(400).json({ success: false, message: "Status must be 'approved' or 'rejected'" });
     }
 
-    const record = await Attendance.findById(req.params.id).populate('user', 'name employeeId email');
+    const record = await Attendance.findById(req.params.id).populate('user', 'name employeeId email personalEmail');
     if (!record) {
       return res.status(404).json({ success: false, message: 'Attendance record not found' });
     }
@@ -777,6 +820,16 @@ exports.reviewRegularizeRequest = async (req, res) => {
     }
 
     await record.save();
+
+    if (record.user) {
+      notifyExceptionReviewed({
+        employee: record.user,
+        requestType: reqData.requestType,
+        status,
+        adminRemarks: record.adminRemark,
+        date: record.date,
+      }).catch((e) => console.warn('[Email Notice]:', e.message));
+    }
 
     res.json({
       success: true,
