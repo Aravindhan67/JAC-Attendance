@@ -20,12 +20,34 @@ import {
   Camera,
   ArrowRight,
   ShieldCheck,
+  TrendingUp,
+  Calendar,
+  FileSpreadsheet,
+  History,
+  Trash2,
+  Plus,
+  Download,
 } from 'lucide-react';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'payroll' | 'holidays' | 'audit'
+
+  // Payroll state
+  const [payrollMonth, setPayrollMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [payrollData, setPayrollData] = useState([]);
+  const [loadingPayroll, setLoadingPayroll] = useState(false);
+
+  // Holidays state
+  const [holidays, setHolidays] = useState([]);
+  const [newHoliday, setNewHoliday] = useState({ date: '', name: '', type: 'Public Holiday' });
+  const [savingHoliday, setSavingHoliday] = useState(false);
+
+  // Audit logs state
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [loadingAudit, setLoadingAudit] = useState(false);
 
   const formatTimeSafe = (timestamp) => {
     if (!timestamp) return '—';
@@ -58,8 +80,293 @@ export default function AdminDashboard() {
     return () => clearInterval(interval);
   }, []);
 
+  const fetchPayroll = async (month = payrollMonth) => {
+    setLoadingPayroll(true);
+    try {
+      const res = await api.get(`/dashboard/payroll?month=${month}`);
+      if (res.data.success) setPayrollData(res.data.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingPayroll(false);
+    }
+  };
+
+  const fetchHolidays = async () => {
+    try {
+      const res = await api.get('/holidays');
+      if (res.data.success) setHolidays(res.data.data || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const fetchAuditLogs = async () => {
+    setLoadingAudit(true);
+    try {
+      const res = await api.get('/dashboard/audit-logs?limit=40');
+      if (res.data.success) setAuditLogs(res.data.data || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingAudit(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'payroll') fetchPayroll(payrollMonth);
+    if (activeTab === 'holidays') fetchHolidays();
+    if (activeTab === 'audit') fetchAuditLogs();
+  }, [activeTab, payrollMonth]);
+
+  const handleAddHoliday = async (e) => {
+    e.preventDefault();
+    if (!newHoliday.date || !newHoliday.name.trim()) return;
+    setSavingHoliday(true);
+    try {
+      const res = await api.post('/holidays', newHoliday);
+      if (res.data.success) {
+        setNewHoliday({ date: '', name: '', type: 'Public Holiday' });
+        fetchHolidays();
+        fetchDashboard();
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to add holiday');
+    } finally {
+      setSavingHoliday(false);
+    }
+  };
+
+  const handleDeleteHoliday = async (id) => {
+    try {
+      await api.delete(`/holidays/${id}`);
+      fetchHolidays();
+      fetchDashboard();
+    } catch (err) {
+      alert('Failed to delete holiday');
+    }
+  };
+
+  const exportPayrollCSV = () => {
+    if (!payrollData.length) return;
+    const headers = ['Employee ID', 'Name', 'Department', 'Present', 'Late', 'Half-Day', 'Paid Leave', 'Unpaid Leave', 'Holidays', 'Total Hours', 'Overtime Hours', 'Payable Days'];
+    const rows = payrollData.map((r) => [
+      r.employeeId,
+      `"${r.name}"`,
+      `"${r.department}"`,
+      r.presentDays,
+      r.lateDays,
+      r.halfDays,
+      r.paidLeaveDays,
+      r.unpaidLeaveDays,
+      r.holidaysCount,
+      r.totalHours,
+      r.overtimeHours,
+      r.payableDays,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `JAC_Payroll_${payrollMonth}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
+      {/* Top Admin Workspace Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-zinc-200 shadow-warm-sm w-full sm:w-fit">
+        {[
+          { id: 'overview', label: 'Live Overview', icon: TrendingUp },
+          { id: 'payroll', label: 'Monthly Payroll', icon: FileSpreadsheet },
+          { id: 'holidays', label: 'Holidays', icon: Calendar },
+          { id: 'audit', label: 'Audit Log', icon: History },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                active ? 'bg-zinc-950 text-white shadow-xs' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeTab === 'payroll' && (
+        <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black text-zinc-950">Monthly Payroll Readiness</h2>
+              <p className="text-xs text-zinc-500">Payable days, leaves, holidays, and overtime hours across all active staff</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="month"
+                value={payrollMonth}
+                onChange={(e) => setPayrollMonth(e.target.value)}
+                className="text-xs px-3 py-2 bg-zinc-100 border border-zinc-200 rounded-xl font-bold text-zinc-950"
+              />
+              <button
+                type="button"
+                onClick={exportPayrollCSV}
+                disabled={payrollData.length === 0}
+                className="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          {loadingPayroll ? (
+            <div className="py-12 text-center text-xs text-zinc-400">Calculating payroll summary...</div>
+          ) : payrollData.length === 0 ? (
+            <div className="py-12 text-center text-xs text-zinc-400">No active employees found.</div>
+          ) : (
+            <div className="overflow-x-auto border border-zinc-200 rounded-2xl">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-zinc-100 text-zinc-600 uppercase text-[10px] font-bold border-b border-zinc-200">
+                  <tr>
+                    <th className="py-3 px-4">Employee</th>
+                    <th className="py-3 px-3 text-center">Present</th>
+                    <th className="py-3 px-3 text-center">Late</th>
+                    <th className="py-3 px-3 text-center">Half-Day</th>
+                    <th className="py-3 px-3 text-center">Paid Leave</th>
+                    <th className="py-3 px-3 text-center">Unpaid</th>
+                    <th className="py-3 px-3 text-center">Holidays</th>
+                    <th className="py-3 px-3 text-center">Hours / OT</th>
+                    <th className="py-3 px-4 text-right font-black text-zinc-950">Payable Days</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {payrollData.map((row) => (
+                    <tr key={row.userId} className="hover:bg-zinc-50">
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-zinc-950">{row.name}</div>
+                        <div className="text-[10px] text-zinc-500 font-mono">{row.employeeId} • {row.department}</div>
+                      </td>
+                      <td className="py-3 px-3 text-center font-bold text-emerald-700">{row.presentDays}</td>
+                      <td className="py-3 px-3 text-center font-bold text-amber-700">{row.lateDays}</td>
+                      <td className="py-3 px-3 text-center font-bold text-zinc-700">{row.halfDays}</td>
+                      <td className="py-3 px-3 text-center font-semibold text-zinc-800">{row.paidLeaveDays}</td>
+                      <td className="py-3 px-3 text-center font-semibold text-rose-600">{row.unpaidLeaveDays}</td>
+                      <td className="py-3 px-3 text-center font-semibold text-zinc-600">{row.holidaysCount}</td>
+                      <td className="py-3 px-3 text-center font-mono">
+                        {row.totalHours}h {row.overtimeHours > 0 ? <span className="text-emerald-700 font-bold">(+{row.overtimeHours}h)</span> : ''}
+                      </td>
+                      <td className="py-3 px-4 text-right font-black text-zinc-950">{row.payableDays}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'holidays' && (
+        <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 className="text-lg font-black text-zinc-950">Company Holiday Calendar</h2>
+            <p className="text-xs text-zinc-500">Registered holidays are automatically excluded from Absent counts and included in Payroll</p>
+          </div>
+
+          <form onSubmit={handleAddHoliday} className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+            <input
+              type="date"
+              required
+              value={newHoliday.date}
+              onChange={(e) => setNewHoliday({ ...newHoliday, date: e.target.value })}
+              className="text-xs px-3 py-2 bg-white border border-zinc-200 rounded-xl font-semibold text-zinc-950"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Holiday name (e.g. Pongal, Diwali)"
+              value={newHoliday.name}
+              onChange={(e) => setNewHoliday({ ...newHoliday, name: e.target.value })}
+              className="text-xs px-3 py-2 bg-white border border-zinc-200 rounded-xl font-semibold text-zinc-950 sm:col-span-2"
+            />
+            <button
+              type="submit"
+              disabled={savingHoliday}
+              className="bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              {savingHoliday ? 'Adding...' : 'Add Holiday'}
+            </button>
+          </form>
+
+          {holidays.length === 0 ? (
+            <div className="py-10 text-center text-xs text-zinc-400">No holidays added yet.</div>
+          ) : (
+            <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-2xl overflow-hidden">
+              {holidays.map((h) => (
+                <div key={h._id} className="p-3.5 flex items-center justify-between gap-3 bg-white hover:bg-zinc-50">
+                  <div>
+                    <div className="text-xs font-black text-zinc-950">{h.name}</div>
+                    <div className="text-[11px] font-mono text-zinc-500">{h.date} • {h.type}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteHoliday(h._id)}
+                    className="p-1.5 text-zinc-400 hover:text-rose-600 rounded-lg hover:bg-rose-50"
+                    title="Delete holiday"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'audit' && (
+        <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-black text-zinc-950">System Audit Log</h2>
+              <p className="text-xs text-zinc-500">Recent administrative actions across staff, attendance, leaves, and holidays</p>
+            </div>
+          </div>
+          {loadingAudit ? (
+            <div className="py-10 text-center text-xs text-zinc-400">Loading audit logs...</div>
+          ) : auditLogs.length === 0 ? (
+            <div className="py-10 text-center text-xs text-zinc-400">No audit events logged yet.</div>
+          ) : (
+            <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-2xl overflow-hidden">
+              {auditLogs.map((log) => (
+                <div key={log._id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-[10px] font-bold uppercase mr-2">
+                      {log.entityType}
+                    </span>
+                    <strong className="text-zinc-950">{log.action}</strong>
+                    {log.details && <span className="text-zinc-500 ml-2">— {log.details}</span>}
+                  </div>
+                  <div className="text-[11px] text-zinc-400 font-mono shrink-0">
+                    {log.actorName} • {new Date(log.createdAt).toLocaleString()}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'overview' && (
+        <>
       
       {/* Admin Welcome Banner - JAC MediaLand Dream Zone Obsidian Studio */}
       <motion.div
@@ -96,6 +403,44 @@ export default function AdminDashboard() {
           </div>
         </div>
       </motion.div>
+
+      {/* Holiday / Non-Working Day Banner */}
+      {(stats?.todayHoliday || stats?.isSunday) && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between gap-3 text-xs text-emerald-900">
+          <div className="flex items-center gap-2.5 font-bold">
+            <Calendar className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span>
+              {stats.todayHoliday
+                ? `Today is a Registered Holiday: ${stats.todayHoliday.name} (${stats.todayHoliday.type})`
+                : 'Today is Sunday (Weekend) — Absent count is automatically excluded.'}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Regularization Requests Alert */}
+      {stats && stats.pendingRegularizations > 0 && (
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-black shrink-0">
+              {stats.pendingRegularizations}
+            </div>
+            <div>
+              <h4 className="text-xs font-bold text-amber-950">
+                {stats.pendingRegularizations} Late / Forgot Punch {stats.pendingRegularizations === 1 ? 'Request' : 'Requests'} Pending
+              </h4>
+              <p className="text-[11px] text-amber-800">Review in Attendance &amp; Photos ➔ Pending Approvals tab.</p>
+            </div>
+          </div>
+          <NavLink
+            to="/admin/attendance"
+            className="text-xs font-bold text-white flex items-center justify-center gap-1 bg-zinc-950 hover:bg-zinc-800 px-4 py-2 rounded-xl transition-all shrink-0"
+          >
+            Open Approvals
+            <ArrowRight className="w-3.5 h-3.5" />
+          </NavLink>
+        </div>
+      )}
 
       {/* Pending Leaves Alert */}
       {stats && stats.pendingLeaves > 0 && (
@@ -202,6 +547,38 @@ export default function AdminDashboard() {
           </SpotlightCard>
         </MotionItem>
       </MotionList>
+
+      {/* 7-Day Attendance Trend Chart */}
+      {stats?.weeklyTrend && stats.weeklyTrend.length > 0 && (
+        <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-sm sm:text-base font-bold text-zinc-950 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-zinc-950" />
+                7-Day Attendance Trend
+              </h3>
+              <p className="text-xs text-zinc-500">Daily check-in rate across the last 7 days</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-7 gap-2 sm:gap-4 items-end h-36 pt-4">
+            {stats.weeklyTrend.map((day) => (
+              <div key={day.date} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                <span className="text-[10px] font-bold text-zinc-700">{day.rate}%</span>
+                <div className="w-full max-w-[36px] bg-zinc-100 rounded-xl h-20 flex items-end overflow-hidden border border-zinc-200">
+                  <motion.div
+                    initial={{ height: 0 }}
+                    animate={{ height: `${Math.max(4, day.rate)}%` }}
+                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full bg-zinc-950 rounded-t-lg"
+                    title={`${day.date}: ${day.present} present, ${day.late} late`}
+                  />
+                </div>
+                <span className="text-[10px] font-bold text-zinc-500">{day.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Live Feed: Today's Verified Check-ins with Photos */}
       <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6">
@@ -332,6 +709,8 @@ export default function AdminDashboard() {
           }}
           onClose={() => setSelectedPhoto(null)}
         />
+      )}
+        </>
       )}
 
     </div>

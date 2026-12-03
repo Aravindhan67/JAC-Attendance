@@ -49,7 +49,9 @@ export default function AdminTasks() {
     category: 'Video Editing',
     dueDate: '',
     attachments: [],
+    subtasks: [],
   });
+  const [newSubtaskInput, setNewSubtaskInput] = useState('');
 
   const fetchEmployees = async () => {
     try {
@@ -103,7 +105,9 @@ export default function AdminTasks() {
       category: 'General',
       dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
       attachments: [],
+      subtasks: [],
     });
+    setNewSubtaskInput('');
     setFormError('');
     setIsModalOpen(true);
   };
@@ -119,9 +123,27 @@ export default function AdminTasks() {
       category: task.category || 'Video Editing',
       dueDate: new Date(task.dueDate).toISOString().split('T')[0],
       attachments: task.attachments || [],
+      subtasks: task.subtasks || [],
     });
+    setNewSubtaskInput('');
     setFormError('');
     setIsModalOpen(true);
+  };
+
+  const handleAddSubtask = () => {
+    if (!newSubtaskInput.trim()) return;
+    setFormData((prev) => ({
+      ...prev,
+      subtasks: [...(prev.subtasks || []), { title: newSubtaskInput.trim(), completed: false }],
+    }));
+    setNewSubtaskInput('');
+  };
+
+  const handleRemoveSubtask = (idx) => {
+    setFormData((prev) => ({
+      ...prev,
+      subtasks: (prev.subtasks || []).filter((_, i) => i !== idx),
+    }));
   };
 
   const detectAttachmentCategory = (file) => {
@@ -555,6 +577,24 @@ export default function AdminTasks() {
                             ))}
                           </div>
                         )}
+                        {task.deliverables && task.deliverables.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <span className="text-[9px] font-extrabold uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                              Submitted ({task.deliverables.length}):
+                            </span>
+                            {task.deliverables.map((del, idx) => (
+                              <a
+                                key={idx}
+                                href={getPhotoUrl(del.url)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-[10px] font-semibold border border-emerald-200 max-w-[150px]"
+                              >
+                                <span className="truncate">{del.name}</span>
+                              </a>
+                            ))}
+                          </div>
+                        )}
                       </td>
                       <td className="py-4 px-4">
                         <div className="font-bold text-slate-800">{task.assignedTo?.name}</div>
@@ -836,6 +876,51 @@ export default function AdminTasks() {
                           onClick={() => handleRemoveAttachment(idx)}
                           className="p-1 text-[#71717A] hover:text-[#8A2418] rounded-lg hover:bg-[#FFFFFF] transition-colors shrink-0"
                           title="Remove attachment"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Sub-tasks Checklist */}
+              <div>
+                <label className="block text-xs font-semibold text-[#52525B] mb-1.5">
+                  Sub-tasks / Checklist (Optional)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={newSubtaskInput}
+                    onChange={(e) => setNewSubtaskInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddSubtask();
+                      }
+                    }}
+                    placeholder="e.g. Color grading, Export 1080p..."
+                    className="flex-1 text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddSubtask}
+                    className="px-3 py-2 rounded-xl bg-[#09090B] text-white text-xs font-bold hover:bg-zinc-800 shrink-0"
+                  >
+                    + Add
+                  </button>
+                </div>
+                {formData.subtasks && formData.subtasks.length > 0 && (
+                  <div className="mt-2 space-y-1.5">
+                    {formData.subtasks.map((st, idx) => (
+                      <div key={idx} className="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-xs">
+                        <span className="text-[#09090B] font-medium truncate">{st.title}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSubtask(idx)}
+                          className="text-[#71717A] hover:text-rose-600 p-0.5"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>

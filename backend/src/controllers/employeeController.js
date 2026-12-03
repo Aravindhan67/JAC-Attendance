@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const { notifyEmployeeCreated, notifyEmployeeUpdated } = require('../utils/emailService');
+const { logAudit } = require('../utils/auditLogger');
 
 // @desc Admin: Get all employees
 // @route GET /api/employees
@@ -86,6 +87,13 @@ exports.createEmployee = async (req, res) => {
     notifyEmployeeCreated({ employee: newEmployee, plainPassword: password }).catch((e) =>
       console.warn('[Email Notice]:', e.message)
     );
+    logAudit({
+      actor: req.user,
+      action: 'Created Employee',
+      entityType: 'Employee',
+      entityId: newEmployee._id,
+      details: `${newEmployee.name} (${newEmployee.employeeId})`,
+    });
 
     res.status(201).json({
       success: true,
@@ -130,6 +138,13 @@ exports.updateEmployee = async (req, res) => {
     await employee.save();
 
     notifyEmployeeUpdated({ employee }).catch((e) => console.warn('[Email Notice]:', e.message));
+    logAudit({
+      actor: req.user,
+      action: 'Updated Employee',
+      entityType: 'Employee',
+      entityId: employee._id,
+      details: `${employee.name} (${employee.employeeId})`,
+    });
 
     res.json({
       success: true,

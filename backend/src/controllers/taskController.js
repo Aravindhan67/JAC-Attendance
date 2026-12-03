@@ -50,7 +50,7 @@ const processTaskAttachments = async (attachments = []) => {
 // @route POST /api/tasks
 exports.createTask = async (req, res) => {
   try {
-    const { title, description, assignedTo, priority, category, dueDate, department, attachments } = req.body;
+    const { title, description, assignedTo, priority, category, dueDate, department, attachments, subtasks } = req.body;
 
     if (!title || !title.trim()) {
       return res.status(400).json({ success: false, message: 'Task Title is required' });
@@ -83,6 +83,14 @@ exports.createTask = async (req, res) => {
 
     // Process any attached files (Image, PDF, Word)
     const processedAttachments = await processTaskAttachments(attachments);
+    const cleanSubtasks = Array.isArray(subtasks)
+      ? subtasks
+          .filter((s) => s && (typeof s === 'string' ? s.trim() : s.title?.trim()))
+          .map((s) => ({
+            title: typeof s === 'string' ? s.trim() : s.title.trim(),
+            completed: typeof s === 'object' ? Boolean(s.completed) : false,
+          }))
+      : [];
 
     const task = new Task({
       title: title.trim(),
@@ -95,6 +103,7 @@ exports.createTask = async (req, res) => {
       dueDate: parsedDueDate,
       status: 'pending',
       attachments: processedAttachments,
+      subtasks: cleanSubtasks,
     });
 
     await task.save();
@@ -283,7 +292,7 @@ exports.addProgressNote = async (req, res) => {
 // @route PUT /api/tasks/:id
 exports.updateTask = async (req, res) => {
   try {
-    const { title, description, assignedTo, priority, category, dueDate, department, attachments } = req.body;
+    const { title, description, assignedTo, priority, category, dueDate, department, attachments, subtasks } = req.body;
 
     const task = await Task.findById(req.params.id);
     if (!task) {
@@ -299,6 +308,14 @@ exports.updateTask = async (req, res) => {
     if (department) task.department = department;
     if (attachments !== undefined) {
       task.attachments = await processTaskAttachments(attachments);
+    }
+    if (Array.isArray(subtasks)) {
+      task.subtasks = subtasks
+        .filter((s) => s && (typeof s === 'string' ? s.trim() : s.title?.trim()))
+        .map((s) => ({
+          title: typeof s === 'string' ? s.trim() : s.title.trim(),
+          completed: typeof s === 'object' ? Boolean(s.completed) : false,
+        }));
     }
 
     await task.save();
@@ -322,6 +339,62 @@ exports.deleteTask = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Task not found' });
     }
     res.json({ success: true, message: 'Task deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Toggle subtask completion
+// @route PUT /api/tasks/:id/subtask/:subtaskId
+exports.toggleSubtask = async (req, res) => {
+  try {
+    const task = await Task.findById(req.params.id);
+    if (!task) {
+      return res.status(404).json({ success: false, message: 'Task not found' });
+    }
+    const sub = task.subtasks.id(req.params.subtaskId);
+    if (!sub) {
+      return res.status(404).json({ success: false, message: 'Sub-task not found' });
+    }
+    sub.completed = !sub.completed;
+    await task.save();
+    res.json({ success: true, data: task.subtasks });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Upload proof-of-work deliverable attachment on a task
+// @route POST /api/tasks/:id/deliverable
+exports.addDeliverable = async (req, res) => {
+  try {
+    const { name, dataUrl, mimeType, size } = req.body;
+    if (!dataUrl || !name) {
+      return res.status(400).json({ success: false, message: 'File name and data are required' });
+    }
+
+    const task = await Task.findById(req.params.id);
+    if (!task) {
+      return res.status(404).json({ success: false, message: 'Task not found' });
+    }
+
+    const uploaded = await saveAttachmentFile(dataUrl, name, mimeType || '', 'deliverable');
+    if (!uploaded?.url) {
+      return res.status(400).json({ success: false, message: 'Failed to process deliverable file' });
+    }
+
+    task.deliverables.push({
+      name,
+      url: uploaded.url,
+      fileType: uploaded.fileType || 'file',
+      mimeType: mimeType || '',
+      size: size || 0,
+      uploadedBy: req.user?.name || 'Employee',
+      uploadedAt: new Date(),
+    });
+
+    await task.save();
+    res.status(201).json({ success: true, message: 'Deliverable uploaded successfully', data: task.deliverables });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

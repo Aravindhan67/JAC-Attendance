@@ -97,6 +97,13 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    resetOtp: {
+      type: String,
+      default: '',
+    },
+    resetOtpExpires: {
+      type: Date,
+    },
   },
   {
     timestamps: true,

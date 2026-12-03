@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Attendance = require('../models/Attendance');
 const User = require('../models/User');
 const { saveBase64Image } = require('../utils/photoStorage');
+const { logAudit } = require('../utils/auditLogger');
 const {
   getAdminEmails,
   notifyAttendancePunch,
@@ -87,7 +88,7 @@ const getMonthlyExceptionsUsed = async (userId, targetDate = new Date()) => {
 exports.clockIn = async (req, res) => {
   try {
     const userId = req.user._id;
-    const { photo, note, location, punchType } = req.body;
+    const { photo, note, location, punchType, coordinates } = req.body;
 
     const { totalMinutes } = getLocalTimeParts();
     const isPastCutoff = totalMinutes > CLOCK_IN_CUTOFF_MINUTES;
@@ -219,6 +220,7 @@ exports.clockIn = async (req, res) => {
       photo: photoPath,
       note: note || '',
       location: location || 'Office',
+      ...(coordinates?.lat && coordinates?.lng ? { coordinates } : {}),
       punchType: 'Regular',
     };
 
@@ -265,7 +267,7 @@ exports.clockIn = async (req, res) => {
 exports.clockOut = async (req, res) => {
   try {
     const userId = req.user._id;
-    const { photo, note, location, punchType } = req.body;
+    const { photo, note, location, punchType, coordinates } = req.body;
 
     const { totalMinutes } = getLocalTimeParts();
     const isPastCutoff = totalMinutes > CLOCK_OUT_CUTOFF_MINUTES;
@@ -722,6 +724,14 @@ exports.manualCheckIn = async (req, res) => {
       record,
       adminName: req.user?.name || 'Admin',
     }).catch((e) => console.warn('[Email Notice]:', e.message));
+
+    logAudit({
+      actor: req.user,
+      action: 'Manual Check-In Recorded',
+      entityType: 'Attendance',
+      entityId: record._id,
+      details: `${employee.name} (${employee.employeeId}) on ${targetDate} — ${calculatedStatus}`,
+    });
 
     return res.status(200).json({
       success: true,

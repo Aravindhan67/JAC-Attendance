@@ -274,3 +274,96 @@ exports.changePassword = async (req, res) => {
   }
 };
 
+// @desc Request 6-digit OTP for forgot password via Resend email
+// @route POST /api/auth/forgot-password
+exports.forgotPassword = async (req, res) => {
+  try {
+    const { identifier } = req.body;
+    if (!identifier || !identifier.trim()) {
+      return res.status(400).json({ success: false, message: 'Please enter your Employee ID, Work Email, or Personal Gmail' });
+    }
+
+    const clean = identifier.trim();
+    const user = await User.findOne({
+      $or: [
+        { email: clean.toLowerCase() },
+        { personalEmail: clean.toLowerCase() },
+        { employeeId: clean.toUpperCase() },
+      ],
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'No account found matching that ID or email' });
+    }
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    user.resetOtp = otp;
+    user.resetOtpExpires = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+
+    const { notifyPasswordResetOtp, getUserEmails } = require('../utils/emailService');
+    const recipients = getUserEmails(user);
+    await notifyPasswordResetOtp({ user, otp });
+
+    const masked = recipients[0]
+      ? recipients[0].replace(/(.{2})(.*)(@.*)/, (_, a, b, c) => `${a}${'*'.repeat(Math.min(5, b.length))}${c}`)
+      : 'your registered email';
+
+    res.json({
+      success: true,
+      message: `A 6-digit verification code has been sent to ${masked}`,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Reset password using 6-digit OTP
+// @route POST /api/auth/reset-password
+exports.resetPassword = async (req, res) => {
+  try {
+    const { identifier, otp, newPassword } = req.body;
+    if (!identifier || !otp || !newPassword) {
+      return res.status(400).json({ success: false, message: 'Identifier, OTP code, and new password are required' });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters' });
+    }
+
+    const clean = identifier.trim();
+    const user = await User.findOne({
+      $or: [
+        { email: clean.toLowerCase() },
+        { personalEmail: clean.toLowerCase() },
+        { employeeId: clean.toUpperCase() },
+      ],
+    });
+
+    if (!user || !user.resetOtp || user.resetOtp !== String(otp).trim()) {
+      return res.status(400).json({ success: false, message: 'Invalid verification code' });
+    }
+
+    if (!user.resetOtpExpires || user.resetOtpExpires < new Date()) {
+      return res.status(400).json({ success: false, message: 'Verification code has expired. Please request a new one.' });
+    }
+
+    user.password = newPassword;
+    user.resetOtp = '';
+    user.resetOtpExpires = undefined;
+    await user.save();
+
+    const { logAudit } = require('../utils/auditLogger');
+    logAudit({
+      actor: user,
+      action: 'Password Reset via OTP',
+      entityType: 'Auth',
+      entityId: user.employeeId,
+      details: `${user.name} (${user.employeeId}) reset password via email OTP`,
+    });
+
+    res.json({ success: true, message: 'Password reset successfully. You can now sign in.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+

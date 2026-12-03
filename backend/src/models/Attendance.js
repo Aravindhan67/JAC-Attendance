@@ -17,6 +17,11 @@ const attendanceSchema = new mongoose.Schema(
       photo: { type: String }, // path or base64 data url
       note: { type: String, default: '' },
       location: { type: String, default: 'Office' },
+      coordinates: {
+        lat: { type: Number },
+        lng: { type: Number },
+        accuracy: { type: Number },
+      },
       punchType: {
         type: String,
         enum: ['Regular', 'Late Check-In', 'Forgot Check-In'],
@@ -28,6 +33,11 @@ const attendanceSchema = new mongoose.Schema(
       photo: { type: String },
       note: { type: String, default: '' },
       location: { type: String, default: 'Office' },
+      coordinates: {
+        lat: { type: Number },
+        lng: { type: Number },
+        accuracy: { type: Number },
+      },
       punchType: {
         type: String,
         enum: ['Regular', 'Forgot Check-Out'],

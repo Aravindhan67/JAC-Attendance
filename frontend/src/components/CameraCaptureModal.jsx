@@ -21,6 +21,7 @@ export default function CameraCaptureModal({
   const [punchType, setPunchType] = useState('Late Check-In');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [coordinates, setCoordinates] = useState(null);
 
   const isCheckOutFlow = Boolean(actionType?.includes('Out'));
   const isCheckInException = !isCheckOutFlow && Boolean(isException || actionType?.includes('Late') || actionType?.includes('Forgot'));
@@ -43,6 +44,20 @@ export default function CameraCaptureModal({
         setPunchType('Late Check-In');
       }
       startCamera();
+      // Silently capture optional GPS coordinates for Office / On-site verification
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setCoordinates({
+              lat: Number(pos.coords.latitude.toFixed(6)),
+              lng: Number(pos.coords.longitude.toFixed(6)),
+              accuracy: Math.round(pos.coords.accuracy || 0),
+            });
+          },
+          () => setCoordinates(null),
+          { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+        );
+      }
     } else {
       stopCamera();
     }
@@ -144,6 +159,7 @@ export default function CameraCaptureModal({
       await onConfirm({
         photo: capturedPhoto,
         location: workMode,
+        coordinates,
         note,
         punchType: resolvedPunchType,
       });

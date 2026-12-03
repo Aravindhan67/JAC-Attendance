@@ -1,6 +1,7 @@
 const Leave = require('../models/Leave');
 const User = require('../models/User');
 const { getAdminEmails, notifyLeaveApplied, notifyLeaveReviewed } = require('../utils/emailService');
+const { logAudit } = require('../utils/auditLogger');
 
 // Monthly Leave Limits (Refreshes on the 1st of every calendar month)
 const MONTHLY_LEAVE_LIMITS = {
@@ -235,6 +236,13 @@ exports.reviewLeave = async (req, res) => {
       notifyLeaveReviewed({ employee: leave.user, leave, status, adminRemarks }).catch((e) =>
         console.warn('[Email Notice]:', e.message)
       );
+      logAudit({
+        actor: req.user,
+        action: `Leave ${status}`,
+        entityType: 'Leave',
+        entityId: leave._id,
+        details: `${leave.user.name} (${leave.leaveType})`,
+      });
     }
 
     res.json({

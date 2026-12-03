@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, AlertCircle, ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import api from '../api/client';
+import { Lock, Mail, AlertCircle, ArrowRight, Eye, EyeOff, ShieldCheck, KeyRound, CheckCircle2, ArrowLeft } from 'lucide-react';
 import LogoLoading from '../components/LogoLoading';
 
 export default function Login() {
@@ -16,6 +17,14 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [welcomeName, setWelcomeName] = useState('');
+
+  // Forgot Password OTP Flow
+  const [forgotMode, setForgotMode] = useState(false); // false | 'request' | 'verify'
+  const [resetIdentifier, setResetIdentifier] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetMessage, setResetMessage] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,6 +46,47 @@ export default function Login() {
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Login failed. Please verify your credentials.');
       setLoading(false);
+    }
+  };
+
+  const handleRequestOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setResetMessage('');
+    setResetLoading(true);
+    try {
+      const res = await api.post('/auth/forgot-password', { identifier: resetIdentifier });
+      if (res.data.success) {
+        setResetMessage(res.data.message);
+        setForgotMode('verify');
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to send verification code.');
+    } finally {
+      setResetLoading(false);
+    }
+  };
+
+  const handleVerifyReset = async (e) => {
+    e.preventDefault();
+    setError('');
+    setResetLoading(true);
+    try {
+      const res = await api.post('/auth/reset-password', {
+        identifier: resetIdentifier,
+        otp: resetOtp,
+        newPassword: resetNewPassword,
+      });
+      if (res.data.success) {
+        setForgotMode(false);
+        setResetOtp('');
+        setResetNewPassword('');
+        setResetMessage(res.data.message);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Invalid or expired code.');
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -99,6 +149,14 @@ export default function Login() {
           </p>
         </div>
 
+        {/* Success / Info Alert */}
+        {resetMessage && !error && (
+          <div className="mb-5 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2.5 text-xs text-emerald-800 font-semibold">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+            <span>{resetMessage}</span>
+          </div>
+        )}
+
         {/* Error Alert */}
         {error && (
           <motion.div
@@ -111,7 +169,89 @@ export default function Login() {
           </motion.div>
         )}
 
-        {/* Login Form */}
+        {forgotMode ? (
+          forgotMode === 'request' ? (
+            <form onSubmit={handleRequestOtp} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-zinc-900 mb-1.5">
+                  Employee ID, Work Email, or Personal Gmail
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    required
+                    value={resetIdentifier}
+                    onChange={(e) => setResetIdentifier(e.target.value)}
+                    placeholder="e.g. JAC-007 or name@gmail.com"
+                    className="w-full text-xs pl-10 pr-4 py-2.5 bg-zinc-100 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-zinc-950/15 focus:border-zinc-950 font-medium text-zinc-950"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={resetLoading}
+                className="w-full bg-[#09090B] hover:bg-zinc-800 disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-md flex items-center justify-center gap-2 text-xs uppercase tracking-wider"
+              >
+                <KeyRound className="w-4 h-4" />
+                <span>{resetLoading ? 'Sending OTP...' : 'Send 6-Digit Reset Code'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { setForgotMode(false); setError(''); }}
+                className="w-full text-xs font-bold text-zinc-500 hover:text-zinc-950 flex items-center justify-center gap-1 py-1"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyReset} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-zinc-900 mb-1.5">
+                  6-Digit Verification Code (Sent to Email)
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={resetOtp}
+                  onChange={(e) => setResetOtp(e.target.value)}
+                  placeholder="123456"
+                  className="w-full text-sm tracking-[0.35em] text-center font-mono font-black py-2.5 bg-zinc-100 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:border-zinc-950 text-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-900 mb-1.5">
+                  New Password (min 6 characters)
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={resetNewPassword}
+                  onChange={(e) => setResetNewPassword(e.target.value)}
+                  placeholder="Enter new password"
+                  className="w-full text-xs px-4 py-2.5 bg-zinc-100 border border-zinc-200 rounded-xl focus:bg-white focus:outline-none focus:border-zinc-950 font-medium text-zinc-950"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={resetLoading}
+                className="w-full bg-[#09090B] hover:bg-zinc-800 disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-md text-xs uppercase tracking-wider"
+              >
+                {resetLoading ? 'Resetting...' : 'Verify Code & Update Password'}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setForgotMode(false); setError(''); }}
+                className="w-full text-xs font-bold text-zinc-500 hover:text-zinc-950 flex items-center justify-center gap-1 py-1"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+              </button>
+            </form>
+          )
+        ) : (
+        /* Login Form */
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-zinc-900 mb-1.5">
@@ -131,9 +271,23 @@ export default function Login() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-zinc-900 mb-1.5">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-bold text-zinc-900">
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setForgotMode('request');
+                  setResetIdentifier(identifier);
+                  setError('');
+                  setResetMessage('');
+                }}
+                className="text-[11px] font-bold text-zinc-600 hover:text-zinc-950 underline underline-offset-2"
+              >
+                Forgot Password?
+              </button>
+            </div>
             <div className="relative">
               <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
               <input
@@ -172,6 +326,7 @@ export default function Login() {
             )}
           </motion.button>
         </form>
+        )}
 
         {/* Bottom Studio Note */}
         <div className="mt-6 pt-5 border-t border-zinc-200 flex items-center justify-center gap-2 text-[11px] text-zinc-500 font-medium">

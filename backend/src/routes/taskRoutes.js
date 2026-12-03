@@ -8,6 +8,8 @@ const {
   addProgressNote,
   updateTask,
   deleteTask,
+  toggleSubtask,
+  addDeliverable,
 } = require('../controllers/taskController');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -19,6 +21,8 @@ router.get('/all', getAllTasks);
 router.post('/', createTask);
 router.put('/:id/status', updateTaskStatus);
 router.post('/:id/note', addProgressNote);
+router.put('/:id/subtask/:subtaskId', toggleSubtask);
+router.post('/:id/deliverable', addDeliverable);
 router.put('/:id', updateTask);
 router.delete('/:id', deleteTask);
 

@@ -69,6 +69,23 @@ const taskSchema = new mongoose.Schema(
         uploadedAt: { type: Date, default: Date.now },
       },
     ],
+    subtasks: [
+      {
+        title: { type: String, required: true, trim: true },
+        completed: { type: Boolean, default: false },
+      },
+    ],
+    deliverables: [
+      {
+        name: { type: String, required: true },
+        url: { type: String, required: true },
+        fileType: { type: String, default: 'file' },
+        mimeType: { type: String, default: '' },
+        size: { type: Number, default: 0 },
+        uploadedBy: { type: String, default: '' },
+        uploadedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

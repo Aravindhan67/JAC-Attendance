@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const path = require('path');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
@@ -11,6 +12,13 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// Security headers (allow cross-origin images/uploads)
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 
 // Connect to Database
 connectDB().then(async (isConnected) => {
@@ -118,6 +126,7 @@ app.use('/api/leaves', require('./routes/leaveRoutes'));
 app.use('/api/tasks', require('./routes/taskRoutes'));
 app.use('/api/employees', require('./routes/employeeRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
+app.use('/api/holidays', require('./routes/holidayRoutes'));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

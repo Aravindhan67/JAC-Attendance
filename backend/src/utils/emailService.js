@@ -575,6 +575,26 @@ const notifyTaskNoteAdded = async ({ task, noteText, authorName, recipients }) =
   });
 };
 
+const notifyPasswordResetOtp = async ({ user, otp }) => {
+  const recipients = getUserEmails(user);
+  return sendEmail({
+    to: recipients,
+    category: 'PASSWORD RECOVERY',
+    subject: `JAC MediaLand Portal — Password Reset Code (${otp})`,
+    title: 'Password Reset Verification Code',
+    bodyHtml: `
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(user.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Use the 6-digit verification code below to reset your portal password. This code expires in <strong>15 minutes</strong>.</p>
+      <div style="margin:18px 0;padding:18px;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:12px;text-align:center;">
+        <span style="font-family:monospace;font-size:28px;font-weight:900;letter-spacing:6px;color:#09090B;">${escapeHtml(otp)}</span>
+      </div>
+      <p style="margin:12px 0 0 0;font-size:12px;color:#52525B;">If you did not request a password reset, you can safely ignore this email.</p>
+    `,
+    ctaLabel: 'Open Login Page',
+    ctaUrl: `${PORTAL_URL}/login`,
+  });
+};
+
 module.exports = {
   isResendConfigured,
   getFromAddress,
@@ -592,4 +612,5 @@ module.exports = {
   notifyTaskAssigned,
   notifyTaskStatusUpdated,
   notifyTaskNoteAdded,
+  notifyPasswordResetOtp,
 };

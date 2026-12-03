@@ -22,11 +22,13 @@ import {
   Edit3,
   FileSpreadsheet,
   UserCheck,
+  MapPin,
 } from 'lucide-react';
 
 export default function AdminAttendance() {
   const [records, setRecords] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
+  const [activeTab, setActiveTab] = useState('sheet'); // 'sheet' | 'approvals'
   const [loading, setLoading] = useState(true);
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
@@ -289,6 +291,130 @@ export default function AdminAttendance() {
         </div>
       </div>
 
+      {/* View Switcher: Master Sheet vs Pending Approvals */}
+      <div className="flex items-center gap-2 bg-[#FFFFFF] p-1.5 rounded-2xl border border-[#E4E4E7] shadow-warm-sm w-full sm:w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab('sheet')}
+          className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            activeTab === 'sheet'
+              ? 'bg-[#09090B] text-white shadow-xs'
+              : 'text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F5]'
+          }`}
+        >
+          Attendance Sheet
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('approvals')}
+          className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+            activeTab === 'approvals'
+              ? 'bg-[#09090B] text-white shadow-xs'
+              : 'text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F5]'
+          }`}
+        >
+          <span>Pending Approvals</span>
+          {pendingRequests.length > 0 && (
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+              activeTab === 'approvals' ? 'bg-white text-[#09090B]' : 'bg-amber-500 text-white'
+            }`}>
+              {pendingRequests.length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {activeTab === 'approvals' ? (
+        <div className="bg-white border border-zinc-200 rounded-3xl p-5 sm:p-6 shadow-warm-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+            <h2 className="text-sm sm:text-base font-black text-zinc-950 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-zinc-950" />
+              Late &amp; Forgot Punch Requests ({pendingRequests.length})
+            </h2>
+            <button
+              type="button"
+              onClick={fetchPendingRequests}
+              className="text-xs font-bold text-zinc-700 hover:text-zinc-950 flex items-center gap-1"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loadingRequests ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+
+          {pendingRequests.length === 0 ? (
+            <div className="py-12 text-center text-xs text-zinc-500">
+              All Late &amp; Forgot punch requests have been reviewed (0 pending).
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {pendingRequests.map((req) => {
+                const reqData = req.pendingRequest;
+                return (
+                  <SpotlightCard
+                    key={req._id}
+                    className="bg-zinc-50/80 border border-zinc-200 rounded-2xl p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-black text-zinc-950 truncate">{req.user?.name}</div>
+                        <div className="text-[10px] text-zinc-500 font-mono truncate">
+                          {req.user?.employeeId} • {req.user?.department}
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                        {reqData?.requestType}
+                      </span>
+                    </div>
+                    <div className="bg-white rounded-xl p-3 border border-zinc-200 space-y-1 text-xs">
+                      <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                        <span>Date: <strong className="text-zinc-950">{req.date}</strong></span>
+                        <span className="font-mono font-bold text-zinc-950">{formatTimeSafe(reqData?.requestedAt)}</span>
+                      </div>
+                      <p className="text-[11px] text-zinc-700">{reqData?.note || 'No reason provided'}</p>
+                      {reqData?.photo && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedPhoto({
+                              url: reqData.photo,
+                              title: `${reqData.requestType} Selfie — ${req.user?.name}`,
+                              employee: req.user?.name,
+                              employeeId: req.user?.employeeId,
+                              time: reqData.requestedAt,
+                              date: req.date,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-950 font-bold text-[11px] border border-zinc-200 mt-1"
+                        >
+                          <Camera className="w-3.5 h-3.5" />
+                          Inspect Selfie
+                        </button>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenActionModal(req, 'reject')}
+                        className="px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-[11px] font-bold flex items-center gap-1"
+                      >
+                        <X className="w-3.5 h-3.5" /> Reject
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenActionModal(req, 'approve')}
+                        className="flex-1 justify-center px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-[11px] flex items-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Approve
+                      </button>
+                    </div>
+                  </SpotlightCard>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
       {/* Filter Bar */}
       <div className="bg-[#FFFFFF] p-3.5 sm:p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         
@@ -559,6 +685,18 @@ export default function AdminAttendance() {
                               {r.clockIn.location}
                             </span>
                           )}
+                          {r.clockIn?.coordinates?.lat && (
+                            <a
+                              href={`https://maps.google.com/?q=${r.clockIn.coordinates.lat},${r.clockIn.coordinates.lng}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-0.5 text-[9px] font-bold text-zinc-600 hover:text-zinc-950 underline"
+                              title={`GPS: ${r.clockIn.coordinates.lat}, ${r.clockIn.coordinates.lng}`}
+                            >
+                              <MapPin className="w-2.5 h-2.5" />
+                              GPS
+                            </a>
+                          )}
                           {r.approvalStatus === 'approved' && (
                             <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
                               <ShieldCheck className="w-2.5 h-2.5" /> Approved
@@ -620,6 +758,8 @@ export default function AdminAttendance() {
           </table>
         </div>
       </div>
+        </>
+      )}
 
       {/* Review & Action Confirmation Modal */}
       {actionModal.isOpen && actionModal.record && (

@@ -135,7 +135,7 @@ export default function EmployeeDashboard() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const handleClockAction = async ({ photo, note, location, punchType }) => {
+  const handleClockAction = async ({ photo, note, location, punchType, coordinates }) => {
     const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
 
     const isClockInAction = modalType?.includes('Clock In') || modalType?.includes('Check-In');
@@ -158,6 +158,7 @@ export default function EmployeeDashboard() {
           photo,
           note,
           location: location || 'Office',
+          coordinates,
           punchType: isPastCheckInCutoff ? (punchType || 'Late Check-In') : (punchType || 'Regular'),
         });
         showToast(res.data.message || 'Clocked In Successfully!');
@@ -166,6 +167,7 @@ export default function EmployeeDashboard() {
           photo,
           note,
           location: location || 'Office',
+          coordinates,
           punchType: isPastCheckOutCutoff ? 'Forgot Check-Out' : (punchType || 'Regular'),
         });
         showToast(res.data.message || 'Clocked Out Successfully!');

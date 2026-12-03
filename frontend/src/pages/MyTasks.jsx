@@ -16,6 +16,7 @@ import {
   FileText,
   Image as ImageIcon,
   ExternalLink,
+  Upload,
 } from 'lucide-react';
 
 export default function MyTasks() {
@@ -77,6 +78,48 @@ export default function MyTasks() {
     } catch (err) {
       showToast('Failed to add note', 'error');
     }
+  };
+
+  const handleToggleSubtask = async (taskId, subtaskId) => {
+    try {
+      const res = await api.put(`/tasks/${taskId}/subtask/${subtaskId}`);
+      if (res.data.success) {
+        setTasks((prev) =>
+          prev.map((t) => (t._id === taskId ? { ...t, subtasks: res.data.data } : t))
+        );
+      }
+    } catch (err) {
+      showToast('Failed to update sub-task', 'error');
+    }
+  };
+
+  const handleDeliverableUpload = async (taskId, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('File exceeds 10 MB limit', 'error');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await api.post(`/tasks/${taskId}/deliverable`, {
+          name: file.name,
+          dataUrl: reader.result,
+          mimeType: file.type,
+          size: file.size,
+        });
+        if (res.data.success) {
+          showToast('Deliverable uploaded');
+          fetchTasks();
+        }
+      } catch (err) {
+        showToast(err.response?.data?.message || 'Failed to upload deliverable', 'error');
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const getPriorityBadge = (priority) => {
@@ -295,6 +338,83 @@ export default function MyTasks() {
                         </div>
                       </div>
                     )}
+
+                    {/* Sub-tasks Checklist */}
+                    {task.subtasks && task.subtasks.length > 0 && (
+                      <div className="pt-2 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-[#09090B]">
+                          <span>
+                            Checklist ({task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length})
+                          </span>
+                          <span className="text-[#71717A]">
+                            {Math.round(
+                              (task.subtasks.filter((s) => s.completed).length / task.subtasks.length) * 100
+                            )}%
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 bg-[#F4F4F5] rounded-full overflow-hidden border border-[#E4E4E7]">
+                          <div
+                            className="h-full bg-[#09090B] transition-all duration-300"
+                            style={{
+                              width: `${Math.round(
+                                (task.subtasks.filter((s) => s.completed).length / task.subtasks.length) * 100
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="space-y-1 pt-1">
+                          {task.subtasks.map((st) => (
+                            <label
+                              key={st._id}
+                              className="flex items-center gap-2 text-xs cursor-pointer select-none py-0.5"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={Boolean(st.completed)}
+                                onChange={() => handleToggleSubtask(task._id, st._id)}
+                                className="rounded border-[#E4E4E7] text-[#09090B] focus:ring-[#09090B]"
+                              />
+                              <span className={st.completed ? 'line-through text-[#71717A]' : 'text-[#09090B] font-medium'}>
+                                {st.title}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Proof-of-Work Deliverables */}
+                    <div className="pt-2 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] text-[11px] font-bold text-[#09090B] cursor-pointer transition-colors">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload Deliverable (Image/PDF/Word)</span>
+                          <input
+                            type="file"
+                            accept="image/*,.pdf,.doc,.docx"
+                            onChange={(e) => handleDeliverableUpload(task._id, e)}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                      {task.deliverables && task.deliverables.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {task.deliverables.map((del, idx) => (
+                            <a
+                              key={idx}
+                              href={getPhotoUrl(del.url)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-semibold text-emerald-900 max-w-xs"
+                            >
+                              <FileText className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{del.name}</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
                     <div className="flex flex-wrap items-center gap-4 text-xs text-[#52525B] pt-1">
                       <span className="flex items-center gap-1 text-[#09090B] font-medium font-mono text-[11px]">
