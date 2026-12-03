@@ -185,32 +185,32 @@ export default function AdminEmployees() {
       )}
 
       {/* Header & Action Buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-[#09090B] tracking-tight">Staff Management</h1>
           <p className="text-xs text-[#52525B] mt-0.5 font-medium">
-            Add team members, assign shift timings, and export individual attendance reports
+            Add team members, assign shift timings, and view individual attendance records
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2.5 w-full lg:w-auto shrink-0">
           {/* Manual Attendance Check-In */}
           <button
             type="button"
             onClick={() => setManualModal({ isOpen: true, employee: null })}
-            className="bg-[#FFFFFF] hover:bg-[#F4F4F5] text-[#09090B] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all active:scale-95 border border-[#E4E4E7]"
+            className="bg-[#FFFFFF] hover:bg-[#F4F4F5] text-[#09090B] text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all active:scale-95 border border-[#E4E4E7] whitespace-nowrap"
           >
-            <UserCheck className="w-4 h-4 text-[#09090B]" />
+            <UserCheck className="w-4 h-4 text-[#09090B] shrink-0" />
             Manual Check-In
           </button>
 
-          {/* Individual Excel Report Generator */}
+          {/* Individual Employee Attendance Viewer */}
           <button
             type="button"
             onClick={() => setReportModalData({ isOpen: true, employee: null })}
-            className="bg-[#09090B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all active:scale-95 border border-[#18181B]"
+            className="bg-[#09090B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all active:scale-95 border border-[#18181B] whitespace-nowrap"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#A1A1AA]" />
+            <FileSpreadsheet className="w-4 h-4 text-[#A1A1AA] shrink-0" />
             Individual Attendance
           </button>
 
@@ -218,18 +218,18 @@ export default function AdminEmployees() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-5 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all active:scale-95 border border-[#27272A]"
+            className="col-span-2 sm:col-span-1 bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all active:scale-95 border border-[#27272A] whitespace-nowrap"
           >
-            <UserPlus className="w-4 h-4 stroke-[2.5]" />
+            <UserPlus className="w-4 h-4 stroke-[2.5] shrink-0" />
             Add Employee
           </button>
         </div>
       </div>
 
       {/* Search & Department Filter Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="bg-[#FFFFFF] p-3 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex items-center gap-2 max-w-md flex-1">
-          <Search className="w-4 h-4 text-[#71717A] ml-1" />
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
+        <div className="bg-[#FFFFFF] p-2.5 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex items-center gap-2 flex-1">
+          <Search className="w-4 h-4 text-[#71717A] ml-1.5 shrink-0" />
           <input
             type="text"
             placeholder="Search employees by name, ID or email..."
@@ -241,14 +241,14 @@ export default function AdminEmployees() {
           <button
             type="button"
             onClick={() => fetchEmployees()}
-            className="bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#09090B] text-xs px-3 py-1.5 rounded-lg font-bold transition-colors"
+            className="bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#09090B] text-xs px-3.5 py-1.5 rounded-xl font-bold transition-colors shrink-0"
           >
             Search
           </button>
         </div>
 
-        <div className="flex items-center gap-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl px-3 py-2 text-xs shadow-warm-sm">
-          <Filter className="w-3.5 h-3.5 text-[#52525B]" />
+        <div className="flex items-center gap-2 bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl px-3.5 py-2.5 text-xs shadow-warm-sm sm:w-64 shrink-0">
+          <Filter className="w-3.5 h-3.5 text-[#52525B] shrink-0" />
           <select
             value={departmentFilter}
             onChange={(e) => {
@@ -256,7 +256,7 @@ export default function AdminEmployees() {
               setDepartmentFilter(selectedDept);
               fetchEmployees(selectedDept);
             }}
-            className="bg-transparent text-[#09090B] font-semibold focus:outline-none cursor-pointer"
+            className="w-full bg-transparent text-[#09090B] font-semibold focus:outline-none cursor-pointer"
           >
             <option value="All">All Departments</option>
             <option value="Business Development (BDA)">Business Development (BDA)</option>
@@ -412,7 +412,7 @@ export default function AdminEmployees() {
                     <td className="py-4 px-4 text-[#52525B]">
                       {emp.designation}
                     </td>
-                    <td className="py-4 px-4 text-[#52525B] font-mono text-[11px]">
+                    <td className="py-4 px-4 text-[#52525B] font-mono text-[11px] whitespace-nowrap">
                       {emp.shiftStartTime} – {emp.shiftEndTime}
                     </td>
                     <td className="py-4 px-4">

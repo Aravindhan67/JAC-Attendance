@@ -16,7 +16,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-zinc-200/90 shadow-[0_1px_12px_rgba(9,9,11,0.04)] transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         {/* Brand / Logo & Mobile Menu Trigger */}
         <div className="flex items-center gap-2.5 sm:gap-3">
           <motion.button

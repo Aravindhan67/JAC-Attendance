@@ -248,32 +248,32 @@ export default function AdminAttendance() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-800">Attendance Master Sheet</h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Audit daily employee punches, verification selfies, and export individual employee Excel reports
+          <h1 className="text-2xl font-black text-[#09090B] tracking-tight">Attendance Master Sheet</h1>
+          <p className="text-xs text-[#52525B] mt-0.5 font-medium">
+            Audit daily employee punches, verification selfies, and view individual attendance records
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-2.5 w-full lg:w-auto shrink-0">
           {/* Manual Employee Attendance Check-In Button */}
           <button
             type="button"
             onClick={() => setManualCheckInModal({ isOpen: true, employee: null, defaultDate: dateFilter })}
-            className="bg-[#09090B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all active:scale-95 border border-[#18181B]"
+            className="bg-[#FFFFFF] hover:bg-[#F4F4F5] text-[#09090B] text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all active:scale-95 border border-[#E4E4E7] whitespace-nowrap"
           >
-            <UserCheck className="w-4 h-4 text-[#A1A1AA]" />
+            <UserCheck className="w-4 h-4 text-[#09090B] shrink-0" />
             Manual Check-In
           </button>
 
-          {/* Individual Employee Excel Report Generator */}
+          {/* Individual Employee Attendance Viewer */}
           <button
             type="button"
             onClick={() => setReportModal({ isOpen: true, employee: null })}
-            className="bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all active:scale-95"
+            className="bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all active:scale-95 whitespace-nowrap"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#FFFFFF]" />
+            <FileSpreadsheet className="w-4 h-4 text-[#FFFFFF] shrink-0" />
             Individual Attendance
           </button>
 
@@ -281,9 +281,9 @@ export default function AdminAttendance() {
           <button
             type="button"
             onClick={exportToCSV}
-            className="bg-[#09090B] hover:bg-[#18181B] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all self-start sm:self-auto active:scale-95"
+            className="col-span-2 sm:col-span-1 bg-[#09090B] hover:bg-[#18181B] text-[#FFFFFF] text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-warm-sm flex items-center justify-center gap-2 transition-all active:scale-95 whitespace-nowrap"
           >
-            <Download className="w-4 h-4 text-[#E4E4E7]" />
+            <Download className="w-4 h-4 text-[#E4E4E7] shrink-0" />
             Export Daily CSV
           </button>
         </div>

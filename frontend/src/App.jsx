@@ -61,9 +61,9 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
   return (
     <div className="min-h-screen bg-[#F4F4F5] studio-grid-bg flex flex-col selection:bg-[#09090B] selection:text-white">
       <Navbar />
-      <div className="flex-1 flex max-w-7xl w-full mx-auto">
+      <div className="flex-1 flex w-full">
         <Sidebar />
-        <main className="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-full overflow-hidden pb-28 md:pb-8">
+        <main className="flex-1 min-w-0 p-3.5 sm:p-5 lg:p-6 w-full overflow-hidden pb-28 md:pb-8">
           <AnimatedPage>{children}</AnimatedPage>
         </main>
       </div>
