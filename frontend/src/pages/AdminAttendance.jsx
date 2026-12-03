@@ -741,75 +741,23 @@ export default function AdminAttendance() {
                         </div>
                       </td>
                       
-                      {/* ACTIONS COLUMN: Approve, Reject & Manual Edit Options */}
+                      {/* ACTIONS COLUMN: Compact Manual Edit Button */}
                       <td className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* Manual Edit / Override Button */}
-                          <button
-                            type="button"
-                            title={`Edit or Manual Check-In for ${r.user?.name || 'Staff'}`}
-                            onClick={() =>
-                              setManualCheckInModal({
-                                isOpen: true,
-                                employee: r.user,
-                                defaultDate: r.date || dateFilter,
-                              })
-                            }
-                            className="p-1.5 rounded-lg text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          {/* When record is Late or Pending: Show distinct Approve and Reject buttons */}
-                          {isLate || isPending ? (
-                            <>
-                              <button
-                                type="button"
-                                title="Approve this punch (regularize as present)"
-                                onClick={() => handleOpenActionModal(r, 'approve')}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#09090B] hover:bg-[#18181B] text-[#FFFFFF] font-bold text-[11px] shadow-warm-sm transition-all active:scale-95"
-                              >
-                                <Check className="w-3.5 h-3.5 stroke-[3]" />
-                                Approve
-                              </button>
-                              <button
-                                type="button"
-                                title="Reject punch (mark as absent)"
-                                onClick={() => handleOpenActionModal(r, 'reject')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E4E4E7] bg-[#FAF0ED] hover:bg-[#F6E2DC] text-[#18181B] font-bold text-[11px] transition-all active:scale-95"
-                              >
-                                <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                                Reject
-                              </button>
-                            </>
-                          ) : isAbsent ? (
-                            <>
-                              <button
-                                type="button"
-                                title="Re-approve this employee's attendance as Present"
-                                onClick={() => handleOpenActionModal(r, 'approve')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#09090B] font-bold text-[11px] transition-all"
-                              >
-                                <Check className="w-3.5 h-3.5" />
-                                Approve
-                              </button>
-                            </>
-                          ) : (
-                            /* Already Present or Regular */
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] text-[#09090B] font-bold bg-[#F4F4F5] px-2 py-0.5 rounded-md border border-[#E4E4E7]">
-                                Verified
-                              </span>
-                              <button
-                                type="button"
-                                title="Change status or mark absent"
-                                onClick={() => handleOpenActionModal(r, 'reject')}
-                                className="p-1 rounded-lg text-[#71717A] hover:text-[#18181B] hover:bg-[#FAF0ED] transition-colors"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          )}
-                        </div>
+                        <button
+                          type="button"
+                          title={`Edit or Manual Check-In for ${r.user?.name || 'Staff'}`}
+                          onClick={() =>
+                            setManualCheckInModal({
+                              isOpen: true,
+                              employee: r.user,
+                              defaultDate: r.date || dateFilter,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-zinc-700 hover:text-zinc-950 bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-[11px] font-bold transition-colors"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
                       </td>
 
                     </tr>

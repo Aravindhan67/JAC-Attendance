@@ -163,7 +163,7 @@ export function AnimatedPage({ children, className = '' }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
+      className={`w-full min-w-0 ${className}`}
     >
       {children}
     </motion.div>
