@@ -623,15 +623,15 @@ export default function AdminAttendance() {
           <table className="w-full text-left text-xs">
             <thead className="bg-[#F4F4F5] text-[#52525B] uppercase tracking-wider text-[10px] font-bold border-b border-[#E4E4E7]">
               <tr>
-                <th className="py-3.5 px-6">Employee</th>
-                <th className="py-3.5 px-4">Department</th>
-                <th className="py-3.5 px-4">Status</th>
-                <th className="py-3.5 px-4">Clock In</th>
-                <th className="py-3.5 px-4">Clock Out</th>
-                <th className="py-3.5 px-4">Hours</th>
-                <th className="py-3.5 px-4 text-center">Verification Selfie</th>
-                <th className="py-3.5 px-6">Notes</th>
-                <th className="py-3.5 px-6 text-right font-black text-slate-700">Actions</th>
+                <th className="py-3.5 pl-4 pr-3">Employee</th>
+                <th className="py-3.5 px-3">Department</th>
+                <th className="py-3.5 px-3">Status</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Clock In</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Clock Out</th>
+                <th className="py-3.5 px-3 whitespace-nowrap">Hours</th>
+                <th className="py-3.5 px-3 text-center whitespace-nowrap">Selfie</th>
+                <th className="py-3.5 px-3">Notes</th>
+                <th className="py-3.5 pl-3 pr-4 text-right font-black text-zinc-900 whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -655,12 +655,12 @@ export default function AdminAttendance() {
                   const isAbsent = r.status === 'absent' || r.approvalStatus === 'rejected';
 
                   return (
-                    <tr key={r._id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-4 px-6">
+                    <tr key={r._id} className="hover:bg-zinc-50/80 transition-colors">
+                      <td className="py-3.5 pl-4 pr-3">
                         <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <div className="font-bold text-slate-800">{r.user?.name || 'Unknown'}</div>
-                            <div className="text-[11px] text-slate-400 font-mono">
+                          <div className="min-w-0">
+                            <div className="font-bold text-zinc-950 truncate max-w-[130px]">{r.user?.name || 'Unknown'}</div>
+                            <div className="text-[11px] text-zinc-500 font-mono">
                               {r.user?.employeeId || '—'}
                             </div>
                           </div>
@@ -669,22 +669,22 @@ export default function AdminAttendance() {
                               type="button"
                               title={`Generate Individual Excel Report for ${r.user.name}`}
                               onClick={() => setReportModal({ isOpen: true, employee: r.user })}
-                              className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 transition-colors"
+                              className="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 transition-colors shrink-0"
                             >
                               <FileSpreadsheet className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-slate-600">
-                        <div>{r.user?.department || 'General'}</div>
-                        <div className="text-[10px] text-slate-400">{r.user?.designation}</div>
+                      <td className="py-3.5 px-3 text-zinc-700 max-w-[130px]">
+                        <div className="truncate font-medium">{r.user?.department || 'General'}</div>
+                        <div className="text-[10px] text-zinc-400 truncate">{r.user?.designation}</div>
                       </td>
-                      <td className="py-4 px-4">
+                      <td className="py-3.5 px-3">
                         <div className="flex flex-col items-start gap-1">
                           <StatusBadge status={r.status} />
                           {r.clockIn?.location && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200">
                               {r.clockIn.location}
                             </span>
                           )}
@@ -695,16 +695,16 @@ export default function AdminAttendance() {
                           )}
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-slate-700 font-mono font-medium">
+                      <td className="py-3.5 px-3 text-zinc-800 font-mono font-medium whitespace-nowrap">
                         {formatTimeSafe(r.clockIn?.timestamp)}
                       </td>
-                      <td className="py-4 px-4 text-slate-700 font-mono font-medium">
+                      <td className="py-3.5 px-3 text-zinc-800 font-mono font-medium whitespace-nowrap">
                         {formatTimeSafe(r.clockOut?.timestamp)}
                       </td>
-                      <td className="py-4 px-4 font-bold text-slate-800">
-                        {r.totalHours > 0 ? `${r.totalHours} hrs` : '—'}
+                      <td className="py-3.5 px-3 font-bold text-zinc-900 whitespace-nowrap">
+                        {r.totalHours > 0 ? `${r.totalHours}h` : '—'}
                       </td>
-                      <td className="py-4 px-4 text-center">
+                      <td className="py-3.5 px-3 text-center whitespace-nowrap">
                         {r.clockIn?.photo ? (
                           <button
                             type="button"
@@ -718,31 +718,31 @@ export default function AdminAttendance() {
                                 date: r.date,
                               })
                             }
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F4F4F5] text-[#09090B] hover:bg-[#E4E4E7] border border-[#E4E4E7] font-bold text-[11px] transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-950 hover:bg-zinc-200 border border-zinc-200 font-bold text-[11px] transition-colors whitespace-nowrap"
                           >
                             <Camera className="w-3.5 h-3.5" />
-                            View Photo
+                            View
                           </button>
                         ) : (
-                          <span className="text-[#71717A] text-[11px]">No Photo</span>
+                          <span className="text-zinc-400 text-[11px]">No Photo</span>
                         )}
                       </td>
-                      <td className="py-4 px-6 text-[#52525B]">
+                      <td className="py-3.5 px-3 text-zinc-600 max-w-[150px]">
                         <div className="flex flex-col gap-1 items-start">
                           {((r.exceptionType && r.exceptionType !== 'none') ||
                             (r.clockIn?.punchType && r.clockIn.punchType !== 'Regular')) && (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F6E7DF] text-[#18181B] border border-[#EAC7BF]">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
                               {r.exceptionType && r.exceptionType !== 'none'
                                 ? r.exceptionType
                                 : r.clockIn?.punchType}
                             </span>
                           )}
-                          <span className="truncate max-w-xs">{r.clockIn?.note || r.adminRemark || '—'}</span>
+                          <span className="truncate max-w-[140px] text-[11px]">{r.clockIn?.note || r.adminRemark || '—'}</span>
                         </div>
                       </td>
                       
                       {/* ACTIONS COLUMN: Approve, Reject & Manual Edit Options */}
-                      <td className="py-4 px-6 text-right">
+                      <td className="py-3.5 pl-3 pr-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Manual Edit / Override Button */}
                           <button
