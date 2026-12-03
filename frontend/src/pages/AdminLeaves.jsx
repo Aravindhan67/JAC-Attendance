@@ -2,6 +2,12 @@ import React, { useState, useEffect } from 'react';
 import api from '../api/client';
 import StatusBadge from '../components/StatusBadge';
 import {
+  AnalyticsPanel,
+  DonutChartCard,
+  HorizontalBarCard,
+  CHART_COLORS,
+} from '../components/AnalyticsCharts';
+import {
   CalendarOff,
   Check,
   X,
@@ -131,6 +137,60 @@ export default function AdminLeaves() {
         <span className="bg-[#F4F4F5] text-[#09090B] border border-[#E4E4E7] px-2.5 py-0.5 rounded-lg font-bold">Emergency: 1 day/mo</span>
         <span className="text-[#71717A] text-[10px] ml-auto">All quotas automatically refresh on the 1st of every month</span>
       </div>
+
+      {/* Leave Analysis Graphs */}
+      {leaves.length > 0 && (() => {
+        const statusCounts = {
+          pending: leaves.filter((l) => l.status === 'pending').length,
+          approved: leaves.filter((l) => l.status === 'approved').length,
+          rejected: leaves.filter((l) => l.status === 'rejected').length,
+        };
+        const typeMap = {};
+        const deptMap = {};
+        leaves.forEach((l) => {
+          const t = l.leaveType || 'Other';
+          typeMap[t] = (typeMap[t] || 0) + 1;
+          const d = l.user?.department || 'General';
+          deptMap[d] = (deptMap[d] || 0) + 1;
+        });
+        const typeData = Object.entries(typeMap)
+          .map(([label, value]) => ({ label, value, color: CHART_COLORS.ink }))
+          .sort((a, b) => b.value - a.value);
+        const deptData = Object.entries(deptMap)
+          .map(([label, value]) => ({ label, value, color: CHART_COLORS.zinc700 }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 5);
+
+        return (
+          <AnalyticsPanel
+            title="Leave Analysis Graphs"
+            subtitle={`Visual summary of ${leaves.length} leave requests (${statusFilter})`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <DonutChartCard
+                title="Leave Status Split"
+                subtitle="Approval distribution"
+                centerLabel="Requests"
+                data={[
+                  { label: 'Pending', value: statusCounts.pending, color: CHART_COLORS.amber },
+                  { label: 'Approved', value: statusCounts.approved, color: CHART_COLORS.emerald },
+                  { label: 'Rejected', value: statusCounts.rejected, color: CHART_COLORS.rose },
+                ]}
+              />
+              <HorizontalBarCard
+                title="Requests by Leave Type"
+                subtitle="Casual, Sick, Emergency & others"
+                data={typeData}
+              />
+              <HorizontalBarCard
+                title="Requests by Department"
+                subtitle="Top departments requesting time off"
+                data={deptData}
+              />
+            </div>
+          </AnalyticsPanel>
+        );
+      })()}
 
       {/* Leave Requests: Mobile Card View + Desktop Table */}
       <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm overflow-hidden">

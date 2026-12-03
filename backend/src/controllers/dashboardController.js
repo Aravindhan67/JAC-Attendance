@@ -3,6 +3,7 @@ const Attendance = require('../models/Attendance');
 const Leave = require('../models/Leave');
 const Holiday = require('../models/Holiday');
 const AuditLog = require('../models/AuditLog');
+const Task = require('../models/Task');
 
 const TIMEZONE = 'Asia/Kolkata';
 
@@ -203,6 +204,208 @@ exports.getAuditLogs = async (req, res) => {
     const limit = Math.min(100, parseInt(req.query.limit || '30', 10));
     const logs = await AuditLog.find().sort({ createdAt: -1 }).limit(limit);
     res.json({ success: true, count: logs.length, data: logs });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Admin: Comprehensive analytics across Attendance, Tasks, Leaves & Staff
+// @route GET /api/dashboard/analytics
+exports.getFullAnalytics = async (req, res) => {
+  try {
+    const today = getTodayDateString();
+    const todayDate = new Date();
+    todayDate.setHours(0, 0, 0, 0);
+
+    const last14Dates = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000);
+      last14Dates.push({
+        date: getTodayDateString(d),
+        label: new Intl.DateTimeFormat('en-US', {
+          timeZone: TIMEZONE,
+          month: 'short',
+          day: 'numeric',
+        }).format(d),
+      });
+    }
+
+    const [
+      allUsers,
+      recentAttendance,
+      todayAttendance,
+      allTasks,
+      allLeaves,
+      todayHoliday,
+    ] = await Promise.all([
+      User.find().select('department role status shiftStartTime'),
+      Attendance.find({ date: { $in: last14Dates.map((d) => d.date) } }).select(
+        'date status workMode totalHours user'
+      ),
+      Attendance.find({ date: today }).populate('user', 'department'),
+      Task.find().select('status priority dueDate subtasks'),
+      Leave.find().select('status leaveType totalDays createdAt startDate'),
+      Holiday.findOne({ date: today }),
+    ]);
+
+    const activeEmployees = allUsers.filter((u) => u.role === 'employee' && u.status === 'active');
+    const totalActiveEmp = activeEmployees.length;
+
+    // 1. Attendance 14-day trend
+    const trend14Days = last14Dates.map((d) => {
+      const recs = recentAttendance.filter((r) => r.date === d.date);
+      const present = recs.filter((r) => r.status === 'present').length;
+      const late = recs.filter((r) => r.status === 'late').length;
+      const total = recs.length;
+      const rate = totalActiveEmp > 0 ? Math.min(100, Math.round((total / totalActiveEmp) * 100)) : 0;
+      const sumHours = recs.reduce((acc, r) => acc + (r.totalHours || 0), 0);
+      const avgHours = total > 0 ? Number((sumHours / total).toFixed(1)) : 0;
+      return { ...d, present, late, total, rate, avgHours };
+    });
+
+    const isSunday =
+      new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONE, weekday: 'short' }).format(new Date()) === 'Sun';
+    const approvedLeavesToday = allLeaves.filter((l) => {
+      if (l.status !== 'approved') return false;
+      const s = new Date(l.startDate);
+      s.setHours(0, 0, 0, 0);
+      return s <= todayDate && new Date(l.endDate || l.startDate) >= todayDate;
+    }).length;
+
+    const todayStatus = {
+      present: todayAttendance.filter((r) => r.status === 'present').length,
+      late: todayAttendance.filter((r) => r.status === 'late').length,
+      halfDay: todayAttendance.filter((r) => r.status === 'half-day').length,
+      onLeave: approvedLeavesToday,
+      absent:
+        todayHoliday || isSunday
+          ? 0
+          : Math.max(0, totalActiveEmp - todayAttendance.length - approvedLeavesToday),
+    };
+
+    const workModeToday = {
+      office: todayAttendance.filter((r) => (r.workMode || 'office') === 'office').length,
+      wfh: todayAttendance.filter((r) => r.workMode === 'wfh').length,
+    };
+
+    // Department attendance breakdown
+    const deptMap = {};
+    activeEmployees.forEach((emp) => {
+      const dept = emp.department || 'General';
+      if (!deptMap[dept]) deptMap[dept] = { department: dept, totalStaff: 0, presentToday: 0 };
+      deptMap[dept].totalStaff += 1;
+    });
+    todayAttendance.forEach((rec) => {
+      const dept = rec.user?.department || 'General';
+      if (!deptMap[dept]) deptMap[dept] = { department: dept, totalStaff: 0, presentToday: 0 };
+      deptMap[dept].presentToday += 1;
+    });
+    const departmentAttendance = Object.values(deptMap).map((d) => ({
+      ...d,
+      rate: d.totalStaff > 0 ? Math.min(100, Math.round((d.presentToday / d.totalStaff) * 100)) : 0,
+    }));
+
+    // 2. Tasks Analytics
+    const now = new Date();
+    const tasksByStatus = {
+      todo: allTasks.filter((t) => t.status === 'todo').length,
+      in_progress: allTasks.filter((t) => t.status === 'in_progress').length,
+      review: allTasks.filter((t) => t.status === 'review').length,
+      done: allTasks.filter((t) => t.status === 'done').length,
+    };
+    const tasksByPriority = {
+      low: allTasks.filter((t) => t.priority === 'low').length,
+      medium: allTasks.filter((t) => t.priority === 'medium').length,
+      high: allTasks.filter((t) => t.priority === 'high').length,
+      urgent: allTasks.filter((t) => t.priority === 'urgent').length,
+    };
+    const overdueTasks = allTasks.filter(
+      (t) => t.status !== 'done' && t.dueDate && new Date(t.dueDate) < now
+    ).length;
+    let subtaskTotal = 0;
+    let subtaskCompleted = 0;
+    allTasks.forEach((t) => {
+      const subs = t.subtasks || [];
+      subtaskTotal += subs.length;
+      subtaskCompleted += subs.filter((s) => s.completed).length;
+    });
+
+    // 3. Leaves Analytics
+    const leavesByStatus = {
+      pending: allLeaves.filter((l) => l.status === 'pending').length,
+      approved: allLeaves.filter((l) => l.status === 'approved').length,
+      rejected: allLeaves.filter((l) => l.status === 'rejected').length,
+    };
+    const leaveTypeMap = {};
+    allLeaves.forEach((l) => {
+      const type = l.leaveType || 'Other';
+      if (!leaveTypeMap[type]) leaveTypeMap[type] = { type, count: 0, days: 0 };
+      leaveTypeMap[type].count += 1;
+      leaveTypeMap[type].days += l.totalDays || 1;
+    });
+
+    const monthlyLeaveTrend = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleDateString('en-US', { month: 'short' });
+      const count = allLeaves.filter((l) => {
+        const ld = new Date(l.startDate || l.createdAt);
+        const lym = `${ld.getFullYear()}-${String(ld.getMonth() + 1).padStart(2, '0')}`;
+        return lym === ym;
+      }).length;
+      monthlyLeaveTrend.push({ month: ym, label, count });
+    }
+
+    // 4. Staff Analytics
+    const staffDeptMap = {};
+    allUsers.forEach((u) => {
+      const dept = u.department || 'General';
+      staffDeptMap[dept] = (staffDeptMap[dept] || 0) + 1;
+    });
+    const staffByDepartment = Object.entries(staffDeptMap)
+      .map(([department, count]) => ({ department, count }))
+      .sort((a, b) => b.count - a.count);
+
+    res.json({
+      success: true,
+      data: {
+        attendance: {
+          trend14Days,
+          todayStatus,
+          workModeToday,
+          departmentAttendance,
+        },
+        tasks: {
+          totalTasks: allTasks.length,
+          byStatus: tasksByStatus,
+          byPriority: tasksByPriority,
+          overdueTasks,
+          completionRate:
+            allTasks.length > 0 ? Math.round((tasksByStatus.done / allTasks.length) * 100) : 0,
+          subtaskTotal,
+          subtaskCompleted,
+        },
+        leaves: {
+          totalLeaves: allLeaves.length,
+          byStatus: leavesByStatus,
+          byType: Object.values(leaveTypeMap).sort((a, b) => b.count - a.count),
+          monthlyTrend: monthlyLeaveTrend,
+        },
+        staff: {
+          totalUsers: allUsers.length,
+          byDepartment: staffByDepartment,
+          byStatus: {
+            active: allUsers.filter((u) => u.status === 'active').length,
+            inactive: allUsers.filter((u) => u.status !== 'active').length,
+          },
+          byRole: {
+            admin: allUsers.filter((u) => u.role === 'admin').length,
+            employee: allUsers.filter((u) => u.role === 'employee').length,
+          },
+        },
+      },
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

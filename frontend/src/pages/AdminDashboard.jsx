@@ -27,7 +27,15 @@ import {
   Trash2,
   Plus,
   Download,
+  BarChart3,
 } from 'lucide-react';
+import {
+  DonutChartCard,
+  BarChartCard,
+  HorizontalBarCard,
+  AreaTrendChartCard,
+  CHART_COLORS,
+} from '../components/AnalyticsCharts';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -48,6 +56,10 @@ export default function AdminDashboard() {
   // Audit logs state
   const [auditLogs, setAuditLogs] = useState([]);
   const [loadingAudit, setLoadingAudit] = useState(false);
+
+  // Full Analytics state
+  const [analyticsData, setAnalyticsData] = useState(null);
+  const [loadingAnalytics, setLoadingAnalytics] = useState(false);
 
   const formatTimeSafe = (timestamp) => {
     if (!timestamp) return '—';
@@ -113,10 +125,23 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchAnalytics = async () => {
+    setLoadingAnalytics(true);
+    try {
+      const res = await api.get('/dashboard/analytics');
+      if (res.data.success) setAnalyticsData(res.data.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingAnalytics(false);
+    }
+  };
+
   useEffect(() => {
     if (activeTab === 'payroll') fetchPayroll(payrollMonth);
     if (activeTab === 'holidays') fetchHolidays();
     if (activeTab === 'audit') fetchAuditLogs();
+    if (activeTab === 'analytics') fetchAnalytics();
   }, [activeTab, payrollMonth]);
 
   const handleAddHoliday = async (e) => {
@@ -180,6 +205,7 @@ export default function AdminDashboard() {
       <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-zinc-200 shadow-warm-sm w-full sm:w-fit">
         {[
           { id: 'overview', label: 'Live Overview', icon: TrendingUp },
+          { id: 'analytics', label: 'Analysis Graphs', icon: BarChart3 },
           { id: 'payroll', label: 'Monthly Payroll', icon: FileSpreadsheet },
           { id: 'holidays', label: 'Holidays', icon: Calendar },
           { id: 'audit', label: 'Audit Log', icon: History },
@@ -201,6 +227,189 @@ export default function AdminDashboard() {
           );
         })}
       </div>
+
+      {activeTab === 'analytics' && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-black text-zinc-950">Portal-Wide Analysis Graphs</h2>
+              <p className="text-xs text-zinc-500">
+                Visual breakdown across Attendance, Tasks, Leaves, and Staff Directory
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={fetchAnalytics}
+              disabled={loadingAnalytics}
+              className="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold self-start sm:self-auto disabled:opacity-50"
+            >
+              {loadingAnalytics ? 'Refreshing...' : 'Refresh Analytics'}
+            </button>
+          </div>
+
+          {loadingAnalytics && !analyticsData ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-56 bg-white border border-zinc-200 rounded-2xl animate-pulse" />
+              ))}
+            </div>
+          ) : analyticsData ? (
+            <>
+              {/* 1. Attendance Analytics */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-widest text-zinc-500 px-1">
+                  1. Attendance & Punctuality Analytics
+                </h3>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <AreaTrendChartCard
+                    title="14-Day Attendance Rate"
+                    subtitle="Percentage of active staff clocking in daily"
+                    unit="%"
+                    maxValue={100}
+                    data={(analyticsData.attendance?.trend14Days || []).map((d) => ({
+                      label: d.label,
+                      value: d.rate,
+                    }))}
+                  />
+                  <BarChartCard
+                    title="14-Day Present vs Late Check-Ins"
+                    subtitle="Daily breakdown of on-time and late arrivals"
+                    primaryLabel="On Time"
+                    primaryColor={CHART_COLORS.ink}
+                    secondaryLabel="Late"
+                    secondaryColor={CHART_COLORS.amber}
+                    data={(analyticsData.attendance?.trend14Days || []).map((d) => ({
+                      label: d.label.split(' ')[1] || d.label,
+                      value: d.present,
+                      secondaryValue: d.late,
+                      hint: `${d.rate}%`,
+                    }))}
+                  />
+                  <DonutChartCard
+                    title="Today's Attendance Mix"
+                    subtitle="Live workforce status distribution"
+                    centerLabel="Clocked/Leave"
+                    data={[
+                      { label: 'Present', value: analyticsData.attendance?.todayStatus?.present || 0, color: CHART_COLORS.emerald },
+                      { label: 'Late', value: analyticsData.attendance?.todayStatus?.late || 0, color: CHART_COLORS.amber },
+                      { label: 'Half-Day', value: analyticsData.attendance?.todayStatus?.halfDay || 0, color: CHART_COLORS.sky },
+                      { label: 'On Leave', value: analyticsData.attendance?.todayStatus?.onLeave || 0, color: CHART_COLORS.violet },
+                      { label: 'Absent', value: analyticsData.attendance?.todayStatus?.absent || 0, color: CHART_COLORS.rose },
+                    ]}
+                  />
+                  <HorizontalBarCard
+                    title="Department Attendance Today"
+                    subtitle="Attendance percentage by department"
+                    unit="%"
+                    data={(analyticsData.attendance?.departmentAttendance || []).map((d) => ({
+                      label: d.department,
+                      value: d.rate,
+                      sublabel: `(${d.presentToday}/${d.totalStaff})`,
+                      color: CHART_COLORS.ink,
+                    }))}
+                  />
+                </div>
+              </div>
+
+              {/* 2. Task Manager Analytics */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-widest text-zinc-500 px-1">
+                  2. Task Manager Analytics
+                </h3>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <DonutChartCard
+                    title="Task Pipeline Status"
+                    subtitle={`${analyticsData.tasks?.completionRate || 0}% completion · ${analyticsData.tasks?.overdueTasks || 0} overdue`}
+                    centerLabel="Tasks"
+                    data={[
+                      { label: 'To Do', value: analyticsData.tasks?.byStatus?.todo || 0, color: CHART_COLORS.zinc500 },
+                      { label: 'In Progress', value: analyticsData.tasks?.byStatus?.in_progress || 0, color: CHART_COLORS.sky },
+                      { label: 'In Review', value: analyticsData.tasks?.byStatus?.review || 0, color: CHART_COLORS.amber },
+                      { label: 'Done', value: analyticsData.tasks?.byStatus?.done || 0, color: CHART_COLORS.emerald },
+                    ]}
+                  />
+                  <HorizontalBarCard
+                    title="Tasks by Priority & Sub-tasks"
+                    subtitle={`Sub-tasks completed: ${analyticsData.tasks?.subtaskCompleted || 0}/${analyticsData.tasks?.subtaskTotal || 0}`}
+                    data={[
+                      { label: 'Urgent', value: analyticsData.tasks?.byPriority?.urgent || 0, color: CHART_COLORS.rose },
+                      { label: 'High', value: analyticsData.tasks?.byPriority?.high || 0, color: CHART_COLORS.amber },
+                      { label: 'Medium', value: analyticsData.tasks?.byPriority?.medium || 0, color: CHART_COLORS.ink },
+                      { label: 'Low', value: analyticsData.tasks?.byPriority?.low || 0, color: CHART_COLORS.zinc500 },
+                    ]}
+                  />
+                </div>
+              </div>
+
+              {/* 3. Leave Approvals Analytics */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-widest text-zinc-500 px-1">
+                  3. Leave Approvals Analytics
+                </h3>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <DonutChartCard
+                    title="Leave Request Status"
+                    subtitle="All-time leave approval split"
+                    centerLabel="Requests"
+                    data={[
+                      { label: 'Pending', value: analyticsData.leaves?.byStatus?.pending || 0, color: CHART_COLORS.amber },
+                      { label: 'Approved', value: analyticsData.leaves?.byStatus?.approved || 0, color: CHART_COLORS.emerald },
+                      { label: 'Rejected', value: analyticsData.leaves?.byStatus?.rejected || 0, color: CHART_COLORS.rose },
+                    ]}
+                  />
+                  <HorizontalBarCard
+                    title="Leaves by Category"
+                    subtitle="Request counts & total days"
+                    data={(analyticsData.leaves?.byType || []).map((t) => ({
+                      label: t.type,
+                      value: t.count,
+                      sublabel: `(${t.days}d)`,
+                      color: CHART_COLORS.ink,
+                    }))}
+                  />
+                  <BarChartCard
+                    title="6-Month Leave Trend"
+                    subtitle="Monthly leave requests submitted"
+                    primaryLabel="Requests"
+                    primaryColor={CHART_COLORS.ink}
+                    data={(analyticsData.leaves?.monthlyTrend || []).map((m) => ({
+                      label: m.label,
+                      value: m.count,
+                    }))}
+                  />
+                </div>
+              </div>
+
+              {/* 4. Staff Directory Analytics */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-widest text-zinc-500 px-1">
+                  4. Staff Directory Analytics
+                </h3>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <HorizontalBarCard
+                    title="Headcount by Department"
+                    subtitle={`Total accounts: ${analyticsData.staff?.totalUsers || 0}`}
+                    data={(analyticsData.staff?.byDepartment || []).map((d) => ({
+                      label: d.department,
+                      value: d.count,
+                      color: CHART_COLORS.ink,
+                    }))}
+                  />
+                  <DonutChartCard
+                    title="Workforce Account Mix"
+                    subtitle={`${analyticsData.staff?.byRole?.admin || 0} Admins · ${analyticsData.staff?.byRole?.employee || 0} Employees`}
+                    centerLabel="Accounts"
+                    data={[
+                      { label: 'Active', value: analyticsData.staff?.byStatus?.active || 0, color: CHART_COLORS.emerald },
+                      { label: 'Inactive', value: analyticsData.staff?.byStatus?.inactive || 0, color: CHART_COLORS.zinc300 },
+                    ]}
+                  />
+                </div>
+              </div>
+            </>
+          ) : null}
+        </div>
+      )}
 
       {activeTab === 'payroll' && (
         <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6 space-y-4">

@@ -4,6 +4,12 @@ import StatusBadge from '../components/StatusBadge';
 import IndividualReportModal from '../components/IndividualReportModal';
 import ManualCheckInModal from '../components/ManualCheckInModal';
 import {
+  AnalyticsPanel,
+  DonutChartCard,
+  HorizontalBarCard,
+  CHART_COLORS,
+} from '../components/AnalyticsCharts';
+import {
   Users,
   UserPlus,
   Search,
@@ -275,6 +281,56 @@ export default function AdminEmployees() {
           </select>
         </div>
       </div>
+
+      {/* Staff Analysis Graphs */}
+      {employees.length > 0 && (() => {
+        const deptMap = {};
+        const shiftMap = {};
+        employees.forEach((emp) => {
+          const dept = emp.department || 'General';
+          deptMap[dept] = (deptMap[dept] || 0) + 1;
+          const shift = `${emp.shiftStartTime || '09:30'} - ${emp.shiftEndTime || '18:30'}`;
+          shiftMap[shift] = (shiftMap[shift] || 0) + 1;
+        });
+        const deptData = Object.entries(deptMap)
+          .map(([label, value]) => ({ label, value, color: CHART_COLORS.ink }))
+          .sort((a, b) => b.value - a.value);
+        const shiftData = Object.entries(shiftMap)
+          .map(([label, value]) => ({ label, value, color: CHART_COLORS.zinc700 }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 5);
+        const activeCount = employees.filter((e) => e.status === 'active').length;
+        const inactiveCount = employees.length - activeCount;
+
+        return (
+          <AnalyticsPanel
+            title="Staff Directory Analysis Graphs"
+            subtitle={`Workforce distribution across ${employees.length} team members`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <HorizontalBarCard
+                title="Headcount by Department"
+                subtitle="Staff per department"
+                data={deptData}
+              />
+              <DonutChartCard
+                title="Account Status Mix"
+                subtitle={`${employees.filter((e) => e.role === 'admin').length} Admins · ${employees.filter((e) => e.role !== 'admin').length} Employees`}
+                centerLabel="Staff"
+                data={[
+                  { label: 'Active', value: activeCount, color: CHART_COLORS.emerald },
+                  { label: 'Inactive', value: inactiveCount, color: CHART_COLORS.zinc300 },
+                ]}
+              />
+              <HorizontalBarCard
+                title="Shift Timings Distribution"
+                subtitle="Configured studio shifts"
+                data={shiftData}
+              />
+            </div>
+          </AnalyticsPanel>
+        );
+      })()}
 
       {/* Employees Directory: Mobile Card View + Desktop Table */}
       <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm overflow-hidden">

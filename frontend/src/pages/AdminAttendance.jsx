@@ -7,6 +7,12 @@ import IndividualReportModal from '../components/IndividualReportModal';
 import ManualCheckInModal from '../components/ManualCheckInModal';
 import { SpotlightCard } from '../components/MotionPrimitives';
 import {
+  AnalyticsPanel,
+  DonutChartCard,
+  HorizontalBarCard,
+  CHART_COLORS,
+} from '../components/AnalyticsCharts';
+import {
   Calendar,
   Search,
   Filter,
@@ -415,6 +421,62 @@ export default function AdminAttendance() {
         </div>
       ) : (
         <>
+      {/* Attendance Analysis Graphs */}
+      {records.length > 0 && (() => {
+        const statusCounts = {
+          present: records.filter((r) => r.status === 'present').length,
+          late: records.filter((r) => r.status === 'late').length,
+          halfDay: records.filter((r) => r.status === 'half-day').length,
+          absent: records.filter((r) => r.status === 'absent').length,
+        };
+        const officeCount = records.filter((r) => (r.workMode || 'office') === 'office').length;
+        const wfhCount = records.filter((r) => r.workMode === 'wfh').length;
+        const deptMap = {};
+        records.forEach((r) => {
+          const dept = r.user?.department || 'General';
+          deptMap[dept] = (deptMap[dept] || 0) + 1;
+        });
+        const deptData = Object.entries(deptMap)
+          .map(([label, value]) => ({ label, value, color: CHART_COLORS.ink }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 5);
+
+        return (
+          <AnalyticsPanel
+            title="Attendance Analysis Graphs"
+            subtitle={`Visual summary for ${dateFilter} (${records.length} records)`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <DonutChartCard
+                title="Attendance Status"
+                subtitle="Present vs Late vs Half-Day"
+                centerLabel="Records"
+                data={[
+                  { label: 'Present', value: statusCounts.present, color: CHART_COLORS.emerald },
+                  { label: 'Late', value: statusCounts.late, color: CHART_COLORS.amber },
+                  { label: 'Half-Day', value: statusCounts.halfDay, color: CHART_COLORS.sky },
+                  { label: 'Absent', value: statusCounts.absent, color: CHART_COLORS.rose },
+                ]}
+              />
+              <DonutChartCard
+                title="Work Mode Split"
+                subtitle="Studio Office vs Remote WFH"
+                centerLabel="Punches"
+                data={[
+                  { label: 'Office', value: officeCount, color: CHART_COLORS.ink },
+                  { label: 'WFH', value: wfhCount, color: CHART_COLORS.violet },
+                ]}
+              />
+              <HorizontalBarCard
+                title="Punches by Department"
+                subtitle="Top active departments for selected date"
+                data={deptData}
+              />
+            </div>
+          </AnalyticsPanel>
+        );
+      })()}
+
       {/* Filter Bar */}
       <div className="bg-[#FFFFFF] p-3.5 sm:p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         

@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api, { getPhotoUrl } from '../api/client';
 import {
+  AnalyticsPanel,
+  DonutChartCard,
+  HorizontalBarCard,
+  CHART_COLORS,
+} from '../components/AnalyticsCharts';
+import {
   CheckSquare,
   Plus,
   Clock,
@@ -345,6 +351,67 @@ export default function AdminTasks() {
           </div>
         </div>
       )}
+
+      {/* Task Analysis Graphs */}
+      {tasks.length > 0 && (() => {
+        const statusCounts = {
+          todo: tasks.filter((t) => t.status === 'todo').length,
+          in_progress: tasks.filter((t) => t.status === 'in_progress').length,
+          review: tasks.filter((t) => t.status === 'review').length,
+          done: tasks.filter((t) => t.status === 'done').length,
+        };
+        const priorityCounts = {
+          urgent: tasks.filter((t) => t.priority === 'urgent').length,
+          high: tasks.filter((t) => t.priority === 'high').length,
+          medium: tasks.filter((t) => t.priority === 'medium').length,
+          low: tasks.filter((t) => t.priority === 'low').length,
+        };
+        const assigneeMap = {};
+        tasks.forEach((t) => {
+          const name = t.assignedTo?.name || 'Unassigned';
+          assigneeMap[name] = (assigneeMap[name] || 0) + 1;
+        });
+        const topAssignees = Object.entries(assigneeMap)
+          .map(([label, value]) => ({ label, value, color: CHART_COLORS.ink }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 5);
+
+        return (
+          <AnalyticsPanel
+            title="Task Analysis Graphs"
+            subtitle={`Live pipeline breakdown across ${tasks.length} filtered tasks`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <DonutChartCard
+                title="Pipeline Status"
+                subtitle="Current task stage mix"
+                centerLabel="Tasks"
+                data={[
+                  { label: 'To Do', value: statusCounts.todo, color: CHART_COLORS.zinc500 },
+                  { label: 'In Progress', value: statusCounts.in_progress, color: CHART_COLORS.sky },
+                  { label: 'Review', value: statusCounts.review, color: CHART_COLORS.amber },
+                  { label: 'Done', value: statusCounts.done, color: CHART_COLORS.emerald },
+                ]}
+              />
+              <HorizontalBarCard
+                title="Priority Breakdown"
+                subtitle="Urgent vs normal workload"
+                data={[
+                  { label: 'Urgent', value: priorityCounts.urgent, color: CHART_COLORS.rose },
+                  { label: 'High', value: priorityCounts.high, color: CHART_COLORS.amber },
+                  { label: 'Medium', value: priorityCounts.medium, color: CHART_COLORS.ink },
+                  { label: 'Low', value: priorityCounts.low, color: CHART_COLORS.zinc500 },
+                ]}
+              />
+              <HorizontalBarCard
+                title="Top Assignee Workload"
+                subtitle="Tasks assigned per team member"
+                data={topAssignees}
+              />
+            </div>
+          </AnalyticsPanel>
+        );
+      })()}
 
       {/* Filter Bar */}
       <div className="bg-[#FFFFFF] p-3.5 sm:p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm flex flex-wrap items-center gap-2 sm:gap-3">
