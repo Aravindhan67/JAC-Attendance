@@ -18,41 +18,30 @@ const getFromAddress = () => {
 };
 
 /**
- * Collect valid, deduplicated recipient emails for a user (prefers personalEmail + work email).
+ * Resolve recipient email for an employee:
+ * Uses personalEmail (e.g. personal Gmail) if provided, otherwise falls back to work email.
  */
 const getUserEmails = (user) => {
   if (!user) return [];
-  const list = [];
   if (user.personalEmail && user.personalEmail.includes('@')) {
-    list.push(user.personalEmail.trim().toLowerCase());
+    return [user.personalEmail.trim().toLowerCase()];
   }
   if (user.email && user.email.includes('@')) {
-    const work = user.email.trim().toLowerCase();
-    if (!list.includes(work)) list.push(work);
+    return [user.email.trim().toLowerCase()];
   }
-  return list;
+  return [];
 };
 
 /**
- * Collect unique emails of all active Admin users (plus optional ADMIN_NOTIFICATION_EMAIL).
+ * Resolve Admin notification recipient(s):
+ * Defaults to hr@jacmedialand.com (or ADMIN_NOTIFICATION_EMAIL env variable).
  */
-const getAdminEmails = async (UserModel) => {
-  const emails = new Set();
-  if (process.env.ADMIN_NOTIFICATION_EMAIL) {
-    process.env.ADMIN_NOTIFICATION_EMAIL.split(',').forEach((e) => {
-      const clean = e.trim().toLowerCase();
-      if (clean.includes('@')) emails.add(clean);
-    });
-  }
-  try {
-    const admins = await UserModel.find({ role: 'admin', status: 'active' }).select('email personalEmail');
-    admins.forEach((a) => {
-      getUserEmails(a).forEach((e) => emails.add(e));
-    });
-  } catch (err) {
-    console.warn('[Email] Admin lookup notice:', err.message);
-  }
-  return Array.from(emails);
+const getAdminEmails = async () => {
+  const configured = process.env.ADMIN_NOTIFICATION_EMAIL || 'hr@jacmedialand.com';
+  return configured
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => e.includes('@'));
 };
 
 /**
