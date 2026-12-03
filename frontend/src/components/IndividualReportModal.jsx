@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/client';
+import { formatDateSafe, formatTimeSafe } from '../utils/dateFormat';
 import { exportIndividualEmployeeExcel } from '../utils/excelExport';
+import StatusBadge from './StatusBadge';
+import PhotoModal from './PhotoModal';
 import {
   FileSpreadsheet,
   Calendar,
@@ -8,8 +11,9 @@ import {
   Download,
   X,
   RefreshCw,
-  CheckCircle2,
   AlertCircle,
+  Camera,
+  Eye,
 } from 'lucide-react';
 
 // Helper to format date as YYYY-MM-DD in local time without UTC offset drift
@@ -42,6 +46,8 @@ export default function IndividualReportModal({
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [activeTab, setActiveTab] = useState('attendance'); // 'attendance' | 'leaves'
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   // Fetch employees list on open
   useEffect(() => {
@@ -238,28 +244,30 @@ export default function IndividualReportModal({
 
   const currentEmployee = reportData?.employee || employees.find((e) => e._id === selectedEmpId);
   const summary = reportData?.summary;
+  const records = reportData?.records || [];
+  const leaves = reportData?.leaves || [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-      <div className="bg-[#FFFFFF] rounded-2xl max-w-xl w-full border border-[#E4E4E7] shadow-warm-lg overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/50 backdrop-blur-xs">
+      <div className="bg-[#FFFFFF] rounded-2xl sm:rounded-3xl max-w-4xl w-full border border-[#E4E4E7] shadow-warm-lg overflow-hidden flex flex-col max-h-[92vh]">
         
         {/* Modal Header */}
-        <div className="bg-[#09090B] p-5 text-[#FFFFFF] flex items-center justify-between shrink-0">
+        <div className="bg-[#09090B] p-4 sm:p-5 text-[#FFFFFF] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFFFFF]">
-              <FileSpreadsheet className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center text-[#FFFFFF] shrink-0">
+              <Eye className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-black text-base text-[#FFFFFF]">Individual Employee Attendance Report</h3>
-              <p className="text-[#E4E4E7] text-[11px]">
-                Export audit-grade Excel (.xlsx) file with daily breakdown & metrics
+              <h3 className="font-black text-sm sm:text-base text-[#FFFFFF]">Individual Employee Attendance</h3>
+              <p className="text-[#A1A1AA] text-[11px]">
+                View daily attendance logs, hours &amp; selfies directly in portal (or optionally export Excel)
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl bg-black/15 hover:bg-black/25 text-[#FFFFFF] transition-colors"
+            className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#FFFFFF] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -415,7 +423,7 @@ export default function IndividualReportModal({
 
             {/* Extra summary row */}
             {summary && (
-              <div className="text-[11px] text-[#52525B] flex items-center justify-between pt-1">
+              <div className="text-[11px] text-[#52525B] flex flex-wrap items-center justify-between gap-2 pt-1">
                 <span>
                   Total Logs: <strong className="text-[#09090B]">{summary.totalDays} days</strong>
                 </span>
@@ -429,34 +437,232 @@ export default function IndividualReportModal({
             )}
           </div>
 
+          {/* 4. In-Portal Attendance & Leaves Records Viewer */}
+          <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 bg-[#F4F4F5] border-b border-[#E4E4E7]">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('attendance')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                    activeTab === 'attendance'
+                      ? 'bg-[#09090B] text-white'
+                      : 'text-[#52525B] hover:bg-[#E4E4E7]'
+                  }`}
+                >
+                  Attendance Logs ({records.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('leaves')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                    activeTab === 'leaves'
+                      ? 'bg-[#09090B] text-white'
+                      : 'text-[#52525B] hover:bg-[#E4E4E7]'
+                  }`}
+                >
+                  Leaves ({leaves.length})
+                </button>
+              </div>
+            </div>
+
+            {activeTab === 'attendance' ? (
+              records.length === 0 ? (
+                <div className="py-10 text-center text-xs text-[#71717A]">
+                  {loadingPreview ? 'Loading attendance records...' : 'No attendance records found for this period.'}
+                </div>
+              ) : (
+                <>
+                  {/* Mobile Cards */}
+                  <div className="sm:hidden divide-y divide-[#E4E4E7] max-h-72 overflow-y-auto">
+                    {records.map((r) => (
+                      <div key={r._id} className="p-3.5 space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[#09090B]">
+                            {formatDateSafe(r.date, r.date || '—', 'en-US', {
+                              weekday: 'short',
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </span>
+                          <StatusBadge status={r.status} />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 bg-[#F4F4F5] rounded-lg p-2 text-[11px]">
+                          <div>
+                            <span className="text-[#71717A] block text-[10px]">In</span>
+                            <span className="font-mono font-bold text-[#09090B]">{formatTimeSafe(r.clockIn?.timestamp)}</span>
+                          </div>
+                          <div>
+                            <span className="text-[#71717A] block text-[10px]">Out</span>
+                            <span className="font-mono font-bold text-[#09090B]">{formatTimeSafe(r.clockOut?.timestamp)}</span>
+                          </div>
+                          <div>
+                            <span className="text-[#71717A] block text-[10px]">Hours</span>
+                            <span className="font-bold text-[#09090B]">{r.totalHours > 0 ? `${r.totalHours}h` : '—'}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
+                          <span className="truncate">{r.clockIn?.note || r.adminRemark || r.clockIn?.location || '—'}</span>
+                          {r.clockIn?.photo && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelectedPhoto({
+                                  url: r.clockIn.photo,
+                                  title: `${currentEmployee?.name || 'Employee'} (${r.date})`,
+                                  time: r.clockIn.timestamp,
+                                  date: r.date,
+                                })
+                              }
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#F4F4F5] border border-[#E4E4E7] font-bold text-[#09090B] shrink-0"
+                            >
+                              <Camera className="w-3 h-3" />
+                              Photo
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden sm:block max-h-72 overflow-y-auto overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="sticky top-0 bg-[#F4F4F5] text-[#52525B] uppercase text-[10px] font-bold border-b border-[#E4E4E7]">
+                        <tr>
+                          <th className="py-2.5 px-3.5">Date</th>
+                          <th className="py-2.5 px-3">Status</th>
+                          <th className="py-2.5 px-3">Clock In</th>
+                          <th className="py-2.5 px-3">Clock Out</th>
+                          <th className="py-2.5 px-3">Hours</th>
+                          <th className="py-2.5 px-3 text-center">Selfie</th>
+                          <th className="py-2.5 px-3.5">Notes</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E4E4E7]/70">
+                        {records.map((r) => (
+                          <tr key={r._id} className="hover:bg-[#F4F4F5]/60">
+                            <td className="py-2.5 px-3.5 font-semibold text-[#09090B] whitespace-nowrap">
+                              {formatDateSafe(r.date, r.date || '—', 'en-US', {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric',
+                              })}
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <div className="flex items-center gap-1.5">
+                                <StatusBadge status={r.status} />
+                                {r.clockIn?.location && (
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#F4F4F5] text-[#52525B] border border-[#E4E4E7]">
+                                    {r.clockIn.location}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3 font-mono text-[#09090B] whitespace-nowrap">
+                              {formatTimeSafe(r.clockIn?.timestamp)}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono text-[#09090B] whitespace-nowrap">
+                              {formatTimeSafe(r.clockOut?.timestamp)}
+                            </td>
+                            <td className="py-2.5 px-3 font-bold text-[#09090B] whitespace-nowrap">
+                              {r.totalHours > 0 ? `${r.totalHours}h` : '—'}
+                            </td>
+                            <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                              {r.clockIn?.photo ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedPhoto({
+                                      url: r.clockIn.photo,
+                                      title: `${currentEmployee?.name || 'Employee'} (${r.date})`,
+                                      time: r.clockIn.timestamp,
+                                      date: r.date,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F4F4F5] hover:bg-[#E4E4E7] border border-[#E4E4E7] text-[11px] font-bold text-[#09090B]"
+                                >
+                                  <Camera className="w-3 h-3" />
+                                  View
+                                </button>
+                              ) : (
+                                <span className="text-[#71717A] text-[11px]">—</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3.5 text-[#52525B] max-w-[180px] truncate">
+                              {r.clockIn?.note || r.adminRemark || '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )
+            ) : leaves.length === 0 ? (
+              <div className="py-10 text-center text-xs text-[#71717A]">
+                No leave records found in this period.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E4E4E7] max-h-72 overflow-y-auto">
+                {leaves.map((l) => (
+                  <div key={l._id} className="p-3.5 flex items-start justify-between gap-3 text-xs">
+                    <div>
+                      <div className="font-bold text-[#09090B]">{l.leaveType}</div>
+                      <div className="text-[11px] font-mono text-[#52525B]">
+                        {formatDateSafe(l.startDate)} — {formatDateSafe(l.endDate)} ({l.totalDays}d)
+                      </div>
+                      {l.reason && <p className="text-[11px] text-[#52525B] mt-1">{l.reason}</p>}
+                    </div>
+                    <StatusBadge status={l.status} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
         </div>
 
         {/* Modal Footer Buttons */}
-        <div className="p-4 bg-[#F4F4F5] border-t border-[#E4E4E7] flex items-center justify-end gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-[#E4E4E7] text-[#52525B] hover:bg-[#E4E4E7] font-bold text-xs transition-colors"
-          >
-            Cancel
-          </button>
-          
+        <div className="p-4 bg-[#F4F4F5] border-t border-[#E4E4E7] flex flex-wrap items-center justify-between gap-2.5 shrink-0">
           <button
             type="button"
             disabled={generating || loadingPreview || !currentEmployee}
             onClick={handleDownloadExcel}
-            className="px-5 py-2.5 rounded-xl bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] font-black text-xs shadow-warm-sm flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+            className="px-4 py-2 rounded-xl border border-[#E4E4E7] bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#09090B] font-bold text-xs flex items-center gap-2 transition-all disabled:opacity-50"
           >
             {generating ? (
-              <RefreshCw className="w-4 h-4 animate-spin" />
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Download className="w-4 h-4 stroke-[2.5]" />
+              <Download className="w-3.5 h-3.5" />
             )}
-            <span>{generating ? 'Exporting...' : 'Download Excel Report (.xlsx)'}</span>
+            <span>{generating ? 'Exporting...' : 'Export Excel (.xlsx)'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2 rounded-xl bg-[#09090B] hover:bg-[#18181B] text-[#FFFFFF] font-bold text-xs transition-colors"
+          >
+            Close
           </button>
         </div>
 
       </div>
+
+      {selectedPhoto && (
+        <PhotoModal
+          photoUrl={selectedPhoto.url}
+          title={selectedPhoto.title}
+          meta={{
+            employee: currentEmployee?.name,
+            employeeId: currentEmployee?.employeeId,
+            time: selectedPhoto.time,
+            date: selectedPhoto.date,
+          }}
+          onClose={() => setSelectedPhoto(null)}
+        />
+      )}
     </div>
   );
 }

@@ -211,7 +211,7 @@ export default function AdminEmployees() {
             className="bg-[#09090B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all active:scale-95 border border-[#18181B]"
           >
             <FileSpreadsheet className="w-4 h-4 text-[#A1A1AA]" />
-            Individual Excel Report
+            Individual Attendance
           </button>
 
           {/* Add Employee Button */}

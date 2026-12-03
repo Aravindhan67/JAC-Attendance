@@ -274,7 +274,7 @@ export default function AdminAttendance() {
             className="bg-[#18181B] hover:bg-[#27272A] text-[#FFFFFF] text-xs font-bold px-4 py-2.5 rounded-xl shadow-warm-sm flex items-center gap-2 transition-all active:scale-95"
           >
             <FileSpreadsheet className="w-4 h-4 text-[#FFFFFF]" />
-            Individual Excel Report
+            Individual Attendance
           </button>
 
           {/* Daily CSV Export */}
