@@ -3,11 +3,24 @@ const User = require('../models/User');
 const { getAdminEmails, notifyLeaveApplied, notifyLeaveReviewed } = require('../utils/emailService');
 const { logAudit } = require('../utils/auditLogger');
 
-// Monthly Leave Limits (Refreshes on the 1st of every calendar month)
+// Default Monthly Leave Limits (Refreshes on the 1st of every calendar month, overridable per employee)
 const MONTHLY_LEAVE_LIMITS = {
   'Casual Leave': 1,
   'Sick Leave': 2,
   'Emergency Leave': 1,
+};
+
+const getUserLeaveLimit = (user, leaveType) => {
+  if (leaveType === 'Casual Leave' && user?.casualLeaveLimit !== undefined) {
+    return Math.max(0, Number(user.casualLeaveLimit));
+  }
+  if (leaveType === 'Sick Leave' && user?.sickLeaveLimit !== undefined) {
+    return Math.max(0, Number(user.sickLeaveLimit));
+  }
+  if (leaveType === 'Emergency Leave' && user?.emergencyLeaveLimit !== undefined) {
+    return Math.max(0, Number(user.emergencyLeaveLimit));
+  }
+  return MONTHLY_LEAVE_LIMITS[leaveType];
 };
 
 // Helper: Calculate number of days in a specific year and month between two dates (inclusive)
@@ -52,8 +65,8 @@ exports.applyLeave = async (req, res) => {
 
     const selectedType = leaveType || 'Casual Leave';
 
-    // Enforce Monthly Leave Quotas (1 Casual, 2 Sick, 1 Emergency)
-    const monthlyLimit = MONTHLY_LEAVE_LIMITS[selectedType];
+    // Enforce Monthly Leave Quotas (per-employee or default 1 Casual, 2 Sick, 1 Emergency)
+    const monthlyLimit = getUserLeaveLimit(req.user, selectedType);
     if (monthlyLimit !== undefined) {
       // Find all distinct months spanned by this leave
       const monthsToCheck = new Set();
@@ -156,7 +169,8 @@ exports.getMyLeaves = async (req, res) => {
     );
 
     const monthlyQuotas = {};
-    for (const [type, limit] of Object.entries(MONTHLY_LEAVE_LIMITS)) {
+    for (const type of Object.keys(MONTHLY_LEAVE_LIMITS)) {
+      const limit = getUserLeaveLimit(req.user, type);
       const typeLeaves = thisMonthLeaves.filter((l) => l.leaveType === type);
       let used = 0;
       for (const l of typeLeaves) {

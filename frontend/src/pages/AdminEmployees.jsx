@@ -55,6 +55,9 @@ export default function AdminEmployees() {
     shiftEndTime: '18:30',
     monthlySalary: '',
     monthlyExceptionLimit: 3,
+    casualLeaveLimit: 1,
+    sickLeaveLimit: 2,
+    emergencyLeaveLimit: 1,
   });
 
   const fetchEmployees = async (dept = departmentFilter) => {
@@ -100,6 +103,9 @@ export default function AdminEmployees() {
       shiftEndTime: '18:30',
       monthlySalary: '',
       monthlyExceptionLimit: 3,
+      casualLeaveLimit: 1,
+      sickLeaveLimit: 2,
+      emergencyLeaveLimit: 1,
     });
     setFormError('');
     setIsModalOpen(true);
@@ -121,6 +127,9 @@ export default function AdminEmployees() {
       shiftEndTime: emp.shiftEndTime || '18:30',
       monthlySalary: emp.monthlySalary || '',
       monthlyExceptionLimit: emp.monthlyExceptionLimit ?? 3,
+      casualLeaveLimit: emp.casualLeaveLimit ?? 1,
+      sickLeaveLimit: emp.sickLeaveLimit ?? 2,
+      emergencyLeaveLimit: emp.emergencyLeaveLimit ?? 1,
       status: emp.status || 'active',
     });
     setFormError('');
@@ -758,6 +767,51 @@ export default function AdminEmployees() {
                     value={formData.monthlyExceptionLimit}
                     onChange={(e) => setFormData({ ...formData, monthlyExceptionLimit: e.target.value })}
                     placeholder="3"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
+                    Casual Leave (CL / mo)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="31"
+                    value={formData.casualLeaveLimit}
+                    onChange={(e) => setFormData({ ...formData, casualLeaveLimit: e.target.value })}
+                    placeholder="1"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
+                    Sick Leave (SL / mo)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="31"
+                    value={formData.sickLeaveLimit}
+                    onChange={(e) => setFormData({ ...formData, sickLeaveLimit: e.target.value })}
+                    placeholder="2"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
+                    Emergency Leave (/ mo)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="31"
+                    value={formData.emergencyLeaveLimit}
+                    onChange={(e) => setFormData({ ...formData, emergencyLeaveLimit: e.target.value })}
+                    placeholder="1"
                     className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
                   />
                 </div>

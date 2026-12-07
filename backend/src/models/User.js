@@ -69,6 +69,21 @@ const userSchema = new mongoose.Schema(
       default: 3,
       min: 0,
     },
+    casualLeaveLimit: {
+      type: Number,
+      default: 1,
+      min: 0,
+    },
+    sickLeaveLimit: {
+      type: Number,
+      default: 2,
+      min: 0,
+    },
+    emergencyLeaveLimit: {
+      type: Number,
+      default: 1,
+      min: 0,
+    },
     status: {
       type: String,
       enum: ['active', 'inactive'],

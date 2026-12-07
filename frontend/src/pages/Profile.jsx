@@ -313,13 +313,35 @@ export default function Profile() {
   const leaveQuotas = profileData?.leaveQuotas;
 
   if (loading && !profileData) {
-    return (
+    const checkInCutoffLabel = (() => {
+    const shiftStr = user?.shiftStartTime || '09:30';
+    const [hRaw, mRaw] = String(shiftStr).split(':').map(Number);
+    const total = (Number.isFinite(hRaw) ? hRaw : 9) * 60 + (Number.isFinite(mRaw) ? mRaw : 30) + 15;
+    const h24 = Math.floor(total / 60) % 24;
+    const min = total % 60;
+    const period = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${String(h12).padStart(2, '0')}:${String(min).padStart(2, '0')} ${period}`;
+  })();
+
+  return (
       <div className="py-20 text-center text-[#71717A] text-xs flex flex-col items-center justify-center gap-2">
         <div className="w-8 h-8 rounded-full border-2 border-[#09090B] border-t-transparent animate-spin" />
         <span>Loading employee profile details...</span>
       </div>
     );
   }
+
+  const checkInCutoffLabel = (() => {
+    const shiftStr = user?.shiftStartTime || '09:30';
+    const [hRaw, mRaw] = String(shiftStr).split(':').map(Number);
+    const total = (Number.isFinite(hRaw) ? hRaw : 9) * 60 + (Number.isFinite(mRaw) ? mRaw : 30) + 15;
+    const h24 = Math.floor(total / 60) % 24;
+    const min = total % 60;
+    const period = h24 >= 12 ? 'PM' : 'AM';
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    return `${String(h12).padStart(2, '0')}:${String(min).padStart(2, '0')} ${period}`;
+  })();
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
@@ -435,7 +457,7 @@ export default function Profile() {
               {user?.shiftStartTime || '09:30'} – {user?.shiftEndTime || '18:30'}
             </div>
             <div className="text-[11px] text-[#52525B] mt-1 space-y-0.5 font-medium">
-              <div>Check-In Cutoff: <span className="font-bold text-[#18181B]">09:45 AM</span></div>
+              <div>Check-In Cutoff: <span className="font-bold text-[#18181B]">{checkInCutoffLabel}</span></div>
               <div>Check-Out Cutoff: <span className="font-bold text-[#18181B]">07:00 PM</span></div>
             </div>
           </div>
@@ -483,7 +505,7 @@ export default function Profile() {
             </span>
           </div>
           <div className="mt-2 text-[10px] text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-lg border border-[#E4E4E7] self-start font-semibold">
-            Used: {leaveQuotas?.casual?.used ?? 0} day • 1 day/mo
+            Used: {leaveQuotas?.casual?.used ?? 0} day • {leaveQuotas?.casual?.limit ?? 1} day/mo
           </div>
         </div>
 
@@ -504,7 +526,7 @@ export default function Profile() {
             </span>
           </div>
           <div className="mt-2 text-[10px] text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-lg border border-[#E4E4E7] self-start font-semibold">
-            Used: {leaveQuotas?.sick?.used ?? 0} days • 2 days/mo
+            Used: {leaveQuotas?.sick?.used ?? 0} days • {leaveQuotas?.sick?.limit ?? 2} days/mo
           </div>
         </div>
 
@@ -525,7 +547,7 @@ export default function Profile() {
             </span>
           </div>
           <div className="mt-2 text-[10px] text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded-lg border border-[#E4E4E7] self-start font-semibold">
-            Used: {leaveQuotas?.emergency?.used ?? 0} day • 1 day/mo
+            Used: {leaveQuotas?.emergency?.used ?? 0} day • {leaveQuotas?.emergency?.limit ?? 1} day/mo
           </div>
         </div>
       </div>
@@ -560,7 +582,7 @@ export default function Profile() {
             <div className="text-xl font-black text-[#09090B] mt-1">
               {stats.totalPresent}
             </div>
-            <span className="text-[11px] text-[#09090B]/80">Before 09:45 AM</span>
+            <span className="text-[11px] text-[#09090B]/80">Before {checkInCutoffLabel}</span>
           </div>
 
           <div className="bg-[#FFFFFF] p-4 rounded-2xl border border-[#E4E4E7] shadow-warm-sm">
@@ -570,7 +592,7 @@ export default function Profile() {
             <div className="text-xl font-black text-[#9C6500] mt-1">
               {stats.totalLate}
             </div>
-            <span className="text-[11px] text-[#9C6500]/80">Past 09:45 AM</span>
+            <span className="text-[11px] text-[#9C6500]/80">Past {checkInCutoffLabel}</span>
           </div>
         </div>
       )}

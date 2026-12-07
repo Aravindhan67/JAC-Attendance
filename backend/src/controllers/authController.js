@@ -170,25 +170,25 @@ exports.getProfile = async (req, res) => {
           completedTasks,
         },
         exceptionQuota: {
-          limit: 3,
+          limit: user.monthlyExceptionLimit ?? 3,
           used: usedExceptions,
-          remaining: Math.max(0, 3 - usedExceptions),
+          remaining: Math.max(0, (user.monthlyExceptionLimit ?? 3) - usedExceptions),
         },
         leaveQuotas: {
           casual: {
-            limit: 1,
+            limit: user.casualLeaveLimit ?? 1,
             used: leaveUsed['Casual Leave'],
-            remaining: Math.max(0, 1 - leaveUsed['Casual Leave']),
+            remaining: Math.max(0, (user.casualLeaveLimit ?? 1) - leaveUsed['Casual Leave']),
           },
           sick: {
-            limit: 2,
+            limit: user.sickLeaveLimit ?? 2,
             used: leaveUsed['Sick Leave'],
-            remaining: Math.max(0, 2 - leaveUsed['Sick Leave']),
+            remaining: Math.max(0, (user.sickLeaveLimit ?? 2) - leaveUsed['Sick Leave']),
           },
           emergency: {
-            limit: 1,
+            limit: user.emergencyLeaveLimit ?? 1,
             used: leaveUsed['Emergency Leave'],
-            remaining: Math.max(0, 1 - leaveUsed['Emergency Leave']),
+            remaining: Math.max(0, (user.emergencyLeaveLimit ?? 1) - leaveUsed['Emergency Leave']),
           },
         },
       },

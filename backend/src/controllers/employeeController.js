@@ -49,6 +49,9 @@ exports.createEmployee = async (req, res) => {
       shiftEndTime,
       monthlySalary,
       monthlyExceptionLimit,
+      casualLeaveLimit,
+      sickLeaveLimit,
+      emergencyLeaveLimit,
     } = req.body;
 
     if (!employeeId || !name || !email || !password) {
@@ -86,6 +89,18 @@ exports.createEmployee = async (req, res) => {
         monthlyExceptionLimit !== undefined && monthlyExceptionLimit !== ''
           ? Math.max(0, Number(monthlyExceptionLimit))
           : 3,
+      casualLeaveLimit:
+        casualLeaveLimit !== undefined && casualLeaveLimit !== ''
+          ? Math.max(0, Number(casualLeaveLimit))
+          : 1,
+      sickLeaveLimit:
+        sickLeaveLimit !== undefined && sickLeaveLimit !== ''
+          ? Math.max(0, Number(sickLeaveLimit))
+          : 2,
+      emergencyLeaveLimit:
+        emergencyLeaveLimit !== undefined && emergencyLeaveLimit !== ''
+          ? Math.max(0, Number(emergencyLeaveLimit))
+          : 1,
       status: 'active',
     });
 
@@ -136,6 +151,9 @@ exports.updateEmployee = async (req, res) => {
       shiftEndTime,
       monthlySalary,
       monthlyExceptionLimit,
+      casualLeaveLimit,
+      sickLeaveLimit,
+      emergencyLeaveLimit,
       password,
     } = req.body;
     const employee = await User.findById(req.params.id);
@@ -156,6 +174,15 @@ exports.updateEmployee = async (req, res) => {
     if (monthlySalary !== undefined) employee.monthlySalary = Number(monthlySalary) || 0;
     if (monthlyExceptionLimit !== undefined && monthlyExceptionLimit !== '') {
       employee.monthlyExceptionLimit = Math.max(0, Number(monthlyExceptionLimit));
+    }
+    if (casualLeaveLimit !== undefined && casualLeaveLimit !== '') {
+      employee.casualLeaveLimit = Math.max(0, Number(casualLeaveLimit));
+    }
+    if (sickLeaveLimit !== undefined && sickLeaveLimit !== '') {
+      employee.sickLeaveLimit = Math.max(0, Number(sickLeaveLimit));
+    }
+    if (emergencyLeaveLimit !== undefined && emergencyLeaveLimit !== '') {
+      employee.emergencyLeaveLimit = Math.max(0, Number(emergencyLeaveLimit));
     }
     if (password) employee.password = password; // pre-save will re-hash
 
