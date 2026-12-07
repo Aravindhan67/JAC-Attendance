@@ -31,6 +31,17 @@ import {
   MapPin,
 } from 'lucide-react';
 
+const getDisplayStatus = (r) => {
+  if (!r) return 'absent';
+  const isApprovedLate =
+    r.approvalStatus === 'approved' &&
+    (r.exceptionType === 'Late Check-In' || r.clockIn?.punchType === 'Late Check-In');
+  if (r.status === 'late' && !isApprovedLate && r.clockIn?.punchType !== 'Late Check-In') {
+    return 'present';
+  }
+  return r.status;
+};
+
 export default function AdminAttendance() {
   const [records, setRecords] = useState([]);
   const [pendingRequests, setPendingRequests] = useState([]);
@@ -583,7 +594,7 @@ export default function AdminAttendance() {
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <StatusBadge status={r.status} />
+                      <StatusBadge status={getDisplayStatus(r)} />
                       {isPending && (
                         <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-[#F6EFE2] text-[#8A5C1E] border border-[#E5D3B8]">
                           Pending
@@ -741,7 +752,7 @@ export default function AdminAttendance() {
                       </td>
                       <td className="py-3.5 px-3">
                         <div className="flex flex-col items-start gap-1">
-                          <StatusBadge status={r.status} />
+                          <StatusBadge status={getDisplayStatus(r)} />
                           {r.clockIn?.location && (
                             <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200">
                               {r.clockIn.location}

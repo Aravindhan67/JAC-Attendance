@@ -5,6 +5,17 @@ import StatusBadge from '../components/StatusBadge';
 import PhotoModal from '../components/PhotoModal';
 import { Calendar, Clock, Camera, FileSpreadsheet, ChevronLeft, ChevronRight } from 'lucide-react';
 
+const getDisplayStatus = (r) => {
+  if (!r) return 'absent';
+  const isApprovedLate =
+    r.approvalStatus === 'approved' &&
+    (r.exceptionType === 'Late Check-In' || r.clockIn?.punchType === 'Late Check-In');
+  if (r.status === 'late' && !isApprovedLate && r.clockIn?.punchType !== 'Late Check-In') {
+    return 'present';
+  }
+  return r.status;
+};
+
 export default function MyAttendance() {
   const [records, setRecords] = useState([]);
   const [stats, setStats] = useState(null);
@@ -148,7 +159,7 @@ export default function MyAttendance() {
                       })}
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                      <StatusBadge status={r.status} />
+                      <StatusBadge status={getDisplayStatus(r)} />
                       {r.clockIn?.location && (
                         <span className="text-[10px] font-semibold text-[#52525B] bg-[#F4F4F5] px-2 py-0.5 rounded border border-[#E4E4E7]">
                           {r.clockIn.location}
@@ -251,7 +262,7 @@ export default function MyAttendance() {
                     </td>
                     <td className="py-4 px-4">
                       <div className="flex flex-col items-start gap-1">
-                        <StatusBadge status={r.status} />
+                        <StatusBadge status={getDisplayStatus(r)} />
                         {r.clockIn?.location && (
                           <span className="text-[10px] font-semibold text-[#52525B] bg-[#F4F4F5] px-1.5 py-0.5 rounded border border-[#E4E4E7]">
                             {r.clockIn.location}

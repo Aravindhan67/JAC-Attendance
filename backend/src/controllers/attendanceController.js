@@ -78,6 +78,20 @@ const CLOCK_OUT_CUTOFF_MINUTES = 19 * 60; // 07:00 PM (19:00)
 // Monthly Limit for Late Check-In & Forgot Check-In (3 per month, auto-refreshes on 1st of every month)
 const MONTHLY_EXCEPTION_LIMIT = 3;
 
+// Only approved Late Check-In requests (or explicit Late Check-In manual punches) show 'late'; otherwise normal 'present'
+const isApprovedLateRequest = (r) =>
+  r?.approvalStatus === 'approved' &&
+  (r?.exceptionType === 'Late Check-In' || r?.clockIn?.punchType === 'Late Check-In');
+
+const normalizeRecordStatus = (r) => {
+  if (!r) return r;
+  const obj = typeof r.toObject === 'function' ? r.toObject() : { ...r };
+  if (obj.status === 'late' && !isApprovedLateRequest(obj) && obj.clockIn?.punchType !== 'Late Check-In') {
+    obj.status = 'present';
+  }
+  return obj;
+};
+
 // Helper: Count how many times user used Late/Forgot punch allowance in current calendar month
 const getMonthlyExceptionsUsed = async (userId, targetDate = new Date()) => {
   const yearMonth = new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE })
@@ -466,7 +480,7 @@ exports.getMyHistory = async (req, res) => {
       query.date = { $regex: `^${year}-${monthPadded}` };
     }
 
-    const records = await Attendance.find(query).sort({ date: -1 });
+    const records = (await Attendance.find(query).sort({ date: -1 })).map(normalizeRecordStatus);
 
     // Calculate quick stats
     const totalPresent = records.filter((r) => r.status === 'present').length;
@@ -525,9 +539,11 @@ exports.getAllAttendance = async (req, res) => {
     }
 
     // Populate user
-    let records = await Attendance.find(filter)
-      .populate('user', 'name employeeId email department designation profileImage shiftStartTime')
-      .sort({ date: -1, 'clockIn.timestamp': -1 });
+    let records = (
+      await Attendance.find(filter)
+        .populate('user', 'name employeeId email department designation profileImage shiftStartTime')
+        .sort({ date: -1, 'clockIn.timestamp': -1 })
+    ).map(normalizeRecordStatus);
 
     // Filter by department or employeeId if provided
     if (department && department !== 'All') {
@@ -814,7 +830,8 @@ exports.reviewRegularizeRequest = async (req, res) => {
           location: reqData.location || 'Office',
           punchType: reqData.requestType,
         };
-        record.status = 'late';
+        // Only approved Late Check-In shows 'late'; Forgot Check-In shows normal 'present'
+        record.status = reqData.requestType === 'Late Check-In' ? 'late' : 'present';
         record.exceptionType = reqData.requestType;
       } else if (reqData.requestType === 'Forgot Check-Out') {
         const outTime = reqData.requestedAt || new Date();
@@ -839,6 +856,9 @@ exports.reviewRegularizeRequest = async (req, res) => {
     } else {
       // If rejected, reset exceptionType so employee's monthly allowance isn't wasted
       record.exceptionType = 'none';
+      if (record.status === 'late') {
+        record.status = 'absent';
+      }
     }
 
     await record.save();
