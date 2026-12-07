@@ -14,20 +14,26 @@ const generateToken = (id) => {
 // @route POST /api/auth/login
 exports.login = async (req, res) => {
   try {
-    const { identifier, password } = req.body; // Can be email OR employeeId
+    const rawIdentifier = req.body.identifier || req.body.email || req.body.employeeId;
+    const { password } = req.body; // Can be email OR employeeId
 
-    if (!identifier || !password) {
+    if (!rawIdentifier || !password) {
       return res.status(400).json({ success: false, message: 'Please provide Email/Employee ID and Password' });
     }
 
-    const cleanId = identifier.trim();
-    // Search by email or employeeId (case insensitive)
-    const user = await User.findOne({
-      $or: [
-        { email: cleanId.toLowerCase() },
-        { employeeId: cleanId.toUpperCase() },
-      ],
-    });
+    const cleanId = String(rawIdentifier).trim();
+    const escapedId = cleanId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const orConditions = [
+      { email: cleanId.toLowerCase() },
+      { personalEmail: cleanId.toLowerCase() },
+      { employeeId: new RegExp(`^${escapedId}$`, 'i') },
+    ];
+    if (/^\d+$/.test(cleanId)) {
+      orConditions.push({ employeeId: new RegExp(`^JAC-0*${escapedId}$`, 'i') });
+    }
+
+    // Search by email, personalEmail, or employeeId (case insensitive)
+    const user = await User.findOne({ $or: orConditions });
 
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid credentials. User not found.' });
