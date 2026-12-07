@@ -76,8 +76,12 @@ const getShiftGraceRules = (user) => {
 // Check-out NOT allowed after 07:00 PM (19 * 60 = 1140 minutes) unless using Forgot Check-out allowance
 const CLOCK_OUT_CUTOFF_MINUTES = 19 * 60; // 07:00 PM (19:00)
 
-// Monthly Limit for Late Check-In & Forgot Check-In (3 per month, auto-refreshes on 1st of every month)
+// Monthly Limit for Late Check-In & Forgot Check-In (default 3 per month, configurable per employee)
 const MONTHLY_EXCEPTION_LIMIT = 3;
+const getUserExceptionLimit = (user) => {
+  const val = Number(user?.monthlyExceptionLimit);
+  return Number.isFinite(val) && val >= 0 ? val : MONTHLY_EXCEPTION_LIMIT;
+};
 
 // Only approved Late Check-In requests (or explicit Late Check-In manual punches) show 'late'; otherwise normal 'present'
 const isApprovedLateRequest = (r) =>
@@ -157,8 +161,9 @@ exports.clockIn = async (req, res) => {
     const { graceCutoffMinutes, cutoffLabel } = getShiftGraceRules(req.user);
     const isPastCutoff = totalMinutes > graceCutoffMinutes;
 
+    const exceptionLimit = getUserExceptionLimit(req.user);
     const usedExceptions = await getMonthlyExceptionsUsed(userId);
-    const remainingExceptions = Math.max(0, MONTHLY_EXCEPTION_LIMIT - usedExceptions);
+    const remainingExceptions = Math.max(0, exceptionLimit - usedExceptions);
 
     let effectivePunchType = punchType || 'Regular';
     let exceptionType = 'none';
@@ -175,7 +180,7 @@ exports.clockIn = async (req, res) => {
 
         return res.status(403).json({
           success: false,
-          message: `Monthly allowance exhausted: You have used all 3 Late / Forgot Check-in allowances for this month. Check-in after ${cutoffLabel} is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin.`,
+          message: `Monthly allowance exhausted: You have used all ${exceptionLimit} Late / Forgot Check-in allowances for this month. Check-in after ${cutoffLabel} is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin.`,
         });
       }
 
@@ -186,7 +191,7 @@ exports.clockIn = async (req, res) => {
       if (remainingExceptions <= 0) {
         return res.status(403).json({
           success: false,
-          message: `Monthly allowance exhausted: You have used all 3 Late / Forgot Check-in allowances for this month. Allowance refreshes next month.`,
+          message: `Monthly allowance exhausted: You have used all ${exceptionLimit} Late / Forgot Check-in allowances for this month. Allowance refreshes next month.`,
         });
       }
       effectivePunchType = punchType;
@@ -258,12 +263,12 @@ exports.clockIn = async (req, res) => {
       const newRemaining = remainingExceptions - 1;
       return res.status(200).json({
         success: true,
-        message: `${effectivePunchType} request sent to Admin for approval. You will be automatically clocked in once approved. (${newRemaining} of ${MONTHLY_EXCEPTION_LIMIT} monthly allowances remaining)`,
+        message: `${effectivePunchType} request sent to Admin for approval. You will be automatically clocked in once approved. (${newRemaining} of ${exceptionLimit} monthly allowances remaining)`,
         data: record,
         isPendingApproval: true,
         exceptionQuota: {
-          limit: MONTHLY_EXCEPTION_LIMIT,
-          used: MONTHLY_EXCEPTION_LIMIT - newRemaining,
+          limit: exceptionLimit,
+          used: exceptionLimit - newRemaining,
           remaining: newRemaining,
         },
       });
@@ -313,7 +318,7 @@ exports.clockIn = async (req, res) => {
       message: `Clocked in successfully at ${now.toLocaleTimeString('en-IN', { timeZone: TIMEZONE })}`,
       data: record,
       exceptionQuota: {
-        limit: MONTHLY_EXCEPTION_LIMIT,
+        limit: exceptionLimit,
         used: usedExceptions,
         remaining: remainingExceptions,
       },
@@ -334,8 +339,9 @@ exports.clockOut = async (req, res) => {
     const { totalMinutes } = getLocalTimeParts();
     const isPastCutoff = totalMinutes > CLOCK_OUT_CUTOFF_MINUTES;
 
+    const exceptionLimit = getUserExceptionLimit(req.user);
     const usedExceptions = await getMonthlyExceptionsUsed(userId);
-    const remainingExceptions = Math.max(0, MONTHLY_EXCEPTION_LIMIT - usedExceptions);
+    const remainingExceptions = Math.max(0, exceptionLimit - usedExceptions);
 
     let effectivePunchType = punchType || 'Regular';
     let isException = false;
@@ -352,7 +358,7 @@ exports.clockOut = async (req, res) => {
 
         return res.status(403).json({
           success: false,
-          message: `Monthly allowance exhausted: You have used all 3 Late / Forgot punch allowances for this month. Check-out after 07:00 PM is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin or HR.`,
+          message: `Monthly allowance exhausted: You have used all ${exceptionLimit} Late / Forgot punch allowances for this month. Check-out after 07:00 PM is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin or HR.`,
         });
       }
       effectivePunchType = 'Forgot Check-Out';
@@ -409,12 +415,12 @@ exports.clockOut = async (req, res) => {
       const newRemaining = remainingExceptions - 1;
       return res.status(200).json({
         success: true,
-        message: `Forgot Check-Out request sent to Admin for approval. You will be automatically clocked out once approved. (${newRemaining} of ${MONTHLY_EXCEPTION_LIMIT} monthly allowances remaining)`,
+        message: `Forgot Check-Out request sent to Admin for approval. You will be automatically clocked out once approved. (${newRemaining} of ${exceptionLimit} monthly allowances remaining)`,
         data: record,
         isPendingApproval: true,
         exceptionQuota: {
-          limit: MONTHLY_EXCEPTION_LIMIT,
-          used: MONTHLY_EXCEPTION_LIMIT - newRemaining,
+          limit: exceptionLimit,
+          used: exceptionLimit - newRemaining,
           remaining: newRemaining,
         },
       });
@@ -452,7 +458,7 @@ exports.clockOut = async (req, res) => {
       message: `Clocked out successfully at ${now.toLocaleTimeString('en-IN', { timeZone: TIMEZONE })}. Total hours: ${totalHours} hrs`,
       data: record,
       exceptionQuota: {
-        limit: MONTHLY_EXCEPTION_LIMIT,
+        limit: exceptionLimit,
         used: usedExceptions,
         remaining: remainingExceptions,
       },
@@ -497,7 +503,7 @@ exports.getTodayStatus = async (req, res) => {
         isCheckOutLocked,
       },
       exceptionQuota: {
-        limit: MONTHLY_EXCEPTION_LIMIT,
+        limit: exceptionLimit,
         used: usedExceptions,
         remaining: remainingExceptions,
         month: monthName,
@@ -549,9 +555,9 @@ exports.getMyHistory = async (req, res) => {
         totalHours: Math.round(totalHours * 10) / 10,
       },
       exceptionQuota: {
-        limit: MONTHLY_EXCEPTION_LIMIT,
+        limit: getUserExceptionLimit(req.user),
         used: totalExceptions,
-        remaining: Math.max(0, MONTHLY_EXCEPTION_LIMIT - totalExceptions),
+        remaining: Math.max(0, getUserExceptionLimit(req.user) - totalExceptions),
       },
     });
   } catch (error) {

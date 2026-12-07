@@ -48,6 +48,7 @@ exports.createEmployee = async (req, res) => {
       shiftStartTime,
       shiftEndTime,
       monthlySalary,
+      monthlyExceptionLimit,
     } = req.body;
 
     if (!employeeId || !name || !email || !password) {
@@ -81,6 +82,10 @@ exports.createEmployee = async (req, res) => {
       shiftStartTime: shiftStartTime || '09:30',
       shiftEndTime: shiftEndTime || '18:30',
       monthlySalary: Number(monthlySalary) || 0,
+      monthlyExceptionLimit:
+        monthlyExceptionLimit !== undefined && monthlyExceptionLimit !== ''
+          ? Math.max(0, Number(monthlyExceptionLimit))
+          : 3,
       status: 'active',
     });
 
@@ -119,7 +124,20 @@ exports.createEmployee = async (req, res) => {
 // @route PUT /api/employees/:id
 exports.updateEmployee = async (req, res) => {
   try {
-    const { name, personalEmail, department, designation, phone, role, status, shiftStartTime, shiftEndTime, monthlySalary, password } = req.body;
+    const {
+      name,
+      personalEmail,
+      department,
+      designation,
+      phone,
+      role,
+      status,
+      shiftStartTime,
+      shiftEndTime,
+      monthlySalary,
+      monthlyExceptionLimit,
+      password,
+    } = req.body;
     const employee = await User.findById(req.params.id);
 
     if (!employee) {
@@ -136,6 +154,9 @@ exports.updateEmployee = async (req, res) => {
     if (shiftStartTime) employee.shiftStartTime = shiftStartTime;
     if (shiftEndTime) employee.shiftEndTime = shiftEndTime;
     if (monthlySalary !== undefined) employee.monthlySalary = Number(monthlySalary) || 0;
+    if (monthlyExceptionLimit !== undefined && monthlyExceptionLimit !== '') {
+      employee.monthlyExceptionLimit = Math.max(0, Number(monthlyExceptionLimit));
+    }
     if (password) employee.password = password; // pre-save will re-hash
 
     await employee.save();

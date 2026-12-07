@@ -54,6 +54,7 @@ export default function AdminEmployees() {
     shiftStartTime: '09:30',
     shiftEndTime: '18:30',
     monthlySalary: '',
+    monthlyExceptionLimit: 3,
   });
 
   const fetchEmployees = async (dept = departmentFilter) => {
@@ -98,6 +99,7 @@ export default function AdminEmployees() {
       shiftStartTime: '09:30',
       shiftEndTime: '18:30',
       monthlySalary: '',
+      monthlyExceptionLimit: 3,
     });
     setFormError('');
     setIsModalOpen(true);
@@ -118,6 +120,7 @@ export default function AdminEmployees() {
       shiftStartTime: emp.shiftStartTime || '09:30',
       shiftEndTime: emp.shiftEndTime || '18:30',
       monthlySalary: emp.monthlySalary || '',
+      monthlyExceptionLimit: emp.monthlyExceptionLimit ?? 3,
       status: emp.status || 'active',
     });
     setFormError('');
@@ -706,7 +709,7 @@ export default function AdminEmployees() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#52525B] mb-1">
                     Shift Start (24hr HH:MM)
@@ -733,7 +736,7 @@ export default function AdminEmployees() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-[#52525B] mb-1">
-                    Monthly Salary (₹ Optional)
+                    Monthly Salary (₹)
                   </label>
                   <input
                     type="number"
@@ -741,6 +744,20 @@ export default function AdminEmployees() {
                     value={formData.monthlySalary}
                     onChange={(e) => setFormData({ ...formData, monthlySalary: e.target.value })}
                     placeholder="e.g. 25000"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
+                    Late / Forgot Limit (Monthly)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="31"
+                    value={formData.monthlyExceptionLimit}
+                    onChange={(e) => setFormData({ ...formData, monthlyExceptionLimit: e.target.value })}
+                    placeholder="3"
                     className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
                   />
                 </div>

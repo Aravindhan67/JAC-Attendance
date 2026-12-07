@@ -373,14 +373,14 @@ export default function EmployeeDashboard() {
               </span>
             </div>
             <p className="text-xs text-[#52525B] mt-0.5">
-              Up to <span className="text-[#18181B] font-bold">3 allowances</span> per month for late arrivals (past {activeCheckInCutoff}) or missed punches. Resets on the 1st.
+              Up to <span className="text-[#18181B] font-bold">{exceptionQuota.limit ?? 3} allowances</span> per month for late arrivals (past {activeCheckInCutoff}) or missed punches. Resets on the 1st.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 bg-[#F4F4F5] px-4 py-2.5 rounded-xl border border-[#E4E4E7] self-stretch sm:self-auto justify-between sm:justify-end">
           <div className="flex items-center gap-1.5">
-            {[1, 2, 3].map((num) => {
+            {Array.from({ length: Math.min(10, exceptionQuota.limit ?? 3) }, (_, idx) => idx + 1).map((num) => {
               const isAvailable = num <= (exceptionQuota.remaining ?? 3);
               return (
                 <span

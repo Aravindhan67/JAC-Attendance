@@ -64,6 +64,11 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    monthlyExceptionLimit: {
+      type: Number,
+      default: 3,
+      min: 0,
+    },
     status: {
       type: String,
       enum: ['active', 'inactive'],
