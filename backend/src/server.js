@@ -11,6 +11,7 @@ const { sampleEmployees } = require('./seeds/seedData');
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Security headers (allow cross-origin images/uploads)
