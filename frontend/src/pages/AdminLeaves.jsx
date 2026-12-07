@@ -28,6 +28,8 @@ export default function AdminLeaves() {
   const [decision, setDecision] = useState('approved'); // 'approved' | 'rejected'
   const [adminRemarks, setAdminRemarks] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [selectedLeaveIds, setSelectedLeaveIds] = useState([]);
+  const [bulkProcessing, setBulkProcessing] = useState(false);
 
   const fetchLeaves = async () => {
     setLoading(true);
@@ -192,6 +194,82 @@ export default function AdminLeaves() {
         );
       })()}
 
+      {/* Bulk Actions for Pending Leaves */}
+      {statusFilter === 'pending' && leaves.length > 0 && (
+        <div className="bg-white border border-zinc-200 rounded-2xl px-4 py-3 shadow-warm-sm flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-zinc-800">
+            <input
+              type="checkbox"
+              checked={selectedLeaveIds.length === leaves.length}
+              onChange={(e) => {
+                if (e.target.checked) setSelectedLeaveIds(leaves.map((l) => l._id));
+                else setSelectedLeaveIds([]);
+              }}
+              className="rounded border-zinc-300"
+            />
+            <span>
+              {selectedLeaveIds.length > 0
+                ? `${selectedLeaveIds.length} leave request(s) selected`
+                : 'Select all pending leaves for bulk review'}
+            </span>
+          </div>
+          {selectedLeaveIds.length > 0 && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={bulkProcessing}
+                onClick={async () => {
+                  setBulkProcessing(true);
+                  try {
+                    const res = await api.post('/leaves/bulk-review', {
+                      ids: selectedLeaveIds,
+                      status: 'approved',
+                    });
+                    if (res.data.success) {
+                      showToast(res.data.message);
+                      setSelectedLeaveIds([]);
+                      fetchLeaves();
+                    }
+                  } catch (err) {
+                    showToast('Bulk approve failed', 'error');
+                  } finally {
+                    setBulkProcessing(false);
+                  }
+                }}
+                className="px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold disabled:opacity-50"
+              >
+                Approve Selected ({selectedLeaveIds.length})
+              </button>
+              <button
+                type="button"
+                disabled={bulkProcessing}
+                onClick={async () => {
+                  setBulkProcessing(true);
+                  try {
+                    const res = await api.post('/leaves/bulk-review', {
+                      ids: selectedLeaveIds,
+                      status: 'rejected',
+                    });
+                    if (res.data.success) {
+                      showToast(res.data.message);
+                      setSelectedLeaveIds([]);
+                      fetchLeaves();
+                    }
+                  } catch (err) {
+                    showToast('Bulk reject failed', 'error');
+                  } finally {
+                    setBulkProcessing(false);
+                  }
+                }}
+                className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-50"
+              >
+                Reject Selected ({selectedLeaveIds.length})
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Leave Requests: Mobile Card View + Desktop Table */}
       <div className="bg-[#FFFFFF] rounded-3xl border border-[#E4E4E7] shadow-warm-sm overflow-hidden">
         {/* Mobile Card List */}
@@ -208,10 +286,23 @@ export default function AdminLeaves() {
             leaves.map((l) => (
               <div key={l._id} className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-black text-[#09090B]">{l.user?.name || 'Unknown'}</div>
-                    <div className="text-[11px] text-[#52525B]">
-                      {l.user?.employeeId} • {l.user?.department}
+                  <div className="flex items-start gap-2">
+                    {l.status === 'pending' && (
+                      <input
+                        type="checkbox"
+                        checked={selectedLeaveIds.includes(l._id)}
+                        onChange={(e) => {
+                          if (e.target.checked) setSelectedLeaveIds((prev) => [...prev, l._id]);
+                          else setSelectedLeaveIds((prev) => prev.filter((id) => id !== l._id));
+                        }}
+                        className="mt-1 rounded border-zinc-300"
+                      />
+                    )}
+                    <div>
+                      <div className="text-sm font-black text-[#09090B]">{l.user?.name || 'Unknown'}</div>
+                      <div className="text-[11px] text-[#52525B]">
+                        {l.user?.employeeId} • {l.user?.department}
+                      </div>
                     </div>
                   </div>
                   <StatusBadge status={l.status} />

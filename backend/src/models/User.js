@@ -60,6 +60,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '18:30', // HH:MM in 24hr format
     },
+    monthlySalary: {
+      type: Number,
+      default: 0,
+    },
     status: {
       type: String,
       enum: ['active', 'inactive'],

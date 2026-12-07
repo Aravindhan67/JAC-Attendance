@@ -1,0 +1,24 @@
+{
+  "name": "JAC MediaLand — Dream Zone Portal",
+  "short_name": "JAC Portal",
+  "description": "Workforce Attendance, Selfie Verification, Tasks & HR Operations Portal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

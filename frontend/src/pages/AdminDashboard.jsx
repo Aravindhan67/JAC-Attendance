@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import api, { getPhotoUrl } from '../api/client';
 import StatusBadge from '../components/StatusBadge';
 import PhotoModal from '../components/PhotoModal';
+import PayslipModal from '../components/PayslipModal';
 import { NavLink } from 'react-router-dom';
 import {
   SpotlightCard,
@@ -28,6 +29,11 @@ import {
   Plus,
   Download,
   BarChart3,
+  MapPin,
+  Megaphone,
+  Settings,
+  Send,
+  Receipt,
 } from 'lucide-react';
 import {
   DonutChartCard,
@@ -61,6 +67,27 @@ export default function AdminDashboard() {
   const [analyticsData, setAnalyticsData] = useState(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(false);
   const [analyticsError, setAnalyticsError] = useState('');
+
+  // Payslip modal
+  const [selectedPayslip, setSelectedPayslip] = useState(null);
+
+  // Studio Settings & Notices state
+  const [studioSettings, setStudioSettings] = useState({
+    officeName: 'JAC MediaLand Hub',
+    officeAddress: '',
+    officeLat: '',
+    officeLng: '',
+    officeRadiusMeters: 200,
+    geofenceEnabled: false,
+    remindersEnabled: true,
+    dailyDigestEnabled: true,
+  });
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [sendingDigest, setSendingDigest] = useState(false);
+  const [settingsMsg, setSettingsMsg] = useState('');
+  const [announcements, setAnnouncements] = useState([]);
+  const [newAnnouncement, setNewAnnouncement] = useState({ title: '', message: '', priority: 'normal' });
+  const [savingAnnouncement, setSavingAnnouncement] = useState(false);
 
   const formatTimeSafe = (timestamp) => {
     if (!timestamp) return '—';
@@ -293,12 +320,110 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchStudioAndNotices = async () => {
+    try {
+      const [setRes, annRes] = await Promise.all([
+        api.get('/dashboard/settings'),
+        api.get('/announcements'),
+      ]);
+      if (setRes.data.success && setRes.data.data) {
+        const d = setRes.data.data;
+        setStudioSettings({
+          officeName: d.officeName || 'JAC MediaLand Hub',
+          officeAddress: d.officeAddress || '',
+          officeLat: d.officeLat ?? '',
+          officeLng: d.officeLng ?? '',
+          officeRadiusMeters: d.officeRadiusMeters ?? 200,
+          geofenceEnabled: Boolean(d.geofenceEnabled),
+          remindersEnabled: d.remindersEnabled !== false,
+          dailyDigestEnabled: d.dailyDigestEnabled !== false,
+        });
+      }
+      if (annRes.data.success) setAnnouncements(annRes.data.data || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   useEffect(() => {
     if (activeTab === 'payroll') fetchPayroll(payrollMonth);
     if (activeTab === 'holidays') fetchHolidays();
     if (activeTab === 'audit') fetchAuditLogs();
     if (activeTab === 'analytics') fetchAnalytics();
+    if (activeTab === 'settings') fetchStudioAndNotices();
   }, [activeTab, payrollMonth]);
+
+  const handleUseCurrentGps = () => {
+    if (!navigator.geolocation) {
+      setSettingsMsg('Geolocation is not supported by your browser.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setStudioSettings((prev) => ({
+          ...prev,
+          officeLat: Number(pos.coords.latitude.toFixed(6)),
+          officeLng: Number(pos.coords.longitude.toFixed(6)),
+        }));
+        setSettingsMsg('Captured your current GPS coordinates.');
+      },
+      () => setSettingsMsg('Unable to access GPS location. Please allow location permission.'),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    setSettingsMsg('');
+    try {
+      const res = await api.put('/dashboard/settings', studioSettings);
+      if (res.data.success) setSettingsMsg('Studio settings saved successfully.');
+    } catch (err) {
+      setSettingsMsg(err.response?.data?.message || 'Failed to save settings.');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleSendDigestNow = async () => {
+    setSendingDigest(true);
+    setSettingsMsg('');
+    try {
+      const res = await api.post('/dashboard/send-digest');
+      setSettingsMsg(res.data.message || 'Daily digest triggered.');
+    } catch (err) {
+      setSettingsMsg(err.response?.data?.message || 'Failed to send digest.');
+    } finally {
+      setSendingDigest(false);
+    }
+  };
+
+  const handleCreateAnnouncement = async (e) => {
+    e.preventDefault();
+    if (!newAnnouncement.title || !newAnnouncement.message) return;
+    setSavingAnnouncement(true);
+    try {
+      const res = await api.post('/announcements', newAnnouncement);
+      if (res.data.success) {
+        setNewAnnouncement({ title: '', message: '', priority: 'normal' });
+        fetchStudioAndNotices();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingAnnouncement(false);
+    }
+  };
+
+  const handleDeleteAnnouncement = async (id) => {
+    try {
+      await api.delete(`/announcements/${id}`);
+      fetchStudioAndNotices();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const handleAddHoliday = async (e) => {
     e.preventDefault();
@@ -364,6 +489,7 @@ export default function AdminDashboard() {
           { id: 'analytics', label: 'Analysis Graphs', icon: BarChart3 },
           { id: 'payroll', label: 'Monthly Payroll', icon: FileSpreadsheet },
           { id: 'holidays', label: 'Holidays', icon: Calendar },
+          { id: 'settings', label: 'Studio & Notices', icon: Settings },
           { id: 'audit', label: 'Audit Log', icon: History },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -614,7 +740,9 @@ export default function AdminDashboard() {
                     <th className="py-3 px-3 text-center">Unpaid</th>
                     <th className="py-3 px-3 text-center">Holidays</th>
                     <th className="py-3 px-3 text-center">Hours / OT</th>
-                    <th className="py-3 px-4 text-right font-black text-zinc-950">Payable Days</th>
+                    <th className="py-3 px-3 text-right font-black text-zinc-950">Payable Days</th>
+                    <th className="py-3 px-3 text-right font-black text-zinc-950">Net Payable</th>
+                    <th className="py-3 px-4 text-right">Payslip</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
@@ -633,13 +761,234 @@ export default function AdminDashboard() {
                       <td className="py-3 px-3 text-center font-mono">
                         {row.totalHours}h {row.overtimeHours > 0 ? <span className="text-emerald-700 font-bold">(+{row.overtimeHours}h)</span> : ''}
                       </td>
-                      <td className="py-3 px-4 text-right font-black text-zinc-950">{row.payableDays}</td>
+                      <td className="py-3 px-3 text-right font-black text-zinc-950">{row.payableDays}</td>
+                      <td className="py-3 px-3 text-right font-mono font-black text-zinc-950">
+                        {row.monthlySalary > 0 ? `₹${Number(row.netPayable || 0).toLocaleString('en-IN')}` : '—'}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPayslip(row)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-[11px] font-bold"
+                        >
+                          <Receipt className="w-3 h-3" />
+                          Slip
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
+        </div>
+      )}
+
+      {activeTab === 'settings' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Geo-Fencing & Automated Reminders */}
+          <form onSubmit={handleSaveSettings} className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-black text-zinc-950 flex items-center gap-2">
+                  <MapPin className="w-5 h-5" />
+                  Studio Geo-Fencing &amp; Automation
+                </h2>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  Verify Office punches within studio radius &amp; manage automated email reminders
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleSendDigestNow}
+                disabled={sendingDigest}
+                className="px-3 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-[11px] font-bold text-zinc-900 flex items-center gap-1.5 shrink-0"
+              >
+                <Send className="w-3 h-3" />
+                {sendingDigest ? 'Sending...' : 'Send Digest Now'}
+              </button>
+            </div>
+
+            {settingsMsg && (
+              <div className="p-3 rounded-xl bg-zinc-100 border border-zinc-200 text-xs font-bold text-zinc-900">
+                {settingsMsg}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">Studio Name</label>
+                <input
+                  type="text"
+                  value={studioSettings.officeName}
+                  onChange={(e) => setStudioSettings({ ...studioSettings, officeName: e.target.value })}
+                  className="w-full text-xs px-3 py-2 bg-zinc-100 border border-zinc-200 rounded-xl font-semibold text-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">Allowed Radius (meters)</label>
+                <input
+                  type="number"
+                  min="50"
+                  max="5000"
+                  value={studioSettings.officeRadiusMeters}
+                  onChange={(e) => setStudioSettings({ ...studioSettings, officeRadiusMeters: e.target.value })}
+                  className="w-full text-xs px-3 py-2 bg-zinc-100 border border-zinc-200 rounded-xl font-mono font-bold text-zinc-950"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">Office Latitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  value={studioSettings.officeLat}
+                  onChange={(e) => setStudioSettings({ ...studioSettings, officeLat: e.target.value })}
+                  placeholder="e.g. 13.082680"
+                  className="w-full text-xs px-3 py-2 bg-zinc-100 border border-zinc-200 rounded-xl font-mono text-zinc-950"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-zinc-600 mb-1">Office Longitude</label>
+                <input
+                  type="number"
+                  step="any"
+                  value={studioSettings.officeLng}
+                  onChange={(e) => setStudioSettings({ ...studioSettings, officeLng: e.target.value })}
+                  placeholder="e.g. 80.270718"
+                  className="w-full text-xs px-3 py-2 bg-zinc-100 border border-zinc-200 rounded-xl font-mono text-zinc-950"
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleUseCurrentGps}
+              className="text-xs font-bold text-zinc-800 hover:text-zinc-950 underline underline-offset-2 flex items-center gap-1"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              Use My Current GPS Location as Studio Center
+            </button>
+
+            <div className="space-y-2 pt-2 border-t border-zinc-100 text-xs font-semibold text-zinc-800">
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={studioSettings.geofenceEnabled}
+                  onChange={(e) => setStudioSettings({ ...studioSettings, geofenceEnabled: e.target.checked })}
+                  className="rounded border-zinc-300"
+                />
+                <span>Enable Office Geo-Fencing Verification on Punches</span>
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={studioSettings.remindersEnabled}
+                  onChange={(e) => setStudioSettings({ ...studioSettings, remindersEnabled: e.target.checked })}
+                  className="rounded border-zinc-300"
+                />
+                <span>Send Missed Clock-Out Email Reminders (30m after shift end)</span>
+              </label>
+              <label className="flex items-center gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={studioSettings.dailyDigestEnabled}
+                  onChange={(e) => setStudioSettings({ ...studioSettings, dailyDigestEnabled: e.target.checked })}
+                  className="rounded border-zinc-300"
+                />
+                <span>Send Daily 08:30 PM Admin Attendance Digest</span>
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={savingSettings}
+              className="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold disabled:opacity-50"
+            >
+              {savingSettings ? 'Saving Settings...' : 'Save Studio & Automation Settings'}
+            </button>
+          </form>
+
+          {/* Studio Notice Board */}
+          <div className="bg-white rounded-3xl border border-zinc-200 shadow-warm-sm p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 className="text-lg font-black text-zinc-950 flex items-center gap-2">
+                <Megaphone className="w-5 h-5" />
+                Studio Notice Board
+              </h2>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Broadcast announcements &amp; alerts directly to every employee&apos;s home dashboard
+              </p>
+            </div>
+
+            <form onSubmit={handleCreateAnnouncement} className="space-y-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  required
+                  placeholder="Notice title..."
+                  value={newAnnouncement.title}
+                  onChange={(e) => setNewAnnouncement({ ...newAnnouncement, title: e.target.value })}
+                  className="sm:col-span-2 text-xs px-3 py-2 bg-white border border-zinc-200 rounded-xl font-bold text-zinc-950"
+                />
+                <select
+                  value={newAnnouncement.priority}
+                  onChange={(e) => setNewAnnouncement({ ...newAnnouncement, priority: e.target.value })}
+                  className="text-xs px-3 py-2 bg-white border border-zinc-200 rounded-xl font-bold text-zinc-950"
+                >
+                  <option value="normal">Normal</option>
+                  <option value="important">Important</option>
+                </select>
+              </div>
+              <textarea
+                rows={2}
+                required
+                placeholder="Write announcement details..."
+                value={newAnnouncement.message}
+                onChange={(e) => setNewAnnouncement({ ...newAnnouncement, message: e.target.value })}
+                className="w-full text-xs px-3 py-2 bg-white border border-zinc-200 rounded-xl font-medium text-zinc-950 resize-none"
+              />
+              <button
+                type="submit"
+                disabled={savingAnnouncement}
+                className="px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                {savingAnnouncement ? 'Publishing...' : 'Publish Notice'}
+              </button>
+            </form>
+
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {announcements.length === 0 ? (
+                <p className="text-xs text-zinc-400 text-center py-6">No announcements published yet.</p>
+              ) : (
+                announcements.map((a) => (
+                  <div key={a._id} className="p-3 rounded-2xl border border-zinc-200 bg-zinc-50/70 flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-black text-zinc-950">{a.title}</span>
+                        {a.priority === 'important' && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[9px] font-black uppercase">
+                            Important
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-zinc-600 mt-1">{a.message}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAnnouncement(a._id)}
+                      className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -1065,6 +1414,14 @@ export default function AdminDashboard() {
           </div>
         )}
       </div>
+
+      {/* Payslip Modal */}
+      <PayslipModal
+        isOpen={Boolean(selectedPayslip)}
+        onClose={() => setSelectedPayslip(null)}
+        data={selectedPayslip}
+        month={payrollMonth}
+      />
 
       {/* Photo Inspector Modal */}
       {selectedPhoto && (

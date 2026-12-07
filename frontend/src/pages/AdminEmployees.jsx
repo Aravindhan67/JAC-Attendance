@@ -53,6 +53,7 @@ export default function AdminEmployees() {
     phone: '',
     shiftStartTime: '09:30',
     shiftEndTime: '18:30',
+    monthlySalary: '',
   });
 
   const fetchEmployees = async (dept = departmentFilter) => {
@@ -96,6 +97,7 @@ export default function AdminEmployees() {
       phone: '',
       shiftStartTime: '09:30',
       shiftEndTime: '18:30',
+      monthlySalary: '',
     });
     setFormError('');
     setIsModalOpen(true);
@@ -115,6 +117,7 @@ export default function AdminEmployees() {
       phone: emp.phone || '',
       shiftStartTime: emp.shiftStartTime || '09:30',
       shiftEndTime: emp.shiftEndTime || '18:30',
+      monthlySalary: emp.monthlySalary || '',
       status: emp.status || 'active',
     });
     setFormError('');
@@ -703,7 +706,7 @@ export default function AdminEmployees() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#52525B] mb-1">
                     Shift Start (24hr HH:MM)
@@ -725,6 +728,19 @@ export default function AdminEmployees() {
                     value={formData.shiftEndTime}
                     onChange={(e) => setFormData({ ...formData, shiftEndTime: e.target.value })}
                     placeholder="18:30"
+                    className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#52525B] mb-1">
+                    Monthly Salary (₹ Optional)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={formData.monthlySalary}
+                    onChange={(e) => setFormData({ ...formData, monthlySalary: e.target.value })}
+                    placeholder="e.g. 25000"
                     className="w-full text-xs px-3 py-2 bg-[#F4F4F5] border border-[#E4E4E7] rounded-xl text-[#09090B] focus:bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#18181B] font-mono"
                   />
                 </div>

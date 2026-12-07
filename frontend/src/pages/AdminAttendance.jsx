@@ -49,6 +49,8 @@ export default function AdminAttendance() {
   const [loading, setLoading] = useState(true);
   const [loadingRequests, setLoadingRequests] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [selectedRequestIds, setSelectedRequestIds] = useState([]);
+  const [bulkProcessing, setBulkProcessing] = useState(false);
   const [notification, setNotification] = useState(null);
   const [reportModal, setReportModal] = useState({ isOpen: false, employee: null });
   const [manualCheckInModal, setManualCheckInModal] = useState({
@@ -343,19 +345,87 @@ export default function AdminAttendance() {
 
       {activeTab === 'approvals' ? (
         <div className="bg-white border border-zinc-200 rounded-3xl p-5 sm:p-6 shadow-warm-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-3">
             <h2 className="text-sm sm:text-base font-black text-zinc-950 flex items-center gap-2">
               <Clock className="w-4 h-4 text-zinc-950" />
               Late &amp; Forgot Punch Requests ({pendingRequests.length})
             </h2>
-            <button
-              type="button"
-              onClick={fetchPendingRequests}
-              className="text-xs font-bold text-zinc-700 hover:text-zinc-950 flex items-center gap-1"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loadingRequests ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {pendingRequests.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedRequestIds(
+                        selectedRequestIds.length === pendingRequests.length
+                          ? []
+                          : pendingRequests.map((r) => r._id)
+                      )
+                    }
+                    className="px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-[11px] font-bold text-zinc-800"
+                  >
+                    {selectedRequestIds.length === pendingRequests.length ? 'Clear All' : 'Select All'}
+                  </button>
+                  {selectedRequestIds.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={bulkProcessing}
+                        onClick={async () => {
+                          setBulkProcessing(true);
+                          try {
+                            const res = await api.post('/attendance/regularize/bulk-review', {
+                              ids: selectedRequestIds,
+                              status: 'approved',
+                            });
+                            if (res.data.success) {
+                              setSelectedRequestIds([]);
+                              fetchPendingRequests();
+                              fetchAttendance();
+                            }
+                          } finally {
+                            setBulkProcessing(false);
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-[11px] font-bold disabled:opacity-50"
+                      >
+                        Approve ({selectedRequestIds.length})
+                      </button>
+                      <button
+                        type="button"
+                        disabled={bulkProcessing}
+                        onClick={async () => {
+                          setBulkProcessing(true);
+                          try {
+                            const res = await api.post('/attendance/regularize/bulk-review', {
+                              ids: selectedRequestIds,
+                              status: 'rejected',
+                            });
+                            if (res.data.success) {
+                              setSelectedRequestIds([]);
+                              fetchPendingRequests();
+                            }
+                          } finally {
+                            setBulkProcessing(false);
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold disabled:opacity-50"
+                      >
+                        Reject ({selectedRequestIds.length})
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+              <button
+                type="button"
+                onClick={fetchPendingRequests}
+                className="text-xs font-bold text-zinc-700 hover:text-zinc-950 flex items-center gap-1"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingRequests ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+            </div>
           </div>
 
           {pendingRequests.length === 0 ? (
@@ -372,10 +442,21 @@ export default function AdminAttendance() {
                     className="bg-zinc-50/80 border border-zinc-200 rounded-2xl p-4 flex flex-col justify-between gap-3"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-xs font-black text-zinc-950 truncate">{req.user?.name}</div>
-                        <div className="text-[10px] text-zinc-500 font-mono truncate">
-                          {req.user?.employeeId} • {req.user?.department}
+                      <div className="flex items-start gap-2 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={selectedRequestIds.includes(req._id)}
+                          onChange={(e) => {
+                            if (e.target.checked) setSelectedRequestIds((prev) => [...prev, req._id]);
+                            else setSelectedRequestIds((prev) => prev.filter((id) => id !== req._id));
+                          }}
+                          className="mt-0.5 rounded border-zinc-300"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-xs font-black text-zinc-950 truncate">{req.user?.name}</div>
+                          <div className="text-[10px] text-zinc-500 font-mono truncate">
+                            {req.user?.employeeId} • {req.user?.department}
+                          </div>
                         </div>
                       </div>
                       <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
@@ -759,16 +840,28 @@ export default function AdminAttendance() {
                             </span>
                           )}
                           {r.clockIn?.coordinates?.lat && (
-                            <a
-                              href={`https://maps.google.com/?q=${r.clockIn.coordinates.lat},${r.clockIn.coordinates.lng}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-0.5 text-[9px] font-bold text-zinc-600 hover:text-zinc-950 underline"
-                              title={`GPS: ${r.clockIn.coordinates.lat}, ${r.clockIn.coordinates.lng}`}
-                            >
-                              <MapPin className="w-2.5 h-2.5" />
-                              GPS
-                            </a>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <a
+                                href={`https://maps.google.com/?q=${r.clockIn.coordinates.lat},${r.clockIn.coordinates.lng}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-0.5 text-[9px] font-bold text-zinc-600 hover:text-zinc-950 underline"
+                                title={`GPS: ${r.clockIn.coordinates.lat}, ${r.clockIn.coordinates.lng}`}
+                              >
+                                <MapPin className="w-2.5 h-2.5" />
+                                GPS
+                              </a>
+                              {r.clockIn?.geofenceStatus === 'verified' && (
+                                <span className="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                                  On-Site
+                                </span>
+                              )}
+                              {r.clockIn?.geofenceStatus === 'out_of_range' && (
+                                <span className="text-[9px] font-extrabold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
+                                  Out of Range ({r.clockIn.distanceMeters}m)
+                                </span>
+                              )}
+                            </div>
                           )}
                           {r.approvalStatus === 'approved' && (
                             <span className="inline-flex items-center gap-1 text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">

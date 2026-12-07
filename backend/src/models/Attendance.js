@@ -22,6 +22,15 @@ const attendanceSchema = new mongoose.Schema(
         lng: { type: Number },
         accuracy: { type: Number },
       },
+      geofenceStatus: {
+        type: String,
+        enum: ['verified', 'out_of_range', 'not_applicable'],
+        default: 'not_applicable',
+      },
+      distanceMeters: {
+        type: Number,
+        default: null,
+      },
       punchType: {
         type: String,
         enum: ['Regular', 'Late Check-In', 'Forgot Check-In'],
@@ -37,6 +46,15 @@ const attendanceSchema = new mongoose.Schema(
         lat: { type: Number },
         lng: { type: Number },
         accuracy: { type: Number },
+      },
+      geofenceStatus: {
+        type: String,
+        enum: ['verified', 'out_of_range', 'not_applicable'],
+        default: 'not_applicable',
+      },
+      distanceMeters: {
+        type: Number,
+        default: null,
       },
       punchType: {
         type: String,

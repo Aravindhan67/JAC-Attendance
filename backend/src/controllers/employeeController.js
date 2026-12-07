@@ -47,6 +47,7 @@ exports.createEmployee = async (req, res) => {
       phone,
       shiftStartTime,
       shiftEndTime,
+      monthlySalary,
     } = req.body;
 
     if (!employeeId || !name || !email || !password) {
@@ -79,6 +80,7 @@ exports.createEmployee = async (req, res) => {
       phone: phone || '',
       shiftStartTime: shiftStartTime || '09:30',
       shiftEndTime: shiftEndTime || '18:30',
+      monthlySalary: Number(monthlySalary) || 0,
       status: 'active',
     });
 
@@ -117,7 +119,7 @@ exports.createEmployee = async (req, res) => {
 // @route PUT /api/employees/:id
 exports.updateEmployee = async (req, res) => {
   try {
-    const { name, personalEmail, department, designation, phone, role, status, shiftStartTime, shiftEndTime, password } = req.body;
+    const { name, personalEmail, department, designation, phone, role, status, shiftStartTime, shiftEndTime, monthlySalary, password } = req.body;
     const employee = await User.findById(req.params.id);
 
     if (!employee) {
@@ -133,6 +135,7 @@ exports.updateEmployee = async (req, res) => {
     if (status) employee.status = status;
     if (shiftStartTime) employee.shiftStartTime = shiftStartTime;
     if (shiftEndTime) employee.shiftEndTime = shiftEndTime;
+    if (monthlySalary !== undefined) employee.monthlySalary = Number(monthlySalary) || 0;
     if (password) employee.password = password; // pre-save will re-hash
 
     await employee.save();

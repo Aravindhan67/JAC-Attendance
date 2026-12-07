@@ -4,6 +4,9 @@ const Leave = require('../models/Leave');
 const Holiday = require('../models/Holiday');
 const AuditLog = require('../models/AuditLog');
 const Task = require('../models/Task');
+const StudioSettings = require('../models/StudioSettings');
+const { logAudit } = require('../utils/auditLogger');
+const { sendDailyDigest } = require('../utils/scheduler');
 
 const TIMEZONE = 'Asia/Kolkata';
 
@@ -167,6 +170,11 @@ exports.getPayrollSummary = async (req, res) => {
       const payableDays =
         Math.round((presentDays + lateDays + halfDays * 0.5 + paidLeaveDays + holidaysCount) * 10) / 10;
 
+      const monthlySalary = Number(emp.monthlySalary) || 0;
+      const perDayRate = monthlySalary > 0 && daysInMonth > 0 ? Math.round((monthlySalary / daysInMonth) * 100) / 100 : 0;
+      const estimatedGross = monthlySalary > 0 ? Math.min(monthlySalary, Math.round(payableDays * perDayRate)) : 0;
+      const deductions = monthlySalary > 0 ? Math.max(0, monthlySalary - estimatedGross) : 0;
+
       return {
         userId: emp._id,
         employeeId: emp.employeeId,
@@ -182,6 +190,10 @@ exports.getPayrollSummary = async (req, res) => {
         totalHours,
         overtimeHours,
         payableDays,
+        monthlySalary,
+        perDayRate,
+        deductions,
+        netPayable: estimatedGross,
       };
     });
 
@@ -405,6 +417,163 @@ exports.getFullAnalytics = async (req, res) => {
           },
         },
       },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Employee: Get own monthly payslip & attendance breakdown
+// @route GET /api/dashboard/my-payslip?month=YYYY-MM
+exports.getMyPayslip = async (req, res) => {
+  try {
+    const defaultMonth = getTodayDateString().slice(0, 7);
+    const monthParam = /^\d{4}-\d{2}$/.test(req.query.month || '') ? req.query.month : defaultMonth;
+    const [yearNum, monthNum] = monthParam.split('-').map(Number);
+
+    const startOfMonth = new Date(yearNum, monthNum - 1, 1, 0, 0, 0, 0);
+    const endOfMonth = new Date(yearNum, monthNum, 0, 23, 59, 59, 999);
+    const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
+
+    const emp = await User.findById(req.user._id).select('-password');
+    const [empRecs, empLeaves, holidays] = await Promise.all([
+      Attendance.find({ user: req.user._id, date: { $regex: `^${monthParam}` } }),
+      Leave.find({
+        user: req.user._id,
+        status: 'approved',
+        startDate: { $lte: endOfMonth },
+        endDate: { $gte: startOfMonth },
+      }),
+      Holiday.find({ date: { $regex: `^${monthParam}` } }),
+    ]);
+
+    const holidaysCount = holidays.length;
+    const presentDays = empRecs.filter((r) => r.status === 'present').length;
+    const lateDays = empRecs.filter((r) => r.status === 'late').length;
+    const halfDays = empRecs.filter((r) => r.status === 'half-day').length;
+    const totalHours = Math.round(empRecs.reduce((s, r) => s + (r.totalHours || 0), 0) * 100) / 100;
+    const overtimeHours =
+      Math.round(empRecs.reduce((s, r) => s + Math.max(0, (r.totalHours || 0) - 9), 0) * 100) / 100;
+
+    let paidLeaveDays = 0;
+    let unpaidLeaveDays = 0;
+    for (const lv of empLeaves) {
+      const cur = new Date(Math.max(new Date(lv.startDate).getTime(), startOfMonth.getTime()));
+      const last = new Date(Math.min(new Date(lv.endDate).getTime(), endOfMonth.getTime()));
+      cur.setHours(0, 0, 0, 0);
+      last.setHours(0, 0, 0, 0);
+      let dCount = 0;
+      while (cur <= last) {
+        dCount++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      if (lv.leaveType === 'Unpaid Leave') unpaidLeaveDays += dCount;
+      else paidLeaveDays += dCount;
+    }
+
+    const payableDays =
+      Math.round((presentDays + lateDays + halfDays * 0.5 + paidLeaveDays + holidaysCount) * 10) / 10;
+    const monthlySalary = Number(emp.monthlySalary) || 0;
+    const perDayRate = monthlySalary > 0 && daysInMonth > 0 ? Math.round((monthlySalary / daysInMonth) * 100) / 100 : 0;
+    const netPayable = monthlySalary > 0 ? Math.min(monthlySalary, Math.round(payableDays * perDayRate)) : 0;
+    const deductions = monthlySalary > 0 ? Math.max(0, monthlySalary - netPayable) : 0;
+
+    res.json({
+      success: true,
+      month: monthParam,
+      daysInMonth,
+      data: {
+        userId: emp._id,
+        employeeId: emp.employeeId,
+        name: emp.name,
+        department: emp.department,
+        designation: emp.designation,
+        presentDays,
+        lateDays,
+        halfDays,
+        paidLeaveDays,
+        unpaidLeaveDays,
+        holidaysCount,
+        totalHours,
+        overtimeHours,
+        payableDays,
+        monthlySalary,
+        perDayRate,
+        deductions,
+        netPayable,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Admin: Get Studio Settings (Geo-fence + Notifications)
+// @route GET /api/dashboard/settings
+exports.getStudioSettings = async (req, res) => {
+  try {
+    let settings = await StudioSettings.findOne({ key: 'default' });
+    if (!settings) {
+      settings = await StudioSettings.create({ key: 'default' });
+    }
+    res.json({ success: true, data: settings });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Admin: Update Studio Settings (Geo-fence + Notifications)
+// @route PUT /api/dashboard/settings
+exports.updateStudioSettings = async (req, res) => {
+  try {
+    const {
+      officeName,
+      officeAddress,
+      officeLat,
+      officeLng,
+      officeRadiusMeters,
+      geofenceEnabled,
+      remindersEnabled,
+      dailyDigestEnabled,
+    } = req.body;
+
+    let settings = await StudioSettings.findOne({ key: 'default' });
+    if (!settings) settings = new StudioSettings({ key: 'default' });
+
+    if (officeName !== undefined) settings.officeName = officeName;
+    if (officeAddress !== undefined) settings.officeAddress = officeAddress;
+    if (officeLat !== undefined) settings.officeLat = officeLat === '' || officeLat === null ? null : Number(officeLat);
+    if (officeLng !== undefined) settings.officeLng = officeLng === '' || officeLng === null ? null : Number(officeLng);
+    if (officeRadiusMeters !== undefined) settings.officeRadiusMeters = Number(officeRadiusMeters) || 200;
+    if (geofenceEnabled !== undefined) settings.geofenceEnabled = Boolean(geofenceEnabled);
+    if (remindersEnabled !== undefined) settings.remindersEnabled = Boolean(remindersEnabled);
+    if (dailyDigestEnabled !== undefined) settings.dailyDigestEnabled = Boolean(dailyDigestEnabled);
+
+    await settings.save();
+
+    logAudit({
+      actor: req.user,
+      action: 'Updated Studio Settings',
+      entityType: 'System',
+      entityId: settings._id,
+      details: `Geofence: ${settings.geofenceEnabled ? `${settings.officeRadiusMeters}m` : 'Off'}`,
+    });
+
+    res.json({ success: true, message: 'Studio settings saved', data: settings });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Admin: Manually trigger Daily Admin Digest Email
+// @route POST /api/dashboard/send-digest
+exports.triggerDailyDigest = async (req, res) => {
+  try {
+    const result = await sendDailyDigest();
+    res.json({
+      success: true,
+      message: result.sent ? 'Daily attendance digest sent to Admin emails!' : result.reason || 'Digest skipped',
+      data: result,
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

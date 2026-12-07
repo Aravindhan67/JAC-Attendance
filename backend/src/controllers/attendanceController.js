@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Attendance = require('../models/Attendance');
 const User = require('../models/User');
+const StudioSettings = require('../models/StudioSettings');
 const { saveBase64Image } = require('../utils/photoStorage');
 const { logAudit } = require('../utils/auditLogger');
 const {
@@ -90,6 +91,40 @@ const normalizeRecordStatus = (r) => {
     obj.status = 'present';
   }
   return obj;
+};
+
+// Haversine distance in meters between two lat/lng coordinates
+const getDistanceMeters = (lat1, lng1, lat2, lng2) => {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c);
+};
+
+const evaluateGeofence = async (coordinates, location) => {
+  if (location !== 'Office' || !coordinates?.lat || !coordinates?.lng) {
+    return { geofenceStatus: 'not_applicable', distanceMeters: null };
+  }
+  const settings = await StudioSettings.findOne({ key: 'default' });
+  if (!settings || !settings.geofenceEnabled || settings.officeLat == null || settings.officeLng == null) {
+    return { geofenceStatus: 'not_applicable', distanceMeters: null };
+  }
+  const distanceMeters = getDistanceMeters(
+    Number(coordinates.lat),
+    Number(coordinates.lng),
+    Number(settings.officeLat),
+    Number(settings.officeLng)
+  );
+  const radius = Number(settings.officeRadiusMeters) || 200;
+  return {
+    geofenceStatus: distanceMeters <= radius ? 'verified' : 'out_of_range',
+    distanceMeters,
+  };
 };
 
 // Helper: Count how many times user used Late/Forgot punch allowance in current calendar month
@@ -240,12 +275,14 @@ exports.clockIn = async (req, res) => {
       status = 'late';
     }
 
+    const geoIn = await evaluateGeofence(coordinates, location || 'Office');
     const clockInData = {
       timestamp: now,
       photo: photoPath,
       note: note || '',
       location: location || 'Office',
       ...(coordinates?.lat && coordinates?.lng ? { coordinates } : {}),
+      ...geoIn,
       punchType: 'Regular',
     };
 
@@ -388,11 +425,14 @@ exports.clockOut = async (req, res) => {
     const diffMs = now - clockInTime;
     const totalHours = Math.round((diffMs / (1000 * 60 * 60)) * 100) / 100;
 
+    const geoOut = await evaluateGeofence(coordinates, location || 'Office');
     record.clockOut = {
       timestamp: now,
       photo: photoPath,
       note: note || '',
       location: location || 'Office',
+      ...(coordinates?.lat && coordinates?.lng ? { coordinates } : {}),
+      ...geoOut,
       punchType: 'Regular',
     };
     record.totalHours = totalHours;
@@ -553,7 +593,26 @@ exports.getAllAttendance = async (req, res) => {
       records = records.filter((r) => r.user && r.user.employeeId.toLowerCase().includes(employeeId.toLowerCase()));
     }
 
-    res.json({ success: true, count: records.length, data: records });
+    const total = records.length;
+    const pageNum = parseInt(req.query.page, 10);
+    const limitNum = parseInt(req.query.limit, 10);
+    if (Number.isFinite(pageNum) && Number.isFinite(limitNum) && pageNum > 0 && limitNum > 0) {
+      const startIdx = (pageNum - 1) * limitNum;
+      const paginated = records.slice(startIdx, startIdx + limitNum);
+      return res.json({
+        success: true,
+        count: total,
+        data: paginated,
+        pagination: {
+          total,
+          page: pageNum,
+          limit: limitNum,
+          pages: Math.max(1, Math.ceil(total / limitNum)),
+        },
+      });
+    }
+
+    res.json({ success: true, count: total, data: records });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -971,6 +1030,99 @@ exports.getEmployeeAttendanceReport = async (req, res) => {
     });
   } catch (error) {
     console.error('getEmployeeAttendanceReport error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc Admin: Bulk approve/reject pending regularization requests
+// @route POST /api/attendance/regularize/bulk-review
+exports.bulkReviewRegularizeRequests = async (req, res) => {
+  try {
+    const { ids, status, adminRemarks } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'No request IDs provided' });
+    }
+    if (!['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Status must be approved or rejected' });
+    }
+
+    const records = await Attendance.find({ _id: { $in: ids }, approvalStatus: 'pending' }).populate(
+      'user',
+      'name employeeId email personalEmail'
+    );
+
+    let updatedCount = 0;
+    for (const record of records) {
+      const reqData = record.pendingRequest;
+      if (!reqData) continue;
+
+      record.approvalStatus = status;
+      record.pendingRequest.status = status;
+      record.pendingRequest.adminRemarks = adminRemarks || '';
+      record.pendingRequest.reviewedBy = req.user._id;
+      record.pendingRequest.reviewedAt = new Date();
+      record.adminRemark = adminRemarks || `Bulk ${status} by Admin (${req.user.name})`;
+
+      if (status === 'approved') {
+        if (reqData.requestType === 'Late Check-In' || reqData.requestType === 'Forgot Check-In') {
+          record.clockIn = {
+            timestamp: reqData.requestedAt || new Date(),
+            photo: reqData.photo,
+            note: reqData.note || '',
+            location: reqData.location || 'Office',
+            punchType: reqData.requestType,
+          };
+          record.status = reqData.requestType === 'Late Check-In' ? 'late' : 'present';
+          record.exceptionType = reqData.requestType;
+        } else if (reqData.requestType === 'Forgot Check-Out') {
+          const outTime = reqData.requestedAt || new Date();
+          const inTime = record.clockIn?.timestamp ? new Date(record.clockIn.timestamp) : outTime;
+          const totalHours = Math.round((Math.max(0, outTime - inTime) / (1000 * 60 * 60)) * 100) / 100;
+          record.clockOut = {
+            timestamp: outTime,
+            photo: reqData.photo,
+            note: reqData.note || '',
+            location: reqData.location || 'Office',
+            punchType: 'Forgot Check-Out',
+          };
+          record.totalHours = totalHours;
+          record.exceptionType = 'Forgot Check-Out';
+          if (totalHours < 4.5 && record.status === 'present') {
+            record.status = 'half-day';
+          }
+        }
+      } else {
+        record.exceptionType = 'none';
+        if (record.status === 'late') record.status = 'absent';
+      }
+
+      await record.save();
+      updatedCount += 1;
+
+      if (record.user) {
+        notifyExceptionReviewed({
+          employee: record.user,
+          requestType: reqData.requestType,
+          status,
+          adminRemarks: record.adminRemark,
+          date: record.date,
+        }).catch((e) => console.warn('[Email Notice]:', e.message));
+      }
+    }
+
+    logAudit({
+      actor: req.user,
+      action: `Bulk Regularize ${status}`,
+      entityType: 'Attendance',
+      details: `${updatedCount} request(s) ${status}`,
+    });
+
+    res.json({
+      success: true,
+      message: `${updatedCount} request(s) ${status} successfully`,
+      updatedCount,
+    });
+  } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };

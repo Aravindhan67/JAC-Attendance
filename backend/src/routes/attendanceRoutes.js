@@ -11,6 +11,7 @@ const {
   manualCheckIn,
   getPendingRegularizeRequests,
   reviewRegularizeRequest,
+  bulkReviewRegularizeRequests,
   getEmployeeAttendanceReport,
 } = require('../controllers/attendanceController');
 const { protect, requireAdmin } = require('../middleware/authMiddleware');
@@ -26,6 +27,7 @@ router.get('/all', protect, requireAdmin, getAllAttendance);
 router.get('/report/employee/:userId', protect, requireAdmin, getEmployeeAttendanceReport);
 router.get('/today-feed', protect, requireAdmin, getTodayFeed);
 router.get('/regularize/pending', protect, requireAdmin, getPendingRegularizeRequests);
+router.post('/regularize/bulk-review', protect, requireAdmin, bulkReviewRegularizeRequests);
 router.put('/regularize/:id/review', protect, requireAdmin, reviewRegularizeRequest);
 router.post('/manual-checkin', protect, requireAdmin, manualCheckIn);
 router.put('/:id', protect, requireAdmin, updateAttendance);

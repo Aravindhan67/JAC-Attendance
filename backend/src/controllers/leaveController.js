@@ -255,3 +255,53 @@ exports.reviewLeave = async (req, res) => {
   }
 };
 
+// @desc Admin: Bulk approve/reject pending leave requests
+// @route POST /api/leaves/bulk-review
+exports.bulkReviewLeaves = async (req, res) => {
+  try {
+    const { ids, status, adminRemarks } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ success: false, message: 'No leave IDs provided' });
+    }
+    if (!['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Status must be approved or rejected' });
+    }
+
+    const leaves = await Leave.find({ _id: { $in: ids }, status: 'pending' }).populate(
+      'user',
+      'name employeeId email personalEmail'
+    );
+
+    let updatedCount = 0;
+    for (const leave of leaves) {
+      leave.status = status;
+      leave.adminRemarks = adminRemarks || `Bulk ${status} by Admin (${req.user.name})`;
+      leave.reviewedBy = req.user._id;
+      leave.reviewedAt = new Date();
+      await leave.save();
+      updatedCount += 1;
+
+      if (leave.user) {
+        notifyLeaveReviewed({ employee: leave.user, leave, status, adminRemarks: leave.adminRemarks }).catch((e) =>
+          console.warn('[Email Notice]:', e.message)
+        );
+      }
+    }
+
+    logAudit({
+      actor: req.user,
+      action: `Bulk Leave ${status}`,
+      entityType: 'Leave',
+      details: `${updatedCount} leave request(s) ${status}`,
+    });
+
+    res.json({
+      success: true,
+      message: `${updatedCount} leave request(s) ${status} successfully`,
+      updatedCount,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+

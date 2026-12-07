@@ -595,6 +595,47 @@ const notifyPasswordResetOtp = async ({ user, otp }) => {
   });
 };
 
+const notifyMissedClockOut = async ({ employee, date }) => {
+  const recipients = getUserEmails(employee);
+  return sendEmail({
+    to: recipients,
+    category: 'SHIFT REMINDER',
+    subject: `Reminder: Please Clock Out — ${formatDateReadable(date)}`,
+    title: 'Forgot to Clock Out?',
+    bodyHtml: `
+      <p style="margin:0 0 12px 0;">Hello <strong>${escapeHtml(employee.name)}</strong>,</p>
+      <p style="margin:0 0 12px 0;">Your shift ended at <strong>${escapeHtml(employee.shiftEndTime || '18:30')} IST</strong>, and we noticed you are still clocked in for <strong>${escapeHtml(formatDateReadable(date))}</strong>.</p>
+      <p style="margin:0 0 12px 0;">Please open the portal and complete your Clock-Out selfie before 07:00 PM to keep your attendance hours accurate.</p>
+    `,
+    ctaLabel: 'Clock Out Now',
+    ctaUrl: `${PORTAL_URL}/`,
+  });
+};
+
+const notifyDailyAdminDigest = async ({ adminEmails, date, summary }) => {
+  return sendEmail({
+    to: adminEmails,
+    category: 'DAILY DIGEST',
+    subject: `Daily Attendance Digest — ${formatDateReadable(date)}`,
+    title: `Workforce Summary (${formatDateReadable(date)})`,
+    bodyHtml: `
+      <p style="margin:0 0 12px 0;">Hello Admin,</p>
+      <p style="margin:0 0 12px 0;">Here is today's end-of-day attendance and approvals summary for <strong>JAC MediaLand — Dream Zone</strong>:</p>
+      ${renderDetailsTable([
+        { label: 'Active Employees', value: String(summary.totalEmployees) },
+        { label: 'Present On-Time', value: String(summary.presentCount) },
+        { label: 'Late Check-Ins', value: String(summary.lateCount) },
+        { label: 'On Approved Leave', value: String(summary.onLeaveCount) },
+        { label: 'Absent', value: String(summary.absentCount) },
+        { label: 'Pending Leaves', value: String(summary.pendingLeaves) },
+        { label: 'Pending Punch Approvals', value: String(summary.pendingRegularizations) },
+      ])}
+    `,
+    ctaLabel: 'Open Admin Overview',
+    ctaUrl: `${PORTAL_URL}/admin`,
+  });
+};
+
 module.exports = {
   isResendConfigured,
   getFromAddress,
@@ -613,4 +654,6 @@ module.exports = {
   notifyTaskStatusUpdated,
   notifyTaskNoteAdded,
   notifyPasswordResetOtp,
+  notifyMissedClockOut,
+  notifyDailyAdminDigest,
 };

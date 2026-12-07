@@ -128,6 +128,7 @@ app.use('/api/tasks', require('./routes/taskRoutes'));
 app.use('/api/employees', require('./routes/employeeRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 app.use('/api/holidays', require('./routes/holidayRoutes'));
+app.use('/api/announcements', require('./routes/announcementRoutes'));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -136,6 +137,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'JAC Media Attendance API',
+    uptimeSeconds: Math.round(process.uptime()),
     imageStorage: isCloudinaryConfigured() ? 'cloudinary' : 'local',
     emailService: isResendConfigured() ? 'resend' : 'disabled',
     emailFrom: getFromAddress(),
@@ -155,6 +157,8 @@ app.use((err, req, res, next) => {
 if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`🚀 JAC Media Attendance Server running on http://localhost:${PORT}`);
+    const { startScheduler } = require('./utils/scheduler');
+    startScheduler();
   });
 }
 
