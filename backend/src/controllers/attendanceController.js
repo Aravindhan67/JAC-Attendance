@@ -56,8 +56,22 @@ const getLocalTimeParts = (date = new Date()) => {
 };
 
 // Cutoff limits:
-// Check-in NOT allowed after 09:45 AM (9 * 60 + 45 = 585 minutes) unless using Late/Forgot Check-in allowance
-const CLOCK_IN_CUTOFF_MINUTES = 9 * 60 + 45; // 09:45 AM
+// Default check-in grace is 15 minutes after the employee's assigned shiftStartTime (default 09:30 -> 09:45 AM)
+const SHIFT_GRACE_MINUTES = 15;
+const getShiftGraceRules = (user) => {
+  const shiftStr = user?.shiftStartTime || '09:30';
+  const [hRaw, mRaw] = String(shiftStr).split(':').map(Number);
+  const shiftH = Number.isFinite(hRaw) ? hRaw : 9;
+  const shiftM = Number.isFinite(mRaw) ? mRaw : 30;
+  const shiftStartMinutes = shiftH * 60 + shiftM;
+  const graceCutoffMinutes = shiftStartMinutes + SHIFT_GRACE_MINUTES;
+  const cutoffH24 = Math.floor(graceCutoffMinutes / 60) % 24;
+  const cutoffMin = graceCutoffMinutes % 60;
+  const period = cutoffH24 >= 12 ? 'PM' : 'AM';
+  const h12 = cutoffH24 % 12 === 0 ? 12 : cutoffH24 % 12;
+  const cutoffLabel = `${String(h12).padStart(2, '0')}:${String(cutoffMin).padStart(2, '0')} ${period}`;
+  return { shiftStartMinutes, graceCutoffMinutes, cutoffLabel };
+};
 // Check-out NOT allowed after 07:00 PM (19 * 60 = 1140 minutes) unless using Forgot Check-out allowance
 const CLOCK_OUT_CUTOFF_MINUTES = 19 * 60; // 07:00 PM (19:00)
 
@@ -91,7 +105,8 @@ exports.clockIn = async (req, res) => {
     const { photo, note, location, punchType, coordinates } = req.body;
 
     const { totalMinutes } = getLocalTimeParts();
-    const isPastCutoff = totalMinutes > CLOCK_IN_CUTOFF_MINUTES;
+    const { graceCutoffMinutes, cutoffLabel } = getShiftGraceRules(req.user);
+    const isPastCutoff = totalMinutes > graceCutoffMinutes;
 
     const usedExceptions = await getMonthlyExceptionsUsed(userId);
     const remainingExceptions = Math.max(0, MONTHLY_EXCEPTION_LIMIT - usedExceptions);
@@ -99,7 +114,7 @@ exports.clockIn = async (req, res) => {
     let effectivePunchType = punchType || 'Regular';
     let exceptionType = 'none';
 
-    // If past 09:45 AM cutoff, check-in requires a monthly Late or Forgot Check-In allowance
+    // If past 15-minute grace after employee's shiftStartTime, check-in requires a monthly Late or Forgot Check-In allowance
     if (isPastCutoff) {
       if (remainingExceptions <= 0) {
         const formattedCurrentTime = new Intl.DateTimeFormat('en-IN', {
@@ -111,7 +126,7 @@ exports.clockIn = async (req, res) => {
 
         return res.status(403).json({
           success: false,
-          message: `Monthly allowance exhausted: You have used all 3 Late / Forgot Check-in allowances for this month. Check-in after 09:45 AM is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin.`,
+          message: `Monthly allowance exhausted: You have used all 3 Late / Forgot Check-in allowances for this month. Check-in after ${cutoffLabel} is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin.`,
         });
       }
 
@@ -205,13 +220,9 @@ exports.clockIn = async (req, res) => {
       });
     }
 
-    // Regular on-time Clock In (before 09:45 AM) -> Automatically checked in!
+    // Regular on-time Clock In (within 15-minute grace after shiftStartTime) -> Automatically checked in!
     let status = 'present';
-    const shiftTime = req.user.shiftStartTime || '09:30';
-    const [shiftHour, shiftMin] = shiftTime.split(':').map(Number);
-    const standardStartMinutes = shiftHour * 60 + shiftMin;
-
-    if (totalMinutes > standardStartMinutes) {
+    if (totalMinutes > graceCutoffMinutes) {
       status = 'late';
     }
 
@@ -409,7 +420,8 @@ exports.getTodayStatus = async (req, res) => {
     const usedExceptions = await getMonthlyExceptionsUsed(req.user._id);
     const remainingExceptions = Math.max(0, MONTHLY_EXCEPTION_LIMIT - usedExceptions);
 
-    const isPastCheckInCutoff = totalMinutes > CLOCK_IN_CUTOFF_MINUTES;
+    const { graceCutoffMinutes, cutoffLabel } = getShiftGraceRules(req.user);
+    const isPastCheckInCutoff = totalMinutes > graceCutoffMinutes;
     const isPastCheckOutCutoff = totalMinutes > CLOCK_OUT_CUTOFF_MINUTES;
 
     const isCheckInLocked = isPastCheckInCutoff && remainingExceptions <= 0;
@@ -423,7 +435,7 @@ exports.getTodayStatus = async (req, res) => {
       data: record || null,
       serverTime: new Date(),
       rules: {
-        checkInCutoff: '09:45 AM',
+        checkInCutoff: cutoffLabel,
         checkOutCutoff: '07:00 PM',
         isPastCheckInCutoff,
         isPastCheckOutCutoff,

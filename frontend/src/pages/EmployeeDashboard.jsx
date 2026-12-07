@@ -53,11 +53,26 @@ export default function EmployeeDashboard() {
     month: '',
   });
 
+  const getShiftCutoffInfo = () => {
+    const shiftStr = user?.shiftStartTime || '09:30';
+    const [hRaw, mRaw] = String(shiftStr).split(':').map(Number);
+    const shiftH = Number.isFinite(hRaw) ? hRaw : 9;
+    const shiftM = Number.isFinite(mRaw) ? mRaw : 30;
+    const graceCutoffMinutes = shiftH * 60 + shiftM + 15;
+    const cutoffH24 = Math.floor(graceCutoffMinutes / 60) % 24;
+    const cutoffMin = graceCutoffMinutes % 60;
+    const period = cutoffH24 >= 12 ? 'PM' : 'AM';
+    const h12 = cutoffH24 % 12 === 0 ? 12 : cutoffH24 % 12;
+    const checkInCutoffLabel = `${String(h12).padStart(2, '0')}:${String(cutoffMin).padStart(2, '0')} ${period}`;
+    return { graceCutoffMinutes, checkInCutoffLabel };
+  };
+
   const getPunchWindowStatus = () => {
     const now = new Date();
     const totalMinutes = now.getHours() * 60 + now.getMinutes();
-    // 09:45 AM cutoff -> 585 minutes
-    const isPastCheckInCutoff = serverRules.isPastCheckInCutoff || totalMinutes > 9 * 60 + 45;
+    const { graceCutoffMinutes } = getShiftCutoffInfo();
+    // 15 minutes after employee's shiftStartTime
+    const isPastCheckInCutoff = serverRules.isPastCheckInCutoff || totalMinutes > graceCutoffMinutes;
     // 07:00 PM cutoff -> 1140 minutes
     const isPastCheckOutCutoff = serverRules.isPastCheckOutCutoff || totalMinutes > 19 * 60;
     const hasRemainingExceptions = (exceptionQuota?.remaining ?? 3) > 0;
@@ -103,6 +118,8 @@ export default function EmployeeDashboard() {
     const handleOpenPunchModal = () => {
       const currRecord = todayRecordRef.current;
       const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
+  const { checkInCutoffLabel } = getShiftCutoffInfo();
+  const activeCheckInCutoff = serverRules.checkInCutoff || checkInCutoffLabel;
       if (!currRecord?.clockIn?.timestamp) {
         if (isPastCheckInCutoff) {
           if (!hasRemainingExceptions) {
@@ -137,6 +154,8 @@ export default function EmployeeDashboard() {
 
   const handleClockAction = async ({ photo, note, location, punchType, coordinates }) => {
     const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
+  const { checkInCutoffLabel } = getShiftCutoffInfo();
+  const activeCheckInCutoff = serverRules.checkInCutoff || checkInCutoffLabel;
 
     const isClockInAction = modalType?.includes('Clock In') || modalType?.includes('Check-In');
 
@@ -184,6 +203,8 @@ export default function EmployeeDashboard() {
   const isClockedIn = Boolean(todayRecord?.clockIn?.timestamp);
   const isClockedOut = Boolean(todayRecord?.clockOut?.timestamp);
   const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
+  const { checkInCutoffLabel } = getShiftCutoffInfo();
+  const activeCheckInCutoff = serverRules.checkInCutoff || checkInCutoffLabel;
 
   return (
     <div className="space-y-6">
@@ -225,7 +246,7 @@ export default function EmployeeDashboard() {
             <span className="font-bold text-[#FFFFFF]">{user?.shiftEndTime || '06:30'} PM</span>. Live camera verification active.
             <br />
             <span className="inline-block mt-2 text-[11px] font-semibold text-[#09090B] bg-[#F4F4F5] px-2.5 py-0.5 rounded-lg border border-[#E4E4E7]">
-              Shift Timings: Check-in before <span className="font-bold">09:45 AM</span> • Check-out before <span className="font-bold">07:00 PM</span>
+              Shift Timings: Check-in before <span className="font-bold">{activeCheckInCutoff}</span> • Check-out before <span className="font-bold">07:00 PM</span>
             </span>
           </p>
         </div>
@@ -257,7 +278,7 @@ export default function EmployeeDashboard() {
               </span>
             </div>
             <p className="text-xs text-[#52525B] mt-0.5">
-              Up to <span className="text-[#18181B] font-bold">3 allowances</span> per month for late arrivals (past 9:45 AM) or missed punches. Resets on the 1st.
+              Up to <span className="text-[#18181B] font-bold">3 allowances</span> per month for late arrivals (past {activeCheckInCutoff}) or missed punches. Resets on the 1st.
             </p>
           </div>
         </div>
@@ -335,9 +356,9 @@ export default function EmployeeDashboard() {
                 : !isClockedIn
                 ? isPastCheckInCutoff
                   ? hasRemainingExceptions
-                    ? `It is past 09:45 AM. You have ${exceptionQuota.remaining} of 3 monthly Late/Forgot passes remaining. Capture photo & provide note to send to Admin.`
+                    ? `It is past ${activeCheckInCutoff}. You have ${exceptionQuota.remaining} of 3 monthly Late/Forgot passes remaining. Capture photo & provide note to send to Admin.`
                     : 'You have used all 3 Late / Forgot Check-in allowances for this month. Check-in is locked until the 1st of next month.'
-                  : 'Standard shift check-in active (cutoff: 09:45 AM). Capture photo to log punch.'
+                  : `Standard shift check-in active (cutoff: ${activeCheckInCutoff}). Capture photo to log punch.`
                 : !isClockedOut
                 ? isPastCheckOutCutoff
                   ? hasRemainingExceptions
@@ -371,7 +392,7 @@ export default function EmployeeDashboard() {
                     type="button"
                     onClick={() =>
                       showToast(
-                        'Monthly limit of 3 Late / Forgot Check-ins reached. Check-in after 09:45 AM is closed until the 1st of next month.',
+                        `Monthly limit of 3 Late / Forgot Check-ins reached. Check-in after ${activeCheckInCutoff} is closed until the 1st of next month.`,
                         'error'
                       )
                     }
