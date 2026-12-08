@@ -189,7 +189,13 @@ export default function EmployeeDashboard() {
     };
 
     window.addEventListener('open-punch-modal', handleOpenPunchModal);
-    return () => window.removeEventListener('open-punch-modal', handleOpenPunchModal);
+    window.addEventListener('focus', fetchTodayStatus);
+    const poll = setInterval(fetchTodayStatus, 30000);
+    return () => {
+      window.removeEventListener('open-punch-modal', handleOpenPunchModal);
+      window.removeEventListener('focus', fetchTodayStatus);
+      clearInterval(poll);
+    };
   }, [serverRules, exceptionQuota]);
 
   const showToast = (message, type = 'success') => {
@@ -226,7 +232,9 @@ export default function EmployeeDashboard() {
           coordinates,
           punchType: isPastCheckInCutoff ? (punchType || 'Late Check-In') : (punchType || 'Regular'),
         });
-        showToast(res.data.message || 'Clocked In Successfully!');
+        if (res.data?.data) setTodayRecord(res.data.data);
+        if (res.data?.exceptionQuota) setExceptionQuota(res.data.exceptionQuota);
+        showToast(res.data.message || 'Checked In Successfully!');
       } else {
         const res = await api.post('/attendance/clock-out', {
           photo,
@@ -235,7 +243,9 @@ export default function EmployeeDashboard() {
           coordinates,
           punchType: isPastCheckOutCutoff ? 'Forgot Check-Out' : (punchType || 'Regular'),
         });
-        showToast(res.data.message || 'Clocked Out Successfully!');
+        if (res.data?.data) setTodayRecord(res.data.data);
+        if (res.data?.exceptionQuota) setExceptionQuota(res.data.exceptionQuota);
+        showToast(res.data.message || 'Checked Out Successfully!');
       }
       await fetchTodayStatus();
       await fetchStats();
@@ -612,7 +622,7 @@ export default function EmployeeDashboard() {
                   className="w-full sm:w-auto justify-center bg-[#09090B] hover:bg-[#18181B] text-[#FFFFFF] font-black px-7 py-3.5 rounded-xl shadow-warm-sm flex items-center gap-3 text-xs transition-all uppercase tracking-wide active:scale-95"
                 >
                   <LogOut className="w-4 h-4 stroke-[2.5]" />
-                  Clock Out with Photo
+                  Check Out with Photo
                 </button>
               )
             ) : (
