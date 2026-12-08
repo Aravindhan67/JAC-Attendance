@@ -96,11 +96,21 @@ export default function EmployeeDashboard() {
     return { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions };
   };
 
+  const getTodayIST = () =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+
   const fetchTodayStatus = async (retryCount = 0) => {
     try {
-      const res = await api.get('/attendance/today');
+      const res = await api.get('/attendance/today', { params: { _t: Date.now() } });
       if (res.data.success) {
-        setTodayRecord(res.data.data);
+        if (res.data.data) {
+          setTodayRecord(res.data.data);
+          try {
+            sessionStorage.setItem(`jac_today_${user?._id || user?.id}_${getTodayIST()}`, JSON.stringify(res.data.data));
+          } catch {}
+        } else {
+          setTodayRecord((prev) => prev);
+        }
         if (res.data.rules) {
           setServerRules(res.data.rules);
         }
@@ -119,9 +129,16 @@ export default function EmployeeDashboard() {
   const fetchStats = async () => {
     try {
       const now = new Date();
-      const res = await api.get(`/attendance/my-history?month=${now.getMonth() + 1}&year=${now.getFullYear()}`);
+      const res = await api.get(`/attendance/my-history?month=${now.getMonth() + 1}&year=${now.getFullYear()}`, {
+        params: { _t: Date.now() },
+      });
       if (res.data.success) {
         setMonthStats(res.data.stats);
+        const todayStr = getTodayIST();
+        const todayFromHistory = (res.data.data || []).find((r) => r.date === todayStr);
+        if (todayFromHistory) {
+          setTodayRecord((prev) => (prev?.clockIn?.timestamp ? prev : todayFromHistory));
+        }
       }
     } catch (err) {
       console.error(err);
@@ -157,6 +174,13 @@ export default function EmployeeDashboard() {
   };
 
   useEffect(() => {
+    try {
+      const cached = sessionStorage.getItem(`jac_today_${user?._id || user?.id}_${getTodayIST()}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.clockIn?.timestamp) setTodayRecord(parsed);
+      }
+    } catch {}
     fetchTodayStatus();
     fetchStats();
     fetchNotices();
@@ -238,7 +262,12 @@ export default function EmployeeDashboard() {
           coordinates,
           punchType: isPastCheckInCutoff ? (punchType || 'Late Check-In') : (punchType || 'Regular'),
         });
-        if (res.data?.data) setTodayRecord(res.data.data);
+        if (res.data?.data) {
+          setTodayRecord(res.data.data);
+          try {
+            sessionStorage.setItem(`jac_today_${user?._id || user?.id}_${getTodayIST()}`, JSON.stringify(res.data.data));
+          } catch {}
+        }
         if (res.data?.exceptionQuota) setExceptionQuota(res.data.exceptionQuota);
         showToast(res.data.message || 'Checked In Successfully!');
       } else {
@@ -249,7 +278,12 @@ export default function EmployeeDashboard() {
           coordinates,
           punchType: isPastCheckOutCutoff ? 'Forgot Check-Out' : (punchType || 'Regular'),
         });
-        if (res.data?.data) setTodayRecord(res.data.data);
+        if (res.data?.data) {
+          setTodayRecord(res.data.data);
+          try {
+            sessionStorage.setItem(`jac_today_${user?._id || user?.id}_${getTodayIST()}`, JSON.stringify(res.data.data));
+          } catch {}
+        }
         if (res.data?.exceptionQuota) setExceptionQuota(res.data.exceptionQuota);
         showToast(res.data.message || 'Checked Out Successfully!');
       }

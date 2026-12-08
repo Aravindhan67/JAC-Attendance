@@ -505,12 +505,14 @@ exports.clockOut = async (req, res) => {
 // @route GET /api/attendance/today
 exports.getTodayStatus = async (req, res) => {
   try {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     const today = getTodayDateString();
-    const record = await Attendance.findOne({ user: req.user._id, date: today });
+    const record = await Attendance.findOne({ user: req.user._id, date: today }).sort({ updatedAt: -1 });
     const { totalMinutes } = getLocalTimeParts();
 
+    const exceptionLimit = getUserExceptionLimit(req.user);
     const usedExceptions = await getMonthlyExceptionsUsed(req.user._id);
-    const remainingExceptions = Math.max(0, MONTHLY_EXCEPTION_LIMIT - usedExceptions);
+    const remainingExceptions = Math.max(0, exceptionLimit - usedExceptions);
 
     const { graceCutoffMinutes, cutoffLabel, checkOutCutoffMinutes, checkOutCutoffLabel } = getShiftGraceRules(req.user);
     const isPastCheckInCutoff = totalMinutes > graceCutoffMinutes;
