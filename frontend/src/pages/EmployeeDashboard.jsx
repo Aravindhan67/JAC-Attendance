@@ -96,7 +96,7 @@ export default function EmployeeDashboard() {
     return { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions };
   };
 
-  const fetchTodayStatus = async () => {
+  const fetchTodayStatus = async (retryCount = 0) => {
     try {
       const res = await api.get('/attendance/today');
       if (res.data.success) {
@@ -110,6 +110,9 @@ export default function EmployeeDashboard() {
       }
     } catch (err) {
       console.error(err);
+      if (retryCount < 2) {
+        setTimeout(() => fetchTodayStatus(retryCount + 1), 2000);
+      }
     }
   };
 
@@ -250,7 +253,17 @@ export default function EmployeeDashboard() {
       await fetchTodayStatus();
       await fetchStats();
     } catch (err) {
-      showToast(err.response?.data?.message || err.message || 'Action failed', 'error');
+      const errMsg = err.response?.data?.message || err.message || 'Action failed';
+      if (errMsg.toLowerCase().includes('already clocked in')) {
+        if (err.response?.data?.data) {
+          setTodayRecord(err.response.data.data);
+        }
+        await fetchTodayStatus();
+        setModalType(null);
+        showToast('You have already checked in today. Switched to Check Out!', 'success');
+        return;
+      }
+      showToast(errMsg, 'error');
       throw err;
     }
   };

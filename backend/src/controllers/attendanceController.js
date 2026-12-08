@@ -224,7 +224,11 @@ exports.clockIn = async (req, res) => {
     let record = await Attendance.findOne({ user: userId, date: today });
 
     if (record && record.clockIn && record.clockIn.timestamp) {
-      return res.status(400).json({ success: false, message: 'You have already clocked in today' });
+      return res.status(400).json({
+        success: false,
+        message: 'You have already clocked in today',
+        data: record,
+      });
     }
 
     if (record && record.approvalStatus === 'pending') {
