@@ -308,15 +308,71 @@ export default function EmployeeDashboard() {
             <MapPin className="w-3 h-3 text-white" />
             JAC MediaLand Hub
           </div>
-          <button
-            type="button"
-            onClick={handleOpenMyPayslip}
-            disabled={loadingPayslip}
-            className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-[11px] font-bold transition-colors"
-          >
-            <Receipt className="w-3.5 h-3.5" />
-            {loadingPayslip ? 'Loading...' : 'My Payslip'}
-          </button>
+          {isPendingApproval ? (
+            <div className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-200 text-[11px] font-bold">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              Awaiting Approval
+            </div>
+          ) : !isClockedIn ? (
+            isPastCheckInCutoff ? (
+              hasRemainingExceptions ? (
+                <button
+                  type="button"
+                  onClick={() => setModalType('Late / Forgot Check-In')}
+                  className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-[11px] font-bold transition-colors"
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  Late Check-In
+                </button>
+              ) : (
+                <div className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-zinc-400 text-[11px] font-bold">
+                  <Lock className="w-3.5 h-3.5" />
+                  Check-In Closed
+                </div>
+              )
+            ) : (
+              <button
+                type="button"
+                onClick={() => setModalType('Clock In')}
+                className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-[11px] font-bold transition-colors"
+              >
+                <Camera className="w-3.5 h-3.5" />
+                Check In
+              </button>
+            )
+          ) : !isClockedOut ? (
+            isPastCheckOutCutoff ? (
+              hasRemainingExceptions ? (
+                <button
+                  type="button"
+                  onClick={() => setModalType('Forgot Check-Out')}
+                  className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-[11px] font-bold transition-colors"
+                >
+                  <Clock className="w-3.5 h-3.5" />
+                  Forgot Check-Out
+                </button>
+              ) : (
+                <div className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 text-zinc-400 text-[11px] font-bold">
+                  <Lock className="w-3.5 h-3.5" />
+                  Check-Out Closed
+                </div>
+              )
+            ) : (
+              <button
+                type="button"
+                onClick={() => setModalType('Clock Out')}
+                className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-[11px] font-bold transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Check Out
+              </button>
+            )
+          ) : (
+            <div className="mt-2.5 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[11px] font-bold">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Shift Completed
+            </div>
+          )}
         </div>
       </motion.div>
 
