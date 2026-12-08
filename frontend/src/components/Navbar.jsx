@@ -16,25 +16,25 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-zinc-200/90 shadow-[0_1px_12px_rgba(9,9,11,0.04)] transition-all">
-      <div className="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="w-full px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 min-w-0">
         {/* Brand / Logo & Mobile Menu Trigger */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <motion.button
             whileTap={{ scale: 0.92 }}
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('toggle-mobile-sidebar'))}
-            className="md:hidden p-2 -ml-1 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-950 border border-zinc-200 transition-colors flex items-center justify-center"
+            className="md:hidden p-2 -ml-1 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-950 border border-zinc-200 transition-colors flex items-center justify-center shrink-0"
             title="Open Navigation Menu"
             aria-label="Open Navigation Menu"
           >
             <Menu className="w-5 h-5 stroke-[2.2]" />
           </motion.button>
 
-          <NavLink to={isAdmin ? '/admin' : '/'} className="flex items-center gap-2.5 group">
+          <NavLink to={isAdmin ? '/admin' : '/'} className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
             <motion.div
               whileHover={{ scale: 1.05, rotate: -2 }}
               transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-              className="w-10 h-10 rounded-xl bg-[#09090B] p-0.5 shadow-sm border border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#09090B] p-0.5 shadow-sm border border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden"
             >
               <img
                 src="/logo.jpg"
@@ -42,16 +42,16 @@ export default function Navbar() {
                 className="w-full h-full object-contain rounded-lg"
               />
             </motion.div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-black text-zinc-950 tracking-tight text-sm sm:text-base">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="font-black text-zinc-950 tracking-tight text-sm sm:text-base truncate">
                   JAC MediaLand
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-extrabold tracking-[0.18em] uppercase bg-zinc-950 text-white px-2 py-0.5 rounded-full">
+                <span className="hidden sm:inline-flex text-[10px] font-extrabold tracking-[0.18em] uppercase bg-zinc-950 text-white px-2 py-0.5 rounded-full shrink-0">
                   Dream Zone
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-zinc-500 font-medium hidden sm:block">
+              <p className="text-[10px] sm:text-[11px] text-zinc-500 font-medium hidden sm:block truncate">
                 Workforce Operations &amp; Studio Registry
               </p>
             </div>
@@ -59,7 +59,7 @@ export default function Navbar() {
         </div>
 
         {/* Right Section: Time & User Profile */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           {/* Live Studio Clock Badge */}
           <div className="hidden md:flex items-center gap-2.5 bg-zinc-100 border border-zinc-200 px-3 py-1.5 rounded-xl text-xs font-medium text-zinc-900">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />

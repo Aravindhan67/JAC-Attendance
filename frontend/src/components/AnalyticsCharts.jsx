@@ -390,7 +390,7 @@ export function AreaTrendChartCard({
         <p className="text-xs text-zinc-400 py-10 text-center">No trend data available.</p>
       ) : (
         <div className="w-full">
-          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-40 overflow-visible">
+          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-40 overflow-hidden">
             <defs>
               <linearGradient id="areaGradMonochrome" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={strokeColor} stopOpacity="0.22" />

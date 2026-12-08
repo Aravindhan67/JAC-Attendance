@@ -483,7 +483,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Top Admin Workspace Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-zinc-200 shadow-warm-sm w-full sm:w-fit">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-zinc-200 shadow-warm-sm w-full sm:w-fit">
         {[
           { id: 'overview', label: 'Live Overview', icon: TrendingUp },
           { id: 'analytics', label: 'Analysis Graphs', icon: BarChart3 },
