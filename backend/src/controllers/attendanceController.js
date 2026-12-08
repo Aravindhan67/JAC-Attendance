@@ -56,9 +56,15 @@ const getLocalTimeParts = (date = new Date()) => {
   return { hour, minute, second, totalMinutes };
 };
 
-// Cutoff limits:
-// Default check-in grace is 15 minutes after the employee's assigned shiftStartTime (default 09:30 -> 09:45 AM)
+// Helper: get employee's check-in grace cutoff (shiftStartTime + 15m) & check-out cutoff (max(19:00, shiftEndTime + 30m))
 const SHIFT_GRACE_MINUTES = 15;
+const formatMinutesLabel = (mins) => {
+  const h24 = Math.floor(mins / 60) % 24;
+  const min = mins % 60;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${String(h12).padStart(2, '0')}:${String(min).padStart(2, '0')} ${period}`;
+};
 const getShiftGraceRules = (user) => {
   const shiftStr = user?.shiftStartTime || '09:30';
   const [hRaw, mRaw] = String(shiftStr).split(':').map(Number);
@@ -66,14 +72,26 @@ const getShiftGraceRules = (user) => {
   const shiftM = Number.isFinite(mRaw) ? mRaw : 30;
   const shiftStartMinutes = shiftH * 60 + shiftM;
   const graceCutoffMinutes = shiftStartMinutes + SHIFT_GRACE_MINUTES;
-  const cutoffH24 = Math.floor(graceCutoffMinutes / 60) % 24;
-  const cutoffMin = graceCutoffMinutes % 60;
-  const period = cutoffH24 >= 12 ? 'PM' : 'AM';
-  const h12 = cutoffH24 % 12 === 0 ? 12 : cutoffH24 % 12;
-  const cutoffLabel = `${String(h12).padStart(2, '0')}:${String(cutoffMin).padStart(2, '0')} ${period}`;
-  return { shiftStartMinutes, graceCutoffMinutes, cutoffLabel };
+  const cutoffLabel = formatMinutesLabel(graceCutoffMinutes);
+
+  const endStr = user?.shiftEndTime || '18:30';
+  const [ehRaw, emRaw] = String(endStr).split(':').map(Number);
+  const endH = Number.isFinite(ehRaw) ? ehRaw : 18;
+  const endM = Number.isFinite(emRaw) ? emRaw : 30;
+  const shiftEndMinutes = endH * 60 + endM;
+  const checkOutCutoffMinutes = Math.max(19 * 60, shiftEndMinutes + 30);
+  const checkOutCutoffLabel = formatMinutesLabel(checkOutCutoffMinutes);
+
+  return {
+    shiftStartMinutes,
+    graceCutoffMinutes,
+    cutoffLabel,
+    shiftEndMinutes,
+    checkOutCutoffMinutes,
+    checkOutCutoffLabel,
+  };
 };
-// Check-out NOT allowed after 07:00 PM (19 * 60 = 1140 minutes) unless using Forgot Check-out allowance
+// Check-out default cutoff 07:00 PM (19 * 60 = 1140 minutes)
 const CLOCK_OUT_CUTOFF_MINUTES = 19 * 60; // 07:00 PM (19:00)
 
 // Monthly Limit for Late Check-In & Forgot Check-In (default 3 per month, configurable per employee)
@@ -337,7 +355,8 @@ exports.clockOut = async (req, res) => {
     const { photo, note, location, punchType, coordinates } = req.body;
 
     const { totalMinutes } = getLocalTimeParts();
-    const isPastCutoff = totalMinutes > CLOCK_OUT_CUTOFF_MINUTES;
+    const { checkOutCutoffMinutes, checkOutCutoffLabel } = getShiftGraceRules(req.user);
+    const isPastCutoff = totalMinutes > checkOutCutoffMinutes;
 
     const exceptionLimit = getUserExceptionLimit(req.user);
     const usedExceptions = await getMonthlyExceptionsUsed(userId);
@@ -346,7 +365,7 @@ exports.clockOut = async (req, res) => {
     let effectivePunchType = punchType || 'Regular';
     let isException = false;
 
-    // Enforce Rule: Check-out after 07:00 PM requires Forgot Check-Out exception allowance
+    // Enforce Rule: Check-out after cutoff requires Forgot Check-Out exception allowance
     if (isPastCutoff) {
       if (remainingExceptions <= 0) {
         const formattedCurrentTime = new Intl.DateTimeFormat('en-IN', {
@@ -358,7 +377,16 @@ exports.clockOut = async (req, res) => {
 
         return res.status(403).json({
           success: false,
-          message: `Monthly allowance exhausted: You have used all ${exceptionLimit} Late / Forgot punch allowances for this month. Check-out after 07:00 PM is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin or HR.`,
+          message: `Monthly allowance exhausted: You have used all ${exceptionLimit} Late / Forgot punch allowances for this month. Check-out after ${checkOutCutoffLabel} is closed (Current: ${formattedCurrentTime}). Allowance refreshes on the 1st of next month. Please contact Admin or HR.`,
+        });
+      }
+      effectivePunchType = 'Forgot Check-Out';
+      isException = true;
+    } else if (punchType === 'Forgot Check-Out') {
+      if (remainingExceptions <= 0) {
+        return res.status(403).json({
+          success: false,
+          message: `Monthly allowance exhausted: You have used all ${exceptionLimit} Late / Forgot punch allowances for this month. Allowance refreshes next month.`,
         });
       }
       effectivePunchType = 'Forgot Check-Out';
@@ -480,9 +508,9 @@ exports.getTodayStatus = async (req, res) => {
     const usedExceptions = await getMonthlyExceptionsUsed(req.user._id);
     const remainingExceptions = Math.max(0, MONTHLY_EXCEPTION_LIMIT - usedExceptions);
 
-    const { graceCutoffMinutes, cutoffLabel } = getShiftGraceRules(req.user);
+    const { graceCutoffMinutes, cutoffLabel, checkOutCutoffMinutes, checkOutCutoffLabel } = getShiftGraceRules(req.user);
     const isPastCheckInCutoff = totalMinutes > graceCutoffMinutes;
-    const isPastCheckOutCutoff = totalMinutes > CLOCK_OUT_CUTOFF_MINUTES;
+    const isPastCheckOutCutoff = totalMinutes > checkOutCutoffMinutes;
 
     const isCheckInLocked = isPastCheckInCutoff && remainingExceptions <= 0;
     const isCheckOutLocked = isPastCheckOutCutoff && remainingExceptions <= 0;
@@ -496,7 +524,7 @@ exports.getTodayStatus = async (req, res) => {
       serverTime: new Date(),
       rules: {
         checkInCutoff: cutoffLabel,
-        checkOutCutoff: '07:00 PM',
+        checkOutCutoff: checkOutCutoffLabel,
         isPastCheckInCutoff,
         isPastCheckOutCutoff,
         isCheckInLocked,

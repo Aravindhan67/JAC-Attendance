@@ -70,17 +70,28 @@ export default function EmployeeDashboard() {
     const period = cutoffH24 >= 12 ? 'PM' : 'AM';
     const h12 = cutoffH24 % 12 === 0 ? 12 : cutoffH24 % 12;
     const checkInCutoffLabel = `${String(h12).padStart(2, '0')}:${String(cutoffMin).padStart(2, '0')} ${period}`;
-    return { graceCutoffMinutes, checkInCutoffLabel };
+    const endStr = user?.shiftEndTime || '18:30';
+    const [ehRaw, emRaw] = String(endStr).split(':').map(Number);
+    const endH = Number.isFinite(ehRaw) ? ehRaw : 18;
+    const endM = Number.isFinite(emRaw) ? emRaw : 30;
+    const checkOutCutoffMinutes = Math.max(19 * 60, endH * 60 + endM + 30);
+    const outH24 = Math.floor(checkOutCutoffMinutes / 60) % 24;
+    const outMin = checkOutCutoffMinutes % 60;
+    const outPeriod = outH24 >= 12 ? 'PM' : 'AM';
+    const outH12 = outH24 % 12 === 0 ? 12 : outH24 % 12;
+    const checkOutCutoffLabel = `${String(outH12).padStart(2, '0')}:${String(outMin).padStart(2, '0')} ${outPeriod}`;
+
+    return { graceCutoffMinutes, checkInCutoffLabel, checkOutCutoffMinutes, checkOutCutoffLabel };
   };
 
   const getPunchWindowStatus = () => {
     const now = new Date();
     const totalMinutes = now.getHours() * 60 + now.getMinutes();
-    const { graceCutoffMinutes } = getShiftCutoffInfo();
+    const { graceCutoffMinutes, checkOutCutoffMinutes } = getShiftCutoffInfo();
     // 15 minutes after employee's shiftStartTime
     const isPastCheckInCutoff = serverRules.isPastCheckInCutoff || totalMinutes > graceCutoffMinutes;
-    // 07:00 PM cutoff -> 1140 minutes
-    const isPastCheckOutCutoff = serverRules.isPastCheckOutCutoff || totalMinutes > 19 * 60;
+    // max(19:00, shiftEndTime + 30m)
+    const isPastCheckOutCutoff = serverRules.isPastCheckOutCutoff || totalMinutes > checkOutCutoffMinutes;
     const hasRemainingExceptions = (exceptionQuota?.remaining ?? 3) > 0;
     return { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions };
   };
@@ -151,8 +162,9 @@ export default function EmployeeDashboard() {
     const handleOpenPunchModal = () => {
       const currRecord = todayRecordRef.current;
       const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
-  const { checkInCutoffLabel } = getShiftCutoffInfo();
+  const { checkInCutoffLabel, checkOutCutoffLabel } = getShiftCutoffInfo();
   const activeCheckInCutoff = serverRules.checkInCutoff || checkInCutoffLabel;
+  const activeCheckOutCutoff = serverRules.checkOutCutoff || checkOutCutoffLabel;
       if (!currRecord?.clockIn?.timestamp) {
         if (isPastCheckInCutoff) {
           if (!hasRemainingExceptions) {
@@ -187,8 +199,9 @@ export default function EmployeeDashboard() {
 
   const handleClockAction = async ({ photo, note, location, punchType, coordinates }) => {
     const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
-  const { checkInCutoffLabel } = getShiftCutoffInfo();
+  const { checkInCutoffLabel, checkOutCutoffLabel } = getShiftCutoffInfo();
   const activeCheckInCutoff = serverRules.checkInCutoff || checkInCutoffLabel;
+  const activeCheckOutCutoff = serverRules.checkOutCutoff || checkOutCutoffLabel;
 
     const isClockInAction = modalType?.includes('Clock In') || modalType?.includes('Check-In');
 
@@ -236,8 +249,9 @@ export default function EmployeeDashboard() {
   const isClockedIn = Boolean(todayRecord?.clockIn?.timestamp);
   const isClockedOut = Boolean(todayRecord?.clockOut?.timestamp);
   const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
-  const { checkInCutoffLabel } = getShiftCutoffInfo();
+  const { checkInCutoffLabel, checkOutCutoffLabel } = getShiftCutoffInfo();
   const activeCheckInCutoff = serverRules.checkInCutoff || checkInCutoffLabel;
+  const activeCheckOutCutoff = serverRules.checkOutCutoff || checkOutCutoffLabel;
 
   return (
     <div className="space-y-6">
@@ -279,7 +293,7 @@ export default function EmployeeDashboard() {
             <span className="font-bold text-[#FFFFFF]">{user?.shiftEndTime || '06:30'} PM</span>. Live camera verification active.
             <br />
             <span className="inline-block mt-2 text-[11px] font-semibold text-[#09090B] bg-[#F4F4F5] px-2.5 py-0.5 rounded-lg border border-[#E4E4E7]">
-              Shift Timings: Check-in before <span className="font-bold">{activeCheckInCutoff}</span> • Check-out before <span className="font-bold">07:00 PM</span>
+              Shift Timings: Check-in before <span className="font-bold">{activeCheckInCutoff}</span> • Check-out before <span className="font-bold">{activeCheckOutCutoff}</span>
             </span>
           </p>
         </div>
@@ -457,9 +471,9 @@ export default function EmployeeDashboard() {
                 : !isClockedOut
                 ? isPastCheckOutCutoff
                   ? hasRemainingExceptions
-                    ? `It is past 07:00 PM. You have ${exceptionQuota.remaining} of 3 monthly allowances available to request checkout from Admin.`
-                    : 'You have used all 3 Late / Forgot punch allowances for this month. Please contact Admin or HR.'
-                  : 'Your shift is currently active. Snap your selfie when clocking out at end of workday (cutoff: 07:00 PM).'
+                    ? `It is past ${activeCheckOutCutoff}. You have ${exceptionQuota.remaining} of ${exceptionQuota.limit ?? 3} monthly allowances available to request checkout from Admin.`
+                    : `You have used all ${exceptionQuota.limit ?? 3} Late / Forgot punch allowances for this month. Please contact Admin or HR.`
+                  : `Your shift is currently active. Snap your selfie when clocking out at end of workday (cutoff: ${activeCheckOutCutoff}).`
                 : 'All shift logs and hours have been recorded in the enterprise registry.'}
             </p>
           </div>
@@ -707,7 +721,8 @@ export default function EmployeeDashboard() {
         isException={
           modalType?.includes('Late') ||
           modalType?.includes('Forgot') ||
-          (modalType === 'Clock In' && isPastCheckInCutoff)
+          (modalType === 'Clock In' && isPastCheckInCutoff) ||
+          (modalType === 'Clock Out' && isPastCheckOutCutoff)
         }
         remainingExceptions={exceptionQuota?.remaining ?? 3}
         onClose={() => setModalType(null)}
