@@ -161,13 +161,20 @@ export default function EmployeeDashboard() {
     fetchStats();
     fetchNotices();
 
+    const onFocus = () => fetchTodayStatus();
+    window.addEventListener('focus', onFocus);
+    const poll = setInterval(fetchTodayStatus, 30000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      clearInterval(poll);
+    };
+  }, []);
+
+  useEffect(() => {
     // Listen to center camera trigger from mobile bottom nav
     const handleOpenPunchModal = () => {
       const currRecord = todayRecordRef.current;
       const { isPastCheckInCutoff, isPastCheckOutCutoff, hasRemainingExceptions } = getPunchWindowStatus();
-  const { checkInCutoffLabel, checkOutCutoffLabel } = getShiftCutoffInfo();
-  const activeCheckInCutoff = serverRules.checkInCutoff || checkInCutoffLabel;
-  const activeCheckOutCutoff = serverRules.checkOutCutoff || checkOutCutoffLabel;
       if (!currRecord?.clockIn?.timestamp) {
         if (isPastCheckInCutoff) {
           if (!hasRemainingExceptions) {
@@ -192,12 +199,8 @@ export default function EmployeeDashboard() {
     };
 
     window.addEventListener('open-punch-modal', handleOpenPunchModal);
-    window.addEventListener('focus', fetchTodayStatus);
-    const poll = setInterval(fetchTodayStatus, 30000);
     return () => {
       window.removeEventListener('open-punch-modal', handleOpenPunchModal);
-      window.removeEventListener('focus', fetchTodayStatus);
-      clearInterval(poll);
     };
   }, [serverRules, exceptionQuota]);
 
